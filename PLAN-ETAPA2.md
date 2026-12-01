@@ -38,6 +38,10 @@
 3. **El usuario hace los commits**, para que la autoría sea atribuible (R9). Los pasos "commit" de este plan significan *proponer el mensaje*; Claude no ejecuta `git commit`, `git tag` ni `git push`.
 4. **No avanzar a la siguiente etapa sin confirmación explícita del usuario.**
 5. En cada etapa se pueden dejar 1–2 piezas clave (5–10 líneas de lógica de negocio) marcadas con `TODO(usuario)` para que el usuario las escriba. Cada una lleva su explicación y sus alternativas.
+6. **Una rama por etapa.** El nombre sigue el formato `etapa2/NN-nombre-corto` (`etapa2/00-andamiaje`, `etapa2/01-infraestructura`, …) y se integra a `main` con un pull request por etapa.
+   - Cada rama sale de `main` cuando la etapa anterior ya está integrada.
+   - Si la anterior aún espera revisión, la rama sale de la rama anterior y se rebasa sobre `main` al integrarla.
+   - Claude crea la rama al empezar la etapa y le indica al usuario cuál es la base.
 
 ---
 
@@ -995,13 +999,40 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 | R8 Defensa (15) | E14 + decisiones | Alternativas descartadas documentadas, `rastrear.sh`, práctica individual del recorrido |
 | R9 Profesionalidad (15) | E0, E13, E14 | Un único `up --build -d`, `probar.sh` en otra máquina, commits atribuibles, video, declaración de IA |
 
-## Calendario y reparto sugerido
+## Calendario y reparto (acordado: ≈ 2/5 Sebastián · 2/5 Emmanuel · 1/5 Fabricio)
 
-| Semana | Etapas | Responsable principal (revisa otro) |
-|---|---|---|
-| 1 | 0–1 infraestructura · 2–4 OLTP y extracción · 5–6 modelo y transformación | Infra: Fabricio · OLTP y extracción: Sebastián · Modelo y transformación: Emmanuel |
-| 2 | 7 SCD2 · 8 publicación · 9 DAG · 10 control · 11 Superset | SCD2 y control: Emmanuel · Publicación y recuperación: Sebastián · DAG y Superset: Fabricio |
-| 3 | 12 rendimiento · 13 aceptación · 14 documentación y video | Rendimiento: Emmanuel · Aceptación: Sebastián · Documentación y video: Fabricio · Defensa: todos |
+Cada etapa tiene un peso relativo estimado: 1 = baja, 4 = alta. El total es 43.
+
+| Etapa | Peso | Responsable | Revisa |
+|---|---|---|---|
+| 0 Andamiaje | 1 | Sebastián | Emmanuel |
+| 1 Infraestructura | 4 | Fabricio | Sebastián |
+| 2 OLTP y contrato | 3 | Sebastián | Emmanuel |
+| 3 Base de control | 2 | Sebastián | Fabricio |
+| 4 Extracción | 3 | Sebastián | Emmanuel |
+| 5 Modelo dimensional | 2 | Emmanuel | Sebastián |
+| 6 Transformación | 4 | Emmanuel | Sebastián |
+| 7 SCD2 | 3 | Emmanuel | Fabricio |
+| 8 Publicación y recuperación | 4 | Sebastián | Emmanuel |
+| 9 DAG | 3 | Emmanuel | Sebastián |
+| 10 Indicadores y control | 3 | Emmanuel (los esperados los revisa otro) | Sebastián |
+| 11 Superset | 4 | Fabricio | Emmanuel |
+| 12 Rendimiento | 2 | Emmanuel | Fabricio |
+| 13 Aceptación | 3 | Sebastián | Fabricio |
+| 14 Documentación, video y entrega | 2 | Todos: cada quien documenta sus etapas. Fabricio coordina el video | Todos |
+
+Totales aproximados: **Sebastián 16 (≈37 %) · Emmanuel 17 (≈40 %) · Fabricio 8 + video (≈20 %)**.
+
+- **El responsable hace los commits de su etapa**, desde su cuenta. Así la autoría queda atribuible (R9) y la rama tiene un dueño claro.
+- **El revisor aprueba el pull request.** Revisar la etapa de otro también sirve para preparar la defensa individual (R8): cada integrante debe poder explicar todo el flujo.
+
+Por semana:
+
+| Semana | Etapas |
+|---|---|
+| 1 | 0–6 (andamiaje, infraestructura, OLTP, control, extracción, modelo, transformación y carga inicial) |
+| 2 | 7–11 (SCD2, publicación, DAG, indicadores y control, Superset) |
+| 3 | 12–14 (rendimiento, aceptación, documentación, video y defensa) |
 
 Las etapas son secuenciales en dependencia. Dentro de una misma semana pueden avanzar en paralelo cuando sus *Interfaces producidas* ya existen. Por ejemplo, la Etapa 5 puede arrancar con lotes inyectados mientras se cierra la 4.
 

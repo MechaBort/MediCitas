@@ -1,0 +1,27 @@
+# Etapa 2 — Plataforma analítica OLAP de MediCitas
+
+Índice de la documentación de la Etapa 2. Cada documento se completa **en la etapa del plan que lo produce**, no
+al final. La columna *Estado* se actualiza al cerrar cada etapa.
+
+- Plan de implementación: [`PLAN-ETAPA2.md`](../../PLAN-ETAPA2.md)
+- Versión entregada de la Etapa 1: tag `etapa1` (commit `4117bf9`)
+
+| Documento | Contenido | Etapa | Estado |
+|---|---|---|---|
+| `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Pendiente |
+| `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Pendiente |
+| `cambios-oltp.md` | Qué cambió en el OLTP respecto a la Etapa 1 y por qué | 2 | Pendiente |
+| `extraccion.md` | Contrato de extracción, corte consistente, lotes crudos, manifiesto y punto de control | 4 | Pendiente |
+| `modelo-dimensional.md` | Estrella, grano, medidas, claves, roles de fecha, particionamiento y miembros inferidos | 5 | Pendiente |
+| `diccionario-warehouse.md` | Diccionario generado desde el catálogo | 5 | Pendiente |
+| `scd2.md` | Dimensión profesional SCD tipo 2: instante de negocio, vigencias y límites | 7 | Pendiente |
+| `publicacion-recuperacion.md` | Compuerta, publicación por particiones, bitácora, recuperación y retención | 8 | Pendiente |
+| `dag.md` | Tareas, dependencias, parámetros, reintentos, concurrencia, reproceso y métricas | 9 | Pendiente |
+| `indicadores.md` | Las cuatro fórmulas, qué representan, nulos y limitaciones | 10 | Pendiente |
+| `datos-control.md` | Conjunto de control y derivación a mano de los valores esperados | 10 | Pendiente |
+| `seguridad.md` | Cuentas de servicio, redes, roles y RLS de Superset, caché y privacidad | 11 | Pendiente |
+| `rendimiento.md` | Experimento de optimización: condiciones, plan, mediciones y limitaciones | 12 | Pendiente |
+| `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Pendiente |
+| `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia (generada) | 3, 13 | Pendiente |
+| `guion-video.md` | Guion del video de 10 minutos como máximo | 14 | Pendiente |
+| `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | Pendiente |
