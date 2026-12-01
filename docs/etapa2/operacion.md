@@ -8,7 +8,7 @@ docker compose up --build -d      # levanta OLTP (Etapa 1) y capa analítica (Et
 scripts/etapa2/humo.sh            # prueba de humo de la pila analítica
 ```
 
-El primer `up` descarga unos 5–6 GB de imágenes y construye cuatro propias. Los servicios one-shot (`volume-init`,
+El primer `up` descarga unos 5–6 GB de imágenes y construye cuatro propias. Los servicios one-shot (`db-migrate`, `volume-init`,
 `olap-init`, `airflow-init` y `superset-init`) terminan en `exited (0)`; el resto queda `healthy`. El DAG **no**
 corre al iniciar: está pausado hasta que se active o se dispare a mano.
 
@@ -17,6 +17,8 @@ corre al iniciar: está pausado hasta que se active o se dispare a mano.
 | `scripts/etapa2/humo.sh` | Comprueba la pila: Parquet → metastore → sesión nueva de Thrift → reinicio |
 | `scripts/etapa2/beeline.sh` | Consola SQL contra Spark Thrift Server (`-e "SQL"` para una sola sentencia) |
 | `scripts/etapa2/limpiar.sh` | `down -v`: borra contenedores y volúmenes de toda la pila |
+| `scripts/etapa2/regresion-etapa1.sh` | Suite completa de la Etapa 1 en un proyecto Compose aislado (`mc-ca8`), que se borra al terminar (CA8) |
+| `docker compose --profile test run --rm olap-tests` | Pruebas pytest de la Etapa 2 (se puede pasar una ruta, por ejemplo `tests/integracion/test_contrato_oltp.py`) |
 
 ## Versiones
 
@@ -36,6 +38,7 @@ Todas se fijan por tag exacto; ninguna usa `latest`.
 
 | Servicio | Redes | Puerto en la máquina | Volumen `olap-data` | Rol |
 |---|---|---|---|---|
+| `db-migrate` | default | — | — | Migración de la Etapa 2 sobre el OLTP: contrato `olap` y cuenta `mc_olap_extract` (one-shot, idempotente; ver `cambios-oltp.md`) |
 | `volume-init` | ninguna | — | lectura/escritura | Crea las zonas del volumen y las entrega al UID 50000 (one-shot) |
 | `olap-db` | olap | — | — | PostgreSQL auxiliar: bases `hive_metastore`, `airflow` y `medicitas_ctl`, cada una con su usuario |
 | `hive-metastore` | olap | — | solo lectura | Catálogo persistente de tablas y particiones (Thrift 9083) |
