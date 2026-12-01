@@ -1,0 +1,19 @@
+# docker stats --no-stream, pila en reposo tras instalación limpia y humo.sh (2026-12-01T21:43Z)
+# Máquina: 8 núcleos, 15Gi RAM. Los contenedores compulab-* son de otro proyecto y se excluyen.
+NAME                                CPU %     MEM USAGE / LIMIT
+gateway-1                 3.06%     8.273MiB / 15.39GiB
+superset-1                0.02%     383.9MiB / 1.5GiB
+airflow-scheduler-1       2.26%     313MiB / 4GiB
+airflow-dag-processor-1   0.62%     151MiB / 15.39GiB
+airflow-apiserver-1       0.07%     259.2MiB / 15.39GiB
+clinical-1                0.00%     37.99MiB / 15.39GiB
+spark-thrift-1            0.21%     423.2MiB / 2GiB
+agenda-1                  0.00%     66.44MiB / 15.39GiB
+admin-1                   3.27%     35.99MiB / 15.39GiB
+hive-metastore-1          0.05%     339.4MiB / 1GiB
+keycloak-1                0.07%     653.3MiB / 15.39GiB
+superset-db-1             0.00%     39.93MiB / 15.39GiB
+superset-cache-1          0.37%     11.67MiB / 15.39GiB
+olap-db-1                 1.18%     90.93MiB / 15.39GiB
+db-1                      0.01%     61.76MiB / 15.39GiB
+redis-1                   0.38%     12.14MiB / 15.39GiB

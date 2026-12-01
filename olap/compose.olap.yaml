@@ -1,0 +1,314 @@
+# =============================================================================
+# Capa analítica de MediCitas (Etapa 2). El docker-compose.yml raíz la incorpora con "include", así que
+# todo sigue levantando con un único "docker compose up --build -d". Las rutas son relativas a la raíz
+# del repositorio (project_directory del include).
+#
+# Redes, de la más a la menos confiable:
+#   default  OLTP de la Etapa 1. De la capa analítica solo entra Airflow (extracción con permisos mínimos).
+#   olap     Metastore, Thrift Server, olap-db y los jobs.
+#   bi       Superset con su base y su caché, más el Thrift Server. Superset no ve nada más.
+#
+# Volumen olap-data (/data/medicitas): lotes crudos, staging y warehouse Parquet. Solo los jobs (imagen de
+# Airflow, UID 50000) escriben. El Thrift Server y el metastore lo montan solo lectura, en la MISMA ruta.
+# =============================================================================
+
+x-airflow-entorno: &airflow-entorno
+  AIRFLOW__CORE__EXECUTOR: LocalExecutor
+  AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+  AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?Falta AIRFLOW_DB_PASSWORD en .env}@olap-db:5432/airflow
+  AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?Falta AIRFLOW_FERNET_KEY en .env}
+  # Airflow 3: las tareas reportan su estado al api-server, firmando con el mismo secreto JWT.
+  AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+  AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?Falta AIRFLOW_JWT_SECRET en .env}
+  AIRFLOW__API__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?Falta AIRFLOW_SECRET_KEY en .env}
+  # El DAG no corre solo al levantar la pila: se activa o dispara a mano (E2-11).
+  AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  AIRFLOW__CORE__PARALLELISM: "4"
+  AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+  THRIFT_HOST: spark-thrift
+
+x-airflow-comun: &airflow-comun
+  build:
+    context: .
+    dockerfile: olap/imagenes/airflow/Dockerfile
+    target: airflow
+  image: medicitas/olap-airflow:local
+  environment:
+    <<: *airflow-entorno
+  volumes:
+    - olap-data:/data/medicitas
+    - airflow-logs:/opt/airflow/logs
+  networks: [default, olap, bi]
+  depends_on: &airflow-depende
+    olap-db:
+      condition: service_healthy
+    volume-init:
+      condition: service_completed_successfully
+
+x-superset-comun: &superset-comun
+  build:
+    context: .
+    dockerfile: olap/imagenes/superset/Dockerfile
+  image: medicitas/olap-superset:local
+  environment: &superset-entorno
+    SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Falta SUPERSET_SECRET_KEY en .env}
+    SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD:?Falta SUPERSET_DB_PASSWORD en .env}
+    SUPERSET_CACHE_PASSWORD: ${SUPERSET_CACHE_PASSWORD:?Falta SUPERSET_CACHE_PASSWORD en .env}
+  networks: [bi]
+  depends_on: &superset-depende
+    superset-db:
+      condition: service_healthy
+    superset-cache:
+      condition: service_healthy
+
+services:
+  # Prepara el volumen compartido: crea las zonas y se lo entrega al usuario de los jobs (50000:0).
+  # Los demás servicios lo montan solo lectura, así que los directorios deben existir antes.
+  volume-init:
+    build:
+      context: .
+      dockerfile: olap/imagenes/airflow/Dockerfile
+      target: airflow
+    image: medicitas/olap-airflow:local
+    user: "0:0"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >-
+        mkdir -p /data/medicitas/raw /data/medicitas/staging
+        /data/medicitas/warehouse/wh.db /data/medicitas/warehouse/wh_perf.db /data/medicitas/warehouse/bi.db
+        /data/medicitas/perf/raw /data/medicitas/perf/staging /data/medicitas/bench
+        && chown -R 50000:0 /data/medicitas
+        && chmod -R u+rwX,g+rwX,o+rX /data/medicitas
+        && echo "volume-init: zonas listas"
+    volumes:
+      - olap-data:/data/medicitas
+    network_mode: none
+    restart: "no"
+
+  # PostgreSQL auxiliar: metadatos del metastore, de Airflow y del control del ETL (nunca datos del warehouse).
+  olap-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${OLAP_DB_ROOT_PASSWORD:?Falta OLAP_DB_ROOT_PASSWORD en .env}
+      HIVE_METASTORE_DB_PASSWORD: ${HIVE_METASTORE_DB_PASSWORD:?Falta HIVE_METASTORE_DB_PASSWORD en .env}
+      AIRFLOW_DB_PASSWORD: ${AIRFLOW_DB_PASSWORD:?Falta AIRFLOW_DB_PASSWORD en .env}
+      OLAP_CTL_DB_PASSWORD: ${OLAP_CTL_DB_PASSWORD:?Falta OLAP_CTL_DB_PASSWORD en .env}
+    volumes:
+      - olap-db-data:/var/lib/postgresql
+      - ./olap/olap-db/init:/docker-entrypoint-initdb.d:ro
+    networks: [olap]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres && test -f /var/lib/postgresql/.olap-init-ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Catálogo persistente: esquemas, ubicaciones y particiones de las tablas Parquet.
+  hive-metastore:
+    build:
+      context: .
+      dockerfile: olap/imagenes/hive-metastore/Dockerfile
+    image: medicitas/olap-hive-metastore:local
+    restart: unless-stopped
+    environment:
+      HIVE_METASTORE_DB_PASSWORD: ${HIVE_METASTORE_DB_PASSWORD:?Falta HIVE_METASTORE_DB_PASSWORD en .env}
+      METASTORE_HEAP: 512m
+    volumes:
+      - olap-data:/data/medicitas:ro
+    networks: [olap]
+    mem_limit: 1g
+    depends_on:
+      olap-db:
+        condition: service_healthy
+      volume-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9083'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Endpoint SQL del warehouse (protocolo HiveServer2, motor Spark). No se publica puerto: solo lo
+  # alcanzan los servicios de las redes olap y bi.
+  spark-thrift:
+    build:
+      context: .
+      dockerfile: olap/imagenes/spark/Dockerfile
+    image: medicitas/olap-spark-thrift:local
+    restart: unless-stopped
+    volumes:
+      - olap-data:/data/medicitas:ro
+    networks: [olap, bi]
+    mem_limit: 2g
+    depends_on:
+      hive-metastore:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/spark/bin/beeline -u jdbc:hive2://localhost:10000 -n salud --silent=true -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 30s
+      retries: 20
+      start_period: 60s
+
+  # Crea las bases del catálogo (wh, wh_perf, bi) en cada arranque, de forma idempotente.
+  olap-init:
+    <<: *airflow-comun
+    entrypoint: ["python", "-m", "medicitas_olap"]
+    command: ["catalogo", "--crear"]
+    networks: [olap]
+    restart: "no"
+    depends_on:
+      <<: *airflow-depende
+      spark-thrift:
+        condition: service_healthy
+
+  # --- Airflow 3 (LocalExecutor): los jobs Spark corren en el contenedor del scheduler. ---
+  airflow-init:
+    <<: *airflow-comun
+    entrypoint: ["/bin/bash", "-c"]
+    # /entrypoint migra la base y crea el administrador (variables _AIRFLOW_*) y luego crea el pool
+    # "spark" de un solo cupo, para que nunca corran dos jobs Spark a la vez en la máquina.
+    command: ["exec /entrypoint airflow pools set spark 1 'Jobs Spark en modo local: uno a la vez'"]
+    environment:
+      <<: *airflow-entorno
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:?Falta AIRFLOW_ADMIN_USER en .env}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Falta AIRFLOW_ADMIN_PASSWORD en .env}
+    restart: "no"
+
+  airflow-apiserver:
+    <<: *airflow-comun
+    command: api-server
+    restart: unless-stopped
+    ports:
+      # 8080 ya es de Keycloak en esta máquina.
+      - "127.0.0.1:${AIRFLOW_PORT:-8081}:8080"
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/v2/version', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  airflow-scheduler:
+    <<: *airflow-comun
+    command: scheduler
+    restart: unless-stopped
+    # Incluye los jobs Spark (driver de 2 GB) que el LocalExecutor lanza aquí.
+    mem_limit: 4g
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8974/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  airflow-dag-processor:
+    <<: *airflow-comun
+    command: dag-processor
+    restart: unless-stopped
+    depends_on:
+      <<: *airflow-depende
+      airflow-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "airflow jobs check --job-type DagProcessorJob --hostname \"$${HOSTNAME}\""]
+      interval: 30s
+      timeout: 30s
+      retries: 10
+      start_period: 60s
+
+  # --- Superset ---
+  superset-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: ${SUPERSET_DB_PASSWORD:?Falta SUPERSET_DB_PASSWORD en .env}
+      POSTGRES_DB: superset
+    volumes:
+      - superset-db-data:/var/lib/postgresql
+    networks: [bi]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U superset -d superset"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # Caché propia de Superset (no comparte el Redis de la Etapa 1).
+  superset-cache:
+    image: redis:8.2-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --save
+      - ""
+      - --appendonly
+      - "no"
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${SUPERSET_CACHE_PASSWORD:?Falta SUPERSET_CACHE_PASSWORD en .env}
+    environment:
+      REDISCLI_AUTH: ${SUPERSET_CACHE_PASSWORD:?Falta SUPERSET_CACHE_PASSWORD en .env}
+    networks: [bi]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  superset-init:
+    <<: *superset-comun
+    command: ["/app/medicitas/init.sh"]
+    environment:
+      <<: *superset-entorno
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:?Falta SUPERSET_ADMIN_USER en .env}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Falta SUPERSET_ADMIN_PASSWORD en .env}
+    restart: "no"
+
+  superset:
+    <<: *superset-comun
+    restart: unless-stopped
+    environment:
+      <<: *superset-entorno
+      SERVER_WORKER_AMOUNT: "2"
+    ports:
+      - "127.0.0.1:${SUPERSET_PORT:-8088}:8088"
+    mem_limit: 1536m
+    depends_on:
+      <<: *superset-depende
+      superset-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8088/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+networks:
+  olap:
+  bi:
+
+volumes:
+  olap-data:
+  olap-db-data:
+  superset-db-data:
+  airflow-logs:
