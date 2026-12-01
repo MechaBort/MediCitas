@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Funciones comunes de los scripts de la Etapa 2. Se cargan con: source scripts/etapa2/lib.sh
+
+paso() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+ok()   { printf '\033[1;32m    OK\033[0m %s\n' "$*"; }
+falla() { printf '\033[1;31m    FALLA\033[0m %s\n' "$*" >&2; exit 1; }
+
+# verificar <descripción> <esperado> <obtenido>
+verificar() {
+    if [[ "$2" == "$3" ]]; then ok "$1 (esperado=$2, obtenido=$3)"; else falla "$1 (esperado=$2, obtenido=$3)"; fi
+}
+
+# esperar_sano <servicio>...: espera a que cada servicio quede "healthy" (máximo ESPERA_MAX segundos).
+esperar_sano() {
+    local servicio id estado limite
+    for servicio in "$@"; do
+        limite=$((SECONDS + ${ESPERA_MAX:-300}))
+        while :; do
+            id=$(docker compose ps -q "$servicio" 2>/dev/null || true)
+            estado=$([[ -n "$id" ]] && docker inspect -f '{{.State.Health.Status}}' "$id" 2>/dev/null || echo "ausente")
+            [[ "$estado" == "healthy" ]] && { ok "$servicio está sano"; break; }
+            (( SECONDS >= limite )) && falla "$servicio no quedó sano a tiempo (estado: $estado)"
+            sleep 3
+        done
+    done
+}
+
+# Ejecuta el CLI de la capa analítica dentro del contenedor de los jobs.
+olap() { docker compose exec -T airflow-scheduler python -m medicitas_olap "$@"; }
+
+# Ejecuta una consulta en una sesión NUEVA del Thrift Server (beeline) y devuelve el resultado sin encabezado.
+consulta_thrift() {
+    docker compose exec -T spark-thrift /opt/spark/bin/beeline -u jdbc:hive2://localhost:10000 -n scripts \
+        --silent=true --showHeader=false --outputformat=csv2 -e "$1" </dev/null 2>/dev/null \
+        | tr -d '\r' | sed -E 's/^[0-9]+: jdbc:hive2:[^>]*> ?//' | sed '/^$/d'
+    # stdin cerrado: con -e, beeline seguiría esperando comandos de la entrada estándar.
+    # Sin TTY, beeline imprime su prompt ("0: jdbc:hive2://...> ") en la misma línea del resultado: se quita.
+}

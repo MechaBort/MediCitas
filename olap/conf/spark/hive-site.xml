@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- Configuración Hive del lado cliente (Spark): solo dónde está el metastore y cómo se comporta el
+     endpoint HiveServer2 del Thrift Server. Sin credenciales: el acceso a la base del metastore
+     lo tiene únicamente el servicio hive-metastore. -->
+<configuration>
+  <property>
+    <name>hive.metastore.uris</name>
+    <value>thrift://hive-metastore:9083</value>
+  </property>
+  <!-- Las consultas corren como el usuario del proceso, no como el usuario que se conecta. -->
+  <property>
+    <name>hive.server2.enable.doAs</name>
+    <value>false</value>
+  </property>
+  <!-- Sin autenticación en el protocolo: el endpoint solo es alcanzable desde las redes internas
+       olap y bi (no se publica puerto). Ver docs/etapa2/seguridad.md. -->
+  <property>
+    <name>hive.server2.authentication</name>
+    <value>NONE</value>
+  </property>
+  <property>
+    <name>hive.server2.thrift.port</name>
+    <value>10000</value>
+  </property>
+  <property>
+    <name>hive.server2.thrift.bind.host</name>
+    <value>0.0.0.0</value>
+  </property>
+</configuration>

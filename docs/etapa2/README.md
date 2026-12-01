@@ -8,8 +8,8 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 
 | Documento | Contenido | Etapa | Estado |
 |---|---|---|---|
-| `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Pendiente |
-| `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Pendiente |
+| `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Infraestructura lista (Etapa 1); diagrama final en la 14 |
+| `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Listo (se amplía con los comandos de cada etapa) |
 | `cambios-oltp.md` | Qué cambió en el OLTP respecto a la Etapa 1 y por qué | 2 | Pendiente |
 | `extraccion.md` | Contrato de extracción, corte consistente, lotes crudos, manifiesto y punto de control | 4 | Pendiente |
 | `modelo-dimensional.md` | Estrella, grano, medidas, claves, roles de fecha, particionamiento y miembros inferidos | 5 | Pendiente |
@@ -24,4 +24,4 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Pendiente |
 | `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia (generada) | 3, 13 | Pendiente |
 | `guion-video.md` | Guion del video de 10 minutos como máximo | 14 | Pendiente |
-| `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | Pendiente |
+| `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | En curso |

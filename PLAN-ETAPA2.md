@@ -1006,7 +1006,7 @@ Cada etapa tiene un peso relativo estimado: 1 = baja, 4 = alta. El total es 43.
 | Etapa | Peso | Responsable | Revisa |
 |---|---|---|---|
 | 0 Andamiaje | 1 | Sebastián | Emmanuel |
-| 1 Infraestructura | 4 | Fabricio | Sebastián |
+| 1 Infraestructura | 4 | Sebastián | Fabricio |
 | 2 OLTP y contrato | 3 | Sebastián | Emmanuel |
 | 3 Base de control | 2 | Sebastián | Fabricio |
 | 4 Extracción | 3 | Sebastián | Emmanuel |
@@ -1018,10 +1018,10 @@ Cada etapa tiene un peso relativo estimado: 1 = baja, 4 = alta. El total es 43.
 | 10 Indicadores y control | 3 | Emmanuel (los esperados los revisa otro) | Sebastián |
 | 11 Superset | 4 | Fabricio | Emmanuel |
 | 12 Rendimiento | 2 | Emmanuel | Fabricio |
-| 13 Aceptación | 3 | Sebastián | Fabricio |
+| 13 Aceptación | 3 | Fabricio | Sebastián |
 | 14 Documentación, video y entrega | 2 | Todos: cada quien documenta sus etapas. Fabricio coordina el video | Todos |
 
-Totales aproximados: **Sebastián 16 (≈37 %) · Emmanuel 17 (≈40 %) · Fabricio 8 + video (≈20 %)**.
+Totales aproximados: **Sebastián 17 (≈40 %) · Emmanuel 17 (≈40 %) · Fabricio 7 + video (≈20 %)**. Sebastián toma las primeras etapas (0–4) para acelerar el arranque; Fabricio recibe a cambio la Etapa 13.
 
 - **El responsable hace los commits de su etapa**, desde su cuenta. Así la autoría queda atribuible (R9) y la rama tiene un dueño claro.
 - **El revisor aprueba el pull request.** Revisar la etapa de otro también sirve para preparar la defensa individual (R8): cada integrante debe poder explicar todo el flujo.
