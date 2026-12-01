@@ -50,3 +50,11 @@ AGENTS.md
 
 # 8. Notas personales de estudio para la defensa
 docs/preguntas-defensa.md
+
+# 9. Etapa 2 (OLAP): salidas locales que no se entregan.
+#    Los datos crudos, el warehouse y los metadatos viven en volúmenes de Docker, nunca en el repo.
+olap/**/salida/
+docs/etapa2/evidencias/tmp/
+spark-warehouse/
+metastore_db/
+derby.log
