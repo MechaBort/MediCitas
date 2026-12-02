@@ -162,6 +162,19 @@ class Control:
                 (motivo, lote_id),
             )
 
+    def lotes_en_extraccion(self) -> list[int]:
+        """Lotes que quedaron en EXTRAYENDO: una extracción que murió antes de terminar."""
+        with self.conectar() as conexion:
+            return [f[0] for f in conexion.execute("SELECT lote_id FROM lote WHERE estado = 'EXTRAYENDO' ORDER BY lote_id")]
+
+    def ultimo_lote_escrito(self) -> int | None:
+        """El lote más reciente que terminó de escribirse (tiene corte y ruta) y espera validación."""
+        with self.conectar() as conexion:
+            fila = conexion.execute(
+                """SELECT max(lote_id) FROM lote WHERE estado = 'EXTRAYENDO' AND hasta_seq IS NOT NULL AND ruta IS NOT NULL"""
+            ).fetchone()
+        return fila[0]
+
     def lote(self, lote_id: int) -> dict[str, Any] | None:
         with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
             return cursor.execute("SELECT * FROM lote WHERE lote_id = %s", (lote_id,)).fetchone()
