@@ -11,7 +11,7 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Infraestructura lista (Etapa 1); diagrama final en la 14 |
 | `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Listo (se amplía con los comandos de cada etapa) |
 | `cambios-oltp.md` | Qué cambió en el OLTP respecto a la Etapa 1 y por qué | 2 | Listo |
-| `extraccion.md` | Contrato de extracción, corte consistente, lotes crudos, manifiesto y punto de control | 4 | Pendiente |
+| `extraccion.md` | Contrato de extracción, corte consistente, lotes crudos, manifiesto y punto de control | 4 | Listo |
 | `modelo-dimensional.md` | Estrella, grano, medidas, claves, roles de fecha, particionamiento y miembros inferidos | 5 | Pendiente |
 | `diccionario-warehouse.md` | Diccionario generado desde el catálogo | 5 | Pendiente |
 | `scd2.md` | Dimensión profesional SCD tipo 2: instante de negocio, vigencias y límites | 7 | Pendiente |
