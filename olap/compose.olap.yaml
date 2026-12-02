@@ -28,6 +28,8 @@ x-airflow-entorno: &airflow-entorno
   AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
   THRIFT_HOST: spark-thrift
   # Cuenta de extracción con permisos mínimos: solo las vistas del esquema olap y registrar_corte() (Etapa 2).
+  # Base de control del ETL: punto de control, lotes, publicaciones y métricas (Etapa 3).
+  OLAP_CTL_DSN: postgresql://olap_ctl:${OLAP_CTL_DB_PASSWORD:?Falta OLAP_CTL_DB_PASSWORD en .env}@olap-db:5432/medicitas_ctl
   MEDICITAS_OLTP_DSN: postgresql://mc_olap_extract:${DB_OLAP_EXTRACT_PASSWORD:?Falta DB_OLAP_EXTRACT_PASSWORD en .env}@db:5432/medicitas
 
 x-airflow-comun: &airflow-comun
@@ -183,7 +185,7 @@ services:
   olap-init:
     <<: *airflow-comun
     entrypoint: ["python", "-m", "medicitas_olap"]
-    command: ["catalogo", "--crear"]
+    command: ["inicializar"]
     networks: [olap]
     restart: "no"
     depends_on:
@@ -344,6 +346,8 @@ services:
       OLTP_OWNER_DSN: postgresql://mc_owner:${DB_OWNER_PASSWORD:?Falta DB_OWNER_PASSWORD en .env}@db:5432/medicitas
       OLTP_EXTRACT_DSN: postgresql://mc_olap_extract:${DB_OLAP_EXTRACT_PASSWORD:?Falta DB_OLAP_EXTRACT_PASSWORD en .env}@db:5432/medicitas
       OLTP_AGENDA_SVC_DSN: postgresql://mc_agenda_svc:${DB_AGENDA_SVC_PASSWORD:?Falta DB_AGENDA_SVC_PASSWORD en .env}@db:5432/medicitas
+      OLAP_CTL_DSN: postgresql://olap_ctl:${OLAP_CTL_DB_PASSWORD:?Falta OLAP_CTL_DB_PASSWORD en .env}@olap-db:5432/medicitas_ctl
+      MEDICITAS_PERMITIR_FALLAS: "1"
       THRIFT_HOST: spark-thrift
     volumes:
       - olap-data:/data/medicitas

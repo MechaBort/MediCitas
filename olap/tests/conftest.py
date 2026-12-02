@@ -8,13 +8,17 @@ Conexiones al OLTP con cada rol real:
 
 from __future__ import annotations
 
+import json
 import os
 import random
+import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
 
 import psycopg
 import pytest
+
+from medicitas_olap import ctl
 
 OWNER_DSN = os.environ.get("OLTP_OWNER_DSN", "postgresql://mc_owner:mc_owner_dev@localhost:5432/medicitas")
 EXTRACT_DSN = os.environ.get(
@@ -23,6 +27,80 @@ EXTRACT_DSN = os.environ.get(
 AGENDA_SVC_DSN = os.environ.get(
     "OLTP_AGENDA_SVC_DSN", "postgresql://mc_agenda_svc:mc_agenda_svc_dev@localhost:5432/medicitas"
 )
+CTL_DSN = os.environ.get("OLAP_CTL_DSN", "postgresql://olap_ctl:olap_ctl_dev@localhost:5432/medicitas_ctl")
+
+
+# --- Matriz de trazabilidad -----------------------------------------------------------------------------------
+# Cada prueba declara con @pytest.mark.req(...) los requisitos que cubre. Al terminar, si MEDICITAS_RESULTADOS
+# indica un archivo, se escribe ahí una lista JSON con prueba, requisitos, descripción y resultado. La matriz
+# (tests/herramientas/matriz.py) se arma desde ese archivo, así nunca se escribe a mano.
+_pruebas: dict[str, dict] = {}
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        codigos = [c for marca in item.iter_markers("req") for c in marca.args]
+        funcion = getattr(item, "function", None)
+        doc = (funcion.__doc__ or "").strip().splitlines() if funcion else []
+        _pruebas[item.nodeid] = {
+            "prueba": item.nodeid,
+            "codigos": codigos,
+            "descripcion": doc[0] if doc else "",
+            "resultado": "no ejecutada",
+        }
+
+
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    prueba = _pruebas.get(report.nodeid)
+    if prueba is None:
+        return
+    if report.when == "call" or report.outcome != "passed":
+        # Un fallo en la preparación (setup) también cuenta como fallo de la prueba.
+        if prueba["resultado"] in ("no ejecutada", "passed"):
+            prueba["resultado"] = report.outcome
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    destino = os.environ.get("MEDICITAS_RESULTADOS")
+    if destino:
+        with open(destino, "w", encoding="utf-8") as archivo:
+            json.dump(list(_pruebas.values()), archivo, ensure_ascii=False, indent=1)
+
+
+# --- Base de control temporal ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def control() -> Iterator[ctl.Control]:
+    """Una base de control nueva por prueba: un esquema propio, creado con el mismo migrador y borrado al final."""
+    esquema = f"ctl_prueba_{uuid.uuid4().hex[:10]}"
+    ctl.migrar(CTL_DSN, esquema)
+    yield ctl.Control(CTL_DSN, esquema)
+    with psycopg.connect(CTL_DSN, autocommit=True) as conexion:
+        conexion.execute(f"DROP SCHEMA {esquema} CASCADE")
+
+
+# --- Spark local ----------------------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="session")
+def spark():
+    """Sesión Spark local para pruebas unitarias de transformaciones: sin metastore (catálogo en memoria).
+
+    Toma el resto de la configuración del mismo SPARK_CONF_DIR que los jobs (zona horaria UTC incluida).
+    """
+    from pyspark.sql import SparkSession
+
+    sesion = (
+        SparkSession.builder.appName("medicitas-pruebas")
+        .master("local[2]")
+        .config("spark.sql.catalogImplementation", "in-memory")
+        .config("spark.sql.shuffle.partitions", "4")
+        .config("spark.ui.enabled", "false")
+        .getOrCreate()
+    )
+    yield sesion
+    sesion.stop()
 
 
 @pytest.fixture

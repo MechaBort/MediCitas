@@ -22,6 +22,6 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `seguridad.md` | Cuentas de servicio, redes, roles y RLS de Superset, caché y privacidad | 11 | Pendiente |
 | `rendimiento.md` | Experimento de optimización: condiciones, plan, mediciones y limitaciones | 12 | Pendiente |
 | `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Pendiente |
-| `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia (generada) | 3, 13 | Pendiente |
+| `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia (generada) | 3, 13 | Generada; crece con cada etapa |
 | `guion-video.md` | Guion del video de 10 minutos como máximo | 14 | Pendiente |
 | `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | En curso |

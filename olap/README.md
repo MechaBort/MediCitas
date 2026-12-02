@@ -14,7 +14,7 @@ un único `docker compose up --build -d`.
 | `olap-db/` | Inicialización del PostgreSQL auxiliar (metastore, Airflow y control) | 1 |
 | `imagenes/` | Dockerfiles y configuración de Hive Metastore, Spark Thrift, Airflow y Superset | 1 |
 | `pyproject.toml`, `medicitas_olap/` | Paquete Python con los jobs (extracción, transformación, publicación) y sus utilidades | 3–10 |
-| `ctl/migraciones/` | Esquema de la base de control: puntos de control, lotes, publicaciones y métricas | 3 |
+| `medicitas_olap/migraciones/` | Esquema de la base de control: puntos de control, lotes, publicaciones y métricas. Viaja dentro del paquete; `olap-init` lo aplica en cada arranque | 3 |
 | `sql/ddl/` | DDL del catálogo Hive: bases `wh`, `wh_perf` y `bi`; dimensiones, hechos y metadatos | 5 |
 | `sql/bi/` | Vistas de consumo `bi.*`, las únicas que leen Superset y los indicadores | 8 |
 | `sql/indicadores/` | Las cuatro consultas Spark SQL de los indicadores | 10 |

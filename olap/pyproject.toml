@@ -13,3 +13,7 @@ dependencies = []
 
 [tool.setuptools.packages.find]
 include = ["medicitas_olap*"]
+
+# Las migraciones SQL de la base de control viajan dentro del paquete.
+[tool.setuptools.package-data]
+medicitas_olap = ["migraciones/*.sql"]

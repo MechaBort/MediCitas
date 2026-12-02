@@ -13,6 +13,11 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="medicitas_olap")
     sub = parser.add_subparsers(dest="comando", required=True)
 
+    sub.add_parser("inicializar", help="Arranque (olap-init): migra la base de control y crea el catálogo")
+
+    ctl = sub.add_parser("ctl", help="Base de control del ETL")
+    ctl.add_argument("--migrar", action="store_true", required=True, help="Aplica las migraciones pendientes")
+
     catalogo = sub.add_parser("catalogo", help="Catálogo Hive del warehouse")
     catalogo.add_argument("--crear", action="store_true", required=True, help="Crea las bases si no existen")
 
@@ -32,11 +37,16 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = _argumentos(sys.argv[1:] if argv is None else argv)
 
-    if args.comando == "catalogo":
+    if args.comando in ("inicializar", "ctl"):
+        from medicitas_olap import ctl
+
+        aplicadas = ctl.migrar()
+        print(f"ctl: migraciones aplicadas: {', '.join(aplicadas) or 'ninguna pendiente'}")
+    if args.comando in ("inicializar", "catalogo"):
         from medicitas_olap import catalogo
 
         catalogo.crear()
-    elif args.comando == "humo":
+    if args.comando == "humo":
         from medicitas_olap import humo
 
         if args.accion == "escribir":
