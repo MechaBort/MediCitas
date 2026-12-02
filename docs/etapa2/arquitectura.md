@@ -1,8 +1,9 @@
 # Arquitectura de la capa analítica (Etapa 2)
 
-> Estado: Etapa 1 del plan (infraestructura). El recorrido de los datos (extracción → transformación →
-> publicación) se completa en las Etapas 4–9, y la versión editable final del diagrama se entrega en
-> `diagramas/etapa2-arquitectura.excalidraw` (Etapa 14).
+> Estado: infraestructura (Etapa 1), contrato del OLTP (Etapa 2), base de control (Etapa 3) y extracción por lotes
+> (Etapa 4) construidos. La transformación, el warehouse, la publicación, el DAG y los tableros se completan en las
+> Etapas 5–11, y la versión editable final del diagrama se entrega en `diagramas/etapa2-arquitectura.excalidraw`
+> (Etapa 14).
 
 ## Servicios y redes
 
@@ -13,10 +14,11 @@ flowchart LR
     svc --> db[(PostgreSQL OLTP<br/>medicitas)]
     svc --> kc[Keycloak]
     svc --> rd[(Redis Etapa 1)]
+    mig[db-migrate<br/>contrato olap + mc_olap_extract] --> db
   end
 
   subgraph olap["red olap"]
-    odb[(olap-db<br/>hive_metastore · airflow · medicitas_ctl)]
+    odb[(olap-db<br/>hive_metastore · airflow · medicitas_ctl/ctl)]
     hms[Hive Metastore 3.1.3]
     sts[Spark Thrift Server 3.5.7]
     af[Airflow 3.4<br/>api-server · scheduler · dag-processor<br/>jobs PySpark local]
@@ -30,11 +32,11 @@ flowchart LR
 
   vol[/volumen olap-data<br/>/data/medicitas/]
 
-  af -- "extracción (mc_olap_extract)" --> db
-  af -- "escribe Parquet" --> vol
+  af -- "corte + lectura JDBC (mc_olap_extract, solo vistas olap.*)" --> db
+  af -- "lotes crudos raw/ + Parquet" --> vol
+  af -- "checkpoint, lotes, métricas" --> odb
   af -- "DDL y publicación (PyHive)" --> sts
   hms --> odb
-  af --> odb
   sts -- "catálogo" --> hms
   sts -. "lee (solo lectura)" .-> vol
   hms -. "solo lectura" .-> vol
@@ -54,3 +56,20 @@ flowchart LR
 | Misma ruta (`/data/medicitas`) en todos los contenedores y ubicaciones `file:` explícitas | Una ubicación del metastore significa el mismo archivo para el job que la escribió y para el Thrift Server que la lee | Rutas distintas por contenedor: el enunciado aclara que eso no es almacenamiento compartido |
 | `spark.sql.filesourceTableRelationCacheSize=0` en Spark | La publicación cambia ubicaciones de particiones en el metastore. Una sesión larga del Thrift Server no debe seguir leyendo ubicaciones viejas | Dejar la caché y ejecutar `REFRESH TABLE` en cada sesión: Superset abre sesiones nuevas y no se puede garantizar |
 | Arranque del metastore que consulta `schematool -info` antes de inicializar | El mismo contenedor sirve para la instalación limpia y para los reinicios (CA1) | La variable `IS_RESUME` de la imagen oficial: habría que cambiarla entre el primer arranque y los siguientes |
+
+## Recorrido de los datos (estado actual)
+
+```
+OLTP agenda.appointments ──(trigger: version, change_seq)──► vistas olap.*  (sin PII)
+        │  olap.registrar_corte(): bloqueo SHARE de ms → corte consistente
+        ▼
+Spark (en airflow-scheduler) lee (checkpoint, corte] por JDBC
+        ▼
+/data/medicitas/raw/_tmp/… ──rename──► raw/loteNNNNNN/ + _MANIFIESTO.json (filas + SHA-256)
+        ▼
+validar_lote_crudo: manifiesto OK → lote LISTO + checkpoint avanza (una transacción en ctl)
+        ▼
+[Etapas 5–8] transformación → staging → publicación en wh.* (Parquet + metastore) → vistas bi.* → Superset
+```
+
+El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md) y [`extraccion.md`](extraccion.md).

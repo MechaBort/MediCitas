@@ -41,7 +41,7 @@ Todas se fijan por tag exacto; ninguna usa `latest`.
 |---|---|---|---|---|
 | `db-migrate` | default | — | — | Migración de la Etapa 2 sobre el OLTP: contrato `olap` y cuenta `mc_olap_extract` (one-shot, idempotente; ver `cambios-oltp.md`) |
 | `volume-init` | ninguna | — | lectura/escritura | Crea las zonas del volumen y las entrega al UID 50000 (one-shot) |
-| `olap-db` | olap | — | — | PostgreSQL auxiliar: bases `hive_metastore`, `airflow` y `medicitas_ctl`, cada una con su usuario |
+| `olap-db` | olap | — | — | PostgreSQL auxiliar: bases `hive_metastore`, `airflow` y `medicitas_ctl` (esquema `ctl`: punto de control, lotes, publicaciones y métricas), cada una con su usuario |
 | `hive-metastore` | olap | — | solo lectura | Catálogo persistente de tablas y particiones (Thrift 9083) |
 | `spark-thrift` | olap, bi | — | solo lectura | Endpoint SQL del warehouse (HiveServer2 10000, UI 4040) |
 | `olap-init` | olap | — | lectura/escritura | En cada arranque (one-shot): aplica las migraciones de la base de control `ctl` y crea las bases `wh`, `wh_perf` y `bi` |
@@ -53,6 +53,7 @@ Todas se fijan por tag exacto; ninguna usa `latest`.
 | `superset-cache` | bi | — | — | Caché de Superset (Redis propio) |
 | `superset-init` | bi | — | — | Migra, crea el admin y sincroniza permisos (one-shot) |
 | `superset` | bi | `127.0.0.1:8088` | — | Tableros |
+| `olap-tests` | default, olap, bi | — | lectura/escritura | Pruebas pytest (perfil `test`, no arranca con `up`; ver `scripts/etapa2/pruebas.sh`) |
 
 Solo se publican puertos en `127.0.0.1`. El 8080 de la máquina sigue siendo de Keycloak (Etapa 1), por eso Airflow
 usa el 8081. Thrift y el metastore no se publican: el evaluador entra con `scripts/etapa2/beeline.sh`.
