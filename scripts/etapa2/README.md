@@ -7,6 +7,7 @@ levantada (`docker compose up --build -d`).
 |---|---|---|
 | `humo.sh` | Prueba de humo: Parquet → metastore → consulta en sesión nueva de Thrift → reinicio | 1 |
 | `regresion-etapa1.sh` | Suite de la Etapa 1 en un proyecto Compose aislado (CA8) | 2 |
+| `pruebas.sh` | Pruebas pytest de la Etapa 2; guarda el JUnit y regenera la matriz de trazabilidad | 3 |
 | `carga-inicial.sh` | Extracción inicial y validación del lote crudo | 4 |
 | `ejecutar-dag.sh` | Dispara `medicitas_etl` (con `conf` JSON opcional) y espera su estado | 9 |
 | `control.sh` | Reinicia la capa analítica y carga el conjunto de control por fases | 10 |

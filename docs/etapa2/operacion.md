@@ -18,7 +18,7 @@ corre al iniciar: está pausado hasta que se active o se dispare a mano.
 | `scripts/etapa2/beeline.sh` | Consola SQL contra Spark Thrift Server (`-e "SQL"` para una sola sentencia) |
 | `scripts/etapa2/limpiar.sh` | `down -v`: borra contenedores y volúmenes de toda la pila |
 | `scripts/etapa2/regresion-etapa1.sh` | Suite completa de la Etapa 1 en un proyecto Compose aislado (`mc-ca8`), que se borra al terminar (CA8) |
-| `docker compose --profile test run --rm olap-tests` | Pruebas pytest de la Etapa 2 (se puede pasar una ruta, por ejemplo `tests/integracion/test_contrato_oltp.py`) |
+| `scripts/etapa2/pruebas.sh` | Pruebas pytest de la Etapa 2: guarda `evidencias/junit-olap.xml` y regenera `matriz-trazabilidad.md` (acepta argumentos de pytest, por ejemplo una ruta) |
 
 ## Versiones
 
@@ -43,7 +43,7 @@ Todas se fijan por tag exacto; ninguna usa `latest`.
 | `olap-db` | olap | — | — | PostgreSQL auxiliar: bases `hive_metastore`, `airflow` y `medicitas_ctl`, cada una con su usuario |
 | `hive-metastore` | olap | — | solo lectura | Catálogo persistente de tablas y particiones (Thrift 9083) |
 | `spark-thrift` | olap, bi | — | solo lectura | Endpoint SQL del warehouse (HiveServer2 10000, UI 4040) |
-| `olap-init` | olap | — | lectura/escritura | Crea las bases `wh`, `wh_perf` y `bi` en cada arranque (one-shot) |
+| `olap-init` | olap | — | lectura/escritura | En cada arranque (one-shot): aplica las migraciones de la base de control `ctl` y crea las bases `wh`, `wh_perf` y `bi` |
 | `airflow-init` | default, olap, bi | — | lectura/escritura | Migra la base de Airflow, crea el admin y el pool `spark` (one-shot) |
 | `airflow-apiserver` | default, olap, bi | `127.0.0.1:8081` | lectura/escritura | UI y API REST de Airflow |
 | `airflow-scheduler` | default, olap, bi | — | lectura/escritura | Planifica y ejecuta tareas; los jobs Spark corren aquí |
