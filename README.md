@@ -1,6 +1,16 @@
 # MediCitas
 MediCitas is a multi-tenant SaaS platform that manage medical appointments for numerous clinics and ensures data security
 
+## Etapa 2: plataforma analítica OLAP (en curso)
+
+Sobre este mismo sistema se construye una capa analítica por lotes: Airflow, PySpark, Hive Metastore, Spark Thrift
+Server y Superset, en el mismo `docker compose up --build -d`. La versión entregada de la Etapa 1 es el tag `etapa1`.
+
+- Estado del trabajo, convenciones y traspaso entre integrantes: [docs/etapa2/ESTADO.md](docs/etapa2/ESTADO.md)
+- Plan por etapas: [PLAN-ETAPA2.md](PLAN-ETAPA2.md)
+- Documentación de diseño y operación: [docs/etapa2/](docs/etapa2/README.md)
+- Código de la capa analítica: [olap/](olap/README.md); scripts de operación: [scripts/etapa2/](scripts/etapa2/README.md)
+
 ## Cómo levantar el proyecto
 
 ```bash

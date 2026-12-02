@@ -3,11 +3,16 @@
 Índice de la documentación de la Etapa 2. Cada documento se completa **en la etapa del plan que lo produce**, no
 al final. La columna *Estado* se actualiza al cerrar cada etapa.
 
+- **Para retomar el trabajo (personas o IA), empezar por [`ESTADO.md`](ESTADO.md):** estado por etapa, desviaciones
+  respecto al plan, pendientes heredados, problemas conocidos y convenciones del equipo.
 - Plan de implementación: [`PLAN-ETAPA2.md`](../../PLAN-ETAPA2.md)
+- Explicación sencilla de lo construido hasta la Etapa 4: [`guia-estudio-etapas-0-4.md`](guia-estudio-etapas-0-4.md)
 - Versión entregada de la Etapa 1: tag `etapa1` (commit `4117bf9`)
 
 | Documento | Contenido | Etapa | Estado |
 |---|---|---|---|
+| `ESTADO.md` | Estado real del trabajo y traspaso entre integrantes | todas | Al día (Etapa 4) |
+| `guia-estudio-etapas-0-4.md` | Guía de estudio de las Etapas 0 a 4 en lenguaje sencillo | 0–4 | Lista |
 | `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Infraestructura lista (Etapa 1); diagrama final en la 14 |
 | `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Listo (se amplía con los comandos de cada etapa) |
 | `cambios-oltp.md` | Qué cambió en el OLTP respecto a la Etapa 1 y por qué | 2 | Listo |
@@ -24,4 +29,4 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Pendiente |
 | `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia (generada) | 3, 13 | Generada; crece con cada etapa |
 | `guion-video.md` | Guion del video de 10 minutos como máximo | 14 | Pendiente |
-| `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | En curso |
+| `evidencias/` | Reportes de pruebas, logs relevantes, resultados de rendimiento y capturas | 1–13 | En curso: humo, recursos, regresiones de la Etapa 1 y `junit-olap.xml` |

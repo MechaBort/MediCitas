@@ -21,6 +21,12 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 4 terminadas e integradas en `main` (PR #1, #3,
+> #4, #5 y #6). Siguiente: Etapa 5 (responsable: Emmanuel). Antes de continuar, leer
+> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
+> plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
+> ya hecho, manda `ESTADO.md` (y el código).
+
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
 ---
@@ -42,6 +48,9 @@
    - Cada rama sale de `main` cuando la etapa anterior ya está integrada.
    - Si la anterior aún espera revisión, la rama sale de la rama anterior y se rebasa sobre `main` al integrarla.
    - Claude crea la rama al empezar la etapa y le indica al usuario cuál es la base.
+7. **Al cerrar cada etapa se actualizan** `docs/etapa2/ESTADO.md` (tabla de estado, desviaciones, pendientes), el
+   bloque *Resultado* de la etapa en este plan, sus casillas y el índice `docs/etapa2/README.md`. Así cualquiera de los
+   tres integrantes, o su IA, puede retomar sin depender de una conversación anterior.
 
 ---
 
@@ -176,7 +185,7 @@ Hechos verificados del OLTP que condicionan el diseño:
 docker-compose.yml                 MODIFICAR: include de olap/compose.olap.yaml; perfil test olap-tests
 .env.example                       MODIFICAR: variables OLAP
 db/sql/06-etapa2-olap.sql          CREAR (idempotente): version/change_seq, triggers, esquema olap, registrar_corte()
-db/migrate/etapa2.sh               CREAR: rol mc_olap_extract (idempotente) + aplica 06 como mc_owner
+db/migrate/etapa2.sh               CREAR: rol mc_olap_extract (idempotente) + aplica 06 como mc_owner (servicio db-migrate)
 olap/
   compose.olap.yaml                db-migrate, volume-init, olap-db, hive-metastore, olap-init, spark-thrift,
                                    airflow-{init,apiserver,scheduler,dag-processor}, superset-{db,cache,init}, superset, olap-tests
@@ -192,7 +201,7 @@ olap/
     esquemas.py manifiesto.py extraccion.py inyeccion.py
     transformacion/{validacion.py, claves.py, dimensiones.py, scd2.py, hechos.py, fusion.py, ejecutar.py}
     catalogo.py publicacion.py recuperacion.py superset_cache.py indicadores.py rastreo.py
-  ctl/migraciones/V001__ctl.sql
+  medicitas_olap/migraciones/V001__ctl.sql   (dentro del paquete; el plan original decía olap/ctl/migraciones)
   sql/ddl/{00_bases.sql,10_dimensiones.sql,20_hechos.sql,30_meta.sql}
   sql/bi/{v_citas.sql,v_ultima_carga.sql,v_calidad.sql}
   sql/indicadores/{a_citas_por_estado.sql,b_tasa_ausentismo.sql,c_tasa_cancelacion.sql,d_anticipacion_promedio.sql}
@@ -229,15 +238,25 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 0: Línea base, andamiaje y documentación esqueleto
 
+> **Resultado (hecho, PR #1).** Rama real `etapa2/00-andamiaje` (no `etapa2/base`). Tag `etapa1` creado sobre
+> `4117bf9`. Se dejó un README por carpeta en vez de crear carpetas vacías.
+
 **Requisitos:** §1 (identificar la versión de la Etapa 1), §7.1, R9.
 
-- [ ] **Paso 1:** confirmar con el equipo que `4117bf9` es el commit entregado. El usuario ejecuta `git tag -a etapa1 4117bf9 -m "Entrega Etapa 1"` y `git push origin etapa1`.
-- [ ] **Paso 2:** crear la rama `etapa2/base` y la estructura de carpetas del mapa.
-- [ ] **Paso 3:** crear `docs/etapa2/README.md` como índice. Cada documento se llena **en su etapa**, no al final.
-- [ ] **Paso 4:** añadir a `.gitignore`: `olap/**/salida/` y `docs/etapa2/evidencias/tmp/`.
-- [ ] **Paso 5:** commit `chore(etapa2): andamiaje y tag de la Etapa 1`.
+- [x] **Paso 1:** confirmar con el equipo que `4117bf9` es el commit entregado. El usuario ejecuta `git tag -a etapa1 4117bf9 -m "Entrega Etapa 1"` y `git push origin etapa1`.
+- [x] **Paso 2:** crear la rama `etapa2/base` y la estructura de carpetas del mapa.
+- [x] **Paso 3:** crear `docs/etapa2/README.md` como índice. Cada documento se llena **en su etapa**, no al final.
+- [x] **Paso 4:** añadir a `.gitignore`: `olap/**/salida/` y `docs/etapa2/evidencias/tmp/`.
+- [x] **Paso 5:** commit `chore(etapa2): andamiaje y tag de la Etapa 1`.
 
 ## Etapa 1: Infraestructura OLAP mínima ("esqueleto caminante")
+
+> **Resultado (hecho, PR #3; el #2 se cerró al borrarse su rama base).** Versiones fijadas: Spark 3.5.7, Hive
+> Metastore 3.1.3, Airflow 3.4.0-python3.11 (Java 17 copiado de `eclipse-temurin:17-jre`, porque Debian 13 solo trae
+> 21/25), Superset 6.1.0. Desviaciones: no se crearon conexiones `AIRFLOW_CONN_*` ni la conexión `spark_local`; los
+> jobs reciben sus cadenas de conexión por variables de entorno (`MEDICITAS_OLTP_DSN`, `OLAP_CTL_DSN`, `THRIFT_HOST`).
+> Sí existe el pool `spark` de 1 cupo. `volume-init` usa la imagen de Airflow como root, no alpine. Detalle en
+> `docs/etapa2/ESTADO.md`.
 
 **Requisitos:** E2-11, CA1 (se adelanta para reducir riesgo) y la arquitectura de §2.
 
@@ -255,16 +274,16 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Extracción y fallas: `DB_OLAP_EXTRACT_PASSWORD` y `MEDICITAS_PERMITIR_FALLAS` (valor `1` en desarrollo).
 
 **Pasos:**
-- [ ] **Paso 1:** en `docker-compose.yml` añadir `include: [{path: olap/compose.olap.yaml, project_directory: ., env_file: .env}]`.
+- [x] **Paso 1:** en `docker-compose.yml` añadir `include: [{path: olap/compose.olap.yaml, project_directory: ., env_file: .env}]`.
   - `docker compose config --quiet` no debe imprimir nada.
   - `docker compose config --services` debe listar los 7 servicios de la Etapa 1 más los nuevos.
-- [ ] **Paso 2: `volume-init`** (one-shot, alpine): `chown -R 50000:0` y `chmod 2775` sobre `/data/medicitas`. Crea `raw`, `staging`, `warehouse/wh.db`, `warehouse/wh_perf.db` y `bench`.
-- [ ] **Paso 3: `olap-db`.** Un usuario por base, sin privilegios cruzados, con `REVOKE CONNECT … FROM PUBLIC`.
-- [ ] **Paso 4: `hive-metastore`.**
+- [x] **Paso 2: `volume-init`** (one-shot, alpine): `chown -R 50000:0` y `chmod 2775` sobre `/data/medicitas`. Crea `raw`, `staging`, `warehouse/wh.db`, `warehouse/wh_perf.db` y `bench`.
+- [x] **Paso 3: `olap-db`.** Un usuario por base, sin privilegios cruzados, con `REVOKE CONNECT … FROM PUBLIC`.
+- [x] **Paso 4: `hive-metastore`.**
   - El `entrypoint.sh` ejecuta `schematool -dbType postgres -info` y, **solo si falla**, `-initSchema`. Así un reinicio no reinicializa el esquema (CA1).
   - Monta `olap-data` en `/data/medicitas:ro` y limita el heap con `HADOOP_HEAPSIZE`.
   - Healthcheck TCP al puerto 9083.
-- [ ] **Paso 5: `spark-thrift`.** Se arranca con `SPARK_NO_DAEMONIZE=true start-thriftserver.sh --master local[2] --driver-memory 1g` y esta configuración:
+- [x] **Paso 5: `spark-thrift`.** Se arranca con `SPARK_NO_DAEMONIZE=true start-thriftserver.sh --master local[2] --driver-memory 1g` y esta configuración:
   - `hive.metastore.uris=thrift://hive-metastore:9083`
   - `spark.sql.warehouse.dir=file:/data/medicitas/warehouse`
   - `spark.sql.session.timeZone=UTC`
@@ -273,38 +292,42 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `hive.server2.authentication=NONE`
 
   Monta el volumen en solo lectura y se conecta a las redes `olap` y `bi`. Healthcheck: `beeline -u jdbc:hive2://localhost:10000 -e 'SELECT 1'`.
-- [ ] **Paso 6: imagen `olap/imagenes/airflow/Dockerfile`, target `airflow`.**
+- [x] **Paso 6: imagen `olap/imagenes/airflow/Dockerfile`, target `airflow`.**
   - Java 17, `pyspark==<la misma>`, proveedor Spark, proveedor FAB, `psycopg[binary]` y `pyhive`.
   - Copiar el JDBC a `pyspark/jars/`.
   - `SPARK_CONF_DIR=/opt/medicitas/spark-conf`, con los mismos archivos que Thrift.
   - `pip install` del paquete `olap/` y copiar los DAGs.
-- [ ] **Paso 7: servicios de Airflow 3.**
+- [x] **Paso 7: servicios de Airflow 3.**
   - Servicios:
-    - `airflow-init`, one-shot: `db migrate`, usuario admin con FAB desde el entorno, pool `spark` con 1 slot y conexión `spark_local` (`local[4]`).
+    - `airflow-init`, one-shot: `db migrate`, usuario admin con FAB desde el entorno y pool `spark` con 1 slot. (No se creó la conexión `spark_local`; ver el Resultado de la etapa.)
     - `airflow-apiserver`, `airflow-scheduler` y `airflow-dag-processor`, este último obligatorio.
   - Comparten `AIRFLOW__API_AUTH__JWT_SECRET` y `AIRFLOW__CORE__EXECUTION_API_SERVER_URL=http://airflow-apiserver:8080/execution/`.
   - `AIRFLOW__CORE__AUTH_MANAGER` apunta a FAB. Ejecutor LocalExecutor y `LOAD_EXAMPLES=false`.
   - Conexiones `AIRFLOW_CONN_*`: OLTP (`mc_olap_extract`), control, Thrift y Superset.
   - Redes `default`, `olap` y `bi`. El scheduler tiene `mem_limit: 4g` y el driver de los jobs usa 2 GB.
-- [ ] **Paso 8: Superset.**
+- [x] **Paso 8: Superset.**
   - `superset-db` y `superset-cache`, este con contraseña.
   - Imagen propia con el driver.
   - `superset-init`, one-shot: `db upgrade`, admin, `superset init`.
   - `superset` con 2 workers y **solo** la red `bi`.
-- [ ] **Paso 9: `olap-init`** (one-shot con la imagen de Airflow; depende del metastore sano y de `volume-init`). Por ahora ejecuta `python -m medicitas_olap catalogo --crear`, que crea `wh`, `wh_perf` y `bi` vía Thrift con `LOCATION 'file:/data/medicitas/warehouse/…'`. Las migraciones de control se añaden en la Etapa 3.
-- [ ] **Paso 10: prueba de humo `scripts/etapa2/humo.sh`**, que se reutiliza para CA1. Valida desde el primer día la combinación de versiones:
+- [x] **Paso 9: `olap-init`** (one-shot con la imagen de Airflow; depende del metastore sano y de `volume-init`). Por ahora ejecuta `python -m medicitas_olap catalogo --crear`, que crea `wh`, `wh_perf` y `bi` vía Thrift con `LOCATION 'file:/data/medicitas/warehouse/…'`. Las migraciones de control se añaden en la Etapa 3.
+- [x] **Paso 10: prueba de humo `scripts/etapa2/humo.sh`**, que se reutiliza para CA1. Valida desde el primer día la combinación de versiones:
   1. Un job Spark en el contenedor de Airflow escribe Parquet en `…/wh.db/humo/mes=2025-01/v000001`.
   2. Vía PyHive: crear la tabla EXTERNAL particionada, `ADD PARTITION … LOCATION 'file:…/v000001'`, y luego `SET LOCATION` hacia `v000002`, también escrita por el job.
   3. `beeline` en una sesión **nueva** ejecuta `SELECT count(*)` y devuelve los conteos de `v000002`.
   4. `docker compose restart spark-thrift hive-metastore` y repetir la consulta: el resultado es el mismo.
   5. `superset /health` responde OK.
   6. Borrar la tabla `humo`.
-- [ ] **Paso 11:** guardar `docker stats --no-stream` en `docs/etapa2/evidencias/recursos-esqueleto.txt`. Documentar versiones exactas, puertos, servicios y memoria en `docs/etapa2/operacion.md`.
-- [ ] **Paso 12:** commit `feat(olap): pila base Spark/Hive/Thrift/Airflow/Superset en Compose`.
+- [x] **Paso 11:** guardar `docker stats --no-stream` en `docs/etapa2/evidencias/recursos-esqueleto.txt`. Documentar versiones exactas, puertos, servicios y memoria en `docs/etapa2/operacion.md`.
+- [x] **Paso 12:** commit `feat(olap): pila base Spark/Hive/Thrift/Airflow/Superset en Compose`.
 
 **Verificación:** ejecutar `docker compose down -v && docker compose up --build -d` y luego `scripts/etapa2/humo.sh`. Los servicios deben quedar en `healthy` y los one-shot en `exited (0)`.
 
 ## Etapa 2: Cambios al OLTP y contrato de extracción
+
+> **Resultado (hecho, PR #4).** Tal como el plan, más: `olap.registrar_corte()` exige READ COMMITTED (falla en
+> otro nivel); el servicio `olap-tests` y el marcador `req` se crearon aquí (el plan los ponía en la Etapa 3). 20
+> pruebas en `olap/tests/integracion/test_contrato_oltp.py`; regresión aislada de la Etapa 1: 167/167.
 
 **Requisitos:** E2-1, E2-2 (corte), E2-10 (cuenta mínima), CA4 (empates y concurrencia), CA8.
 
@@ -335,7 +358,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - **No** se modifica `00-init.sh` ni `k8s/`.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.** Se conectan como `mc_owner` y como `mc_olap_extract`.
+- [x] **Paso 1: escribir las pruebas, que deben fallar.** Se conectan como `mc_owner` y como `mc_olap_extract`.
   - `test_version_incrementa_y_change_seq_crece` `req("E2-1")`
   - `test_cliente_no_puede_falsificar_version` `req("E2-1")`: un INSERT con `version=99` y `change_seq=1` queda con `version=1` y un `change_seq` nuevo.
   - `test_reprogramacion_genera_dos_cambios` `req("E2-1","E2-8")`
@@ -352,15 +375,24 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_vistas_sin_pii` `req("E2-10")`: las columnas coinciden exactamente con el contrato.
   - `test_borrado_de_especialidad_mueve_cambio_en` `req("SCD2")`
   - `test_migracion_idempotente` `req("E2-11")`: ejecutar `db-migrate` dos veces no produce errores ni cambios.
-- [ ] **Paso 2: implementar `06` y `etapa2.sh`.**
+- [x] **Paso 2: implementar `06` y `etapa2.sh`.**
   - `ADD COLUMN IF NOT EXISTS change_seq … DEFAULT nextval(…)`: el default volátil rellena cada fila **sin disparar triggers**. Los estados finales lanzarían MC002 si se usara un UPDATE.
   - Luego `ALTER COLUMN … DROP DEFAULT`, `CREATE UNIQUE INDEX IF NOT EXISTS`, `CREATE OR REPLACE` para funciones, vistas y triggers, y `COMMENT ON` siguiendo `05-comments.sql`.
-- [ ] **Paso 3:** `docker compose down -v && docker compose up --build -d`. Las pruebas deben **PASAR**. Repetir con un volumen de la Etapa 1 creado desde el tag `etapa1`, seguido de `up`: también deben pasar.
-- [ ] **Paso 4:** crear aquí `scripts/etapa2/regresion-etapa1.sh` (proyecto aislado `-p mc-ca8`, ver el detalle en la Etapa 13, paso 5). Debe dar la suite completa en verde. Guardar la salida en `docs/etapa2/evidencias/regresion-etapa1-tras-oltp.txt`.
-- [ ] **Paso 5:** regenerar `docs/diccionario-datos.md` (`db/tools/generar-diccionario.sh`). Documentar los cambios en `docs/etapa2/cambios-oltp.md`.
-- [ ] **Paso 6:** commit `feat(oltp): versión y change_seq por cita, contrato de extracción y corte consistente`.
+- [x] **Paso 3:** `docker compose down -v && docker compose up --build -d`. Las pruebas deben **PASAR**. Repetir con un volumen de la Etapa 1 creado desde el tag `etapa1`, seguido de `up`: también deben pasar.
+- [x] **Paso 4:** crear aquí `scripts/etapa2/regresion-etapa1.sh` (proyecto aislado `-p mc-ca8`, ver el detalle en la Etapa 13, paso 5). Debe dar la suite completa en verde. Guardar la salida en `docs/etapa2/evidencias/regresion-etapa1-tras-oltp.txt`.
+- [x] **Paso 5:** regenerar `docs/diccionario-datos.md` (`db/tools/generar-diccionario.sh`). Documentar los cambios en `docs/etapa2/cambios-oltp.md`.
+- [x] **Paso 6:** commit `feat(oltp): versión y change_seq por cita, contrato de extracción y corte consistente`.
 
 ## Etapa 3: Paquete `medicitas_olap`, base de control y utilidades transversales
+
+> **Resultado (hecho, PR #5).** Desviaciones: migraciones en `olap/medicitas_olap/migraciones/` (viajan en el
+> paquete); `olap-init` ejecuta `python -m medicitas_olap inicializar` (migra `ctl` y crea el catálogo); las pruebas
+> de control quedaron en `tests/integracion/test_control.py` con un esquema temporal por prueba (no una base
+> `medicitas_ctl_test`); los resultados de pytest van a un archivo temporal que `scripts/etapa2/pruebas.sh` convierte
+> en la matriz y en `evidencias/junit-olap.xml`. **Pendientes heredados:** los métodos de publicación de `Control`
+> (`crear_publicacion`, `registrar_particion`, …) no existen todavía, solo sus tablas; se crean en las Etapas 6 y 8.
+> El fixture `instantanea_hechos` se crea en la Etapa 6. `thrift` tiene dos funciones: `ejecutar(sql)` (sin
+> resultado) y `consultar(sql) -> list[tuple]`.
 
 **Requisitos:** E2-3, E2-6 (métricas) y la base de las pruebas.
 
@@ -404,21 +436,27 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `migracion(version, aplicada_en)`.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.** Usan la base `medicitas_ctl_test`, que crea el fixture.
+- [x] **Paso 1: escribir las pruebas, que deben fallar.** Usan la base `medicitas_ctl_test`, que crea el fixture.
   - `test_checkpoint_no_avanza_si_lote_no_listo`
   - `test_marcar_listo_avanza_checkpoint_atomicamente` (con una falla inyectada a mitad)
   - `test_exclusion_etl_impide_solape` `req("E2-6")`
   - `test_fallas_requieren_permiso_explicito`
   - `test_invariante_de_conteos`
-- [ ] **Paso 2: implementar.** `olap-init` aplica las migraciones de `ctl` de forma idempotente.
-- [ ] **Paso 3: plugin de `conftest.py`.**
+- [x] **Paso 2: implementar.** `olap-init` aplica las migraciones de `ctl` de forma idempotente.
+- [x] **Paso 3: plugin de `conftest.py`.**
   - Define el marcador `req(*codigos)`, el fixture `spark` en modo local y el fixture `instantanea_hechos(base)`. Este último devuelve un hash de las filas ordenadas; se comparan hashes, no bytes.
   - `pytest_sessionfinish` escribe `docs/etapa2/evidencias/resultados.json`.
   - `herramientas/matriz.py --write` reemplaza el bloque entre `<!-- matriz:inicio -->` y `<!-- matriz:fin -->` en `docs/etapa2/matriz-trazabilidad.md`. Columnas: Requisito | Qué exige | Pruebas | Resultado | Evidencia. Sigue la convención de `tests/tools/matriz-cobertura.mjs` y lista los códigos E2/CA/SCD2 que no tienen pruebas.
-- [ ] **Paso 4:** `docker compose --profile test run --build --rm olap-tests pytest olap/tests/unit -q` debe dar **PASS**.
-- [ ] **Paso 5:** commit `feat(olap): base de control, exclusión de corridas, inyección de fallas y matriz de trazabilidad`.
+- [x] **Paso 4:** `docker compose --profile test run --build --rm olap-tests pytest olap/tests/unit -q` debe dar **PASS**.
+- [x] **Paso 5:** commit `feat(olap): base de control, exclusión de corridas, inyección de fallas y matriz de trazabilidad`.
 
 ## Etapa 4: Extracción por lotes recuperable
+
+> **Resultado (hecho, PR #6).** Carga inicial real: lote 1, ventana (0, 4046], 4030 citas. Desviaciones: la firma
+> real es `extraer(spark, control, run_id, modo, raiz_raw, oltp_dsn, al_cortar=None)` y
+> `validar_lote_crudo(control, run_id, lote_id)`; el crudo escribe los nulos explícitos (`ignoreNullFields=false`); un
+> reintento descarta solo los lotes que quedaron en EXTRAYENDO. **Pendiente heredado:** `inyeccion.py`
+> (`inyectar_lote`) NO se implementó; pasa a la Etapa 6.
 
 **Requisitos:** E2-1, E2-2, E2-3, E2-4 (corte inicial), CA4 (extracción), R1.
 
@@ -446,7 +484,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - `inyeccion.inyectar_lote(dir_jsonl, run_id, modo="inyeccion") -> lote_id`: crea un lote con manifiesto a partir de JSONL. La usan el conjunto de control, el generador de rendimiento y las demostraciones de la defensa (repetir un lote, inyectar una versión antigua).
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - Unitarias:
     - `test_manifiesto_atomico_no_deja_parcial`
     - `test_validar_detecta_filas_y_sha_distintos` `req("E2-3")`
@@ -458,21 +496,21 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
     - `test_falla_antes_de_manifiesto_no_avanza` `req("E2-3","CA4")`: falla la tarea, el checkpoint no cambia y el reintento trae todo.
     - `test_falla_durante_escritura_ignora_temporal` `req("E2-3","CA4")`
     - `test_crudo_sin_pii` `req("E2-10")`
-- [ ] **Paso 2: implementar.** El subcomando `extraer` usa `bloqueo.exclusion_etl` y `metricas`.
-- [ ] **Paso 3:** `scripts/etapa2/carga-inicial.sh` ejecuta `extraer --modo inicial` y `validar-crudo` con `docker compose exec airflow-scheduler`. Las pruebas deben dar **PASS**.
-- [ ] **Paso 4:** documentar en `extraccion.md`:
+- [x] **Paso 2: implementar.** El subcomando `extraer` usa `bloqueo.exclusion_etl` y `metricas`.
+- [x] **Paso 3:** `scripts/etapa2/carga-inicial.sh` ejecuta `extraer --modo inicial` y `validar-crudo` con `docker compose exec airflow-scheduler`. Las pruebas deben dar **PASS**.
+- [x] **Paso 4:** documentar en `extraccion.md`:
   - el contrato;
   - el argumento de corrección del corte;
   - la diferencia entre corte inicial e incremental: es el mismo mecanismo con `desde=0`, las filas que aparezcan en ambos se resuelven por versión y no hace falta detener escrituras;
   - la reanudación tras una falla.
-- [ ] **Paso 5:** commit `feat(olap): extracción por lotes con corte consistente, manifiesto y punto de control`.
+- [x] **Paso 5:** commit `feat(olap): extracción por lotes con corte consistente, manifiesto y punto de control`.
 
 ## Etapa 5: Catálogo y modelo dimensional
 
 **Requisitos:** E2-7, R4 (modelo y catálogo).
 
 **Archivos:**
-- Crear `olap/sql/ddl/*.sql`, `olap/medicitas_olap/catalogo.py` y `olap/medicitas_olap/transformacion/{claves,dimensiones}.py`.
+- Crear `olap/sql/ddl/*.sql` y `olap/medicitas_olap/transformacion/{claves,dimensiones}.py`. **Ampliar** `olap/medicitas_olap/catalogo.py`, que ya existe (hoy solo crea las bases `wh`, `wh_perf` y `bi`; lo llama `olap-init` vía `python -m medicitas_olap inicializar`).
 - Pruebas: `olap/tests/unit/test_dimensiones.py` y `olap/tests/integracion/test_catalogo.py`.
 - Documentar en `docs/etapa2/modelo-dimensional.md` y `docs/etapa2/diccionario-warehouse.md`.
 
@@ -510,6 +548,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 **Archivos:**
 - Crear `olap/medicitas_olap/transformacion/{validacion,hechos,fusion,ejecutar}.py`.
+- Crear `olap/medicitas_olap/inyeccion.py` (heredado de la Etapa 4): `inyectar_lote(dir_jsonl, control, run_id, raiz_raw, modo="inyeccion") -> lote_id`, que copia JSONL a un lote con manifiesto (reutilizar `manifiesto.py` y `ctl.crear_lote/cerrar_lote/marcar_lote_listo_y_avanzar`; los modos `inyeccion` y `perf` no mueven el checkpoint).
+- Agregar a `olap/tests/conftest.py` el fixture `instantanea_hechos(base)` (heredado de la Etapa 3): hash de las filas ordenadas de `fact_cita`, sin metadatos de carga.
 - Pruebas: `olap/tests/unit/test_validacion.py`, `test_hechos.py`, `test_fusion.py` y `test_sin_pandas.py`.
 
 **Interfaces producidas:**
@@ -694,6 +734,11 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 **Interfaces producidas:**
 - `dag_id="medicitas_etl"`, `schedule="0 */2 * * *"`, `catchup=False`, `max_active_runs=1`, `is_paused_upon_creation=True`.
 - Reintentos: `retries=2`, `retry_delay=1min` con backoff. Las tareas Spark usan `pool="spark"`.
+- Cómo se lanzan los jobs Spark: como `BashOperator` (con `append_env=True`, para conservar `JAVA_HOME` y las cadenas
+  de conexión del contenedor) que ejecuta `python -m medicitas_olap <comando> --run-id {{ run_id }}`, igual que
+  `scripts/etapa2/carga-inicial.sh`. PySpark arranca Spark en modo local dentro del scheduler. No se usa
+  `SparkSubmitOperator` porque no existe la conexión `spark_local` (ver el Resultado de la Etapa 1) y el CLI ya crea y
+  cierra su propia sesión. Donde abajo dice "SparkSubmit", léase ese `BashOperator`.
 - `params`, cada uno con su esquema JSON:
   - `modo ∈ {incremental, inicial, reprocesar}`, por defecto `incremental`.
   - `lotes: list[int]` y `meses: list[str]`.

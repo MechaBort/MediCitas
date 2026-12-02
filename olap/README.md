@@ -8,22 +8,25 @@ un único `docker compose up --build -d`.
 
 ## Organización
 
+Las filas marcadas *(pendiente)* todavía no existen; se crean en la etapa indicada.
+
 | Carpeta / archivo | Responsabilidad | Etapa del plan |
 |---|---|---|
 | `compose.olap.yaml` | Servicios analíticos, redes `olap`/`bi` y volúmenes | 1 |
 | `olap-db/` | Inicialización del PostgreSQL auxiliar (metastore, Airflow y control) | 1 |
-| `imagenes/` | Dockerfiles y configuración de Hive Metastore, Spark Thrift, Airflow y Superset | 1 |
-| `pyproject.toml`, `medicitas_olap/` | Paquete Python con los jobs (extracción, transformación, publicación) y sus utilidades | 3–10 |
+| `imagenes/` | Dockerfiles de Hive Metastore, Spark Thrift, Airflow (targets `airflow` y `pruebas`) y Superset | 1 |
+| `conf/spark/` | `spark-defaults.conf` y `hive-site.xml` comunes al Thrift Server y a los jobs (catálogo, UTC, sin caché de relaciones) | 1 |
+| `pyproject.toml`, `medicitas_olap/` | Paquete Python: hoy `config`, `sesion`, `thrift`, `catalogo`, `ctl`, `bloqueo`, `fallas`, `metricas`, `esquemas`, `manifiesto`, `extraccion` y `humo`; luego transformación y publicación. CLI: `python -m medicitas_olap <comando>` | 1–10 |
 | `medicitas_olap/migraciones/` | Esquema de la base de control: puntos de control, lotes, publicaciones y métricas. Viaja dentro del paquete; `olap-init` lo aplica en cada arranque | 3 |
-| `sql/ddl/` | DDL del catálogo Hive: bases `wh`, `wh_perf` y `bi`; dimensiones, hechos y metadatos | 5 |
-| `sql/bi/` | Vistas de consumo `bi.*`, las únicas que leen Superset y los indicadores | 8 |
-| `sql/indicadores/` | Las cuatro consultas Spark SQL de los indicadores | 10 |
-| `dags/` | DAG `medicitas_etl` de Airflow | 9 |
-| `superset/` | Exportación del tablero, mapa de clínicas y script de roles y RLS | 11 |
-| `datos/control/` | Conjunto de control pequeño y resultados esperados calculados a mano | 10 |
-| `generador/` | Generador con semilla del conjunto de rendimiento | 12 |
-| `bench/` | Experimento de optimización medida | 12 |
-| `tests/` | Pruebas pytest etiquetadas con códigos E2/CA y generador de la matriz de trazabilidad | 3 en adelante |
+| `sql/ddl/` | DDL del catálogo Hive: bases `wh`, `wh_perf` y `bi`; dimensiones, hechos y metadatos *(pendiente)* | 5 |
+| `sql/bi/` | Vistas de consumo `bi.*`, las únicas que leen Superset y los indicadores *(pendiente)* | 8 |
+| `sql/indicadores/` | Las cuatro consultas Spark SQL de los indicadores *(pendiente)* | 10 |
+| `dags/` | DAG `medicitas_etl` de Airflow *(pendiente; hoy solo un README)* | 9 |
+| `superset/` | Exportación del tablero, mapa de clínicas y script de roles y RLS *(pendiente)* | 11 |
+| `datos/control/` | Conjunto de control pequeño y resultados esperados calculados a mano *(pendiente)* | 10 |
+| `generador/` | Generador con semilla del conjunto de rendimiento *(pendiente)* | 12 |
+| `bench/` | Experimento de optimización medida *(pendiente)* | 12 |
+| `tests/`, `pytest.ini` | Pruebas pytest (`unit/` sin servicios, `integracion/` contra la pila) etiquetadas con `@pytest.mark.req`, y `herramientas/matriz.py`. Se corren con `scripts/etapa2/pruebas.sh` | 2 en adelante |
 
-El plan completo, con decisiones, interfaces y pruebas por etapa, está en [`PLAN-ETAPA2.md`](../PLAN-ETAPA2.md). La
+El estado real y las convenciones del equipo están en [`docs/etapa2/ESTADO.md`](../docs/etapa2/ESTADO.md). El plan completo, con decisiones, interfaces y pruebas por etapa, está en [`PLAN-ETAPA2.md`](../PLAN-ETAPA2.md). La
 documentación de diseño está en [`docs/etapa2/`](../docs/etapa2/README.md).
