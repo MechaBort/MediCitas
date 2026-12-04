@@ -22,7 +22,8 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 4 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5 y #6). Siguiente: Etapa 5 (responsable: Emmanuel). Antes de continuar, leer
+> #4, #5 y #6). Etapa 5 terminada en la rama `etapa2/05-modelo-dimensional`, pendiente de su PR. Siguiente: Etapa 6
+> (responsable: Emmanuel). Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
 > plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
 > ya hecho, manda `ESTADO.md` (y el código).
@@ -507,6 +508,23 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 5: Catálogo y modelo dimensional
 
+> **Resultado (hecho; falta el PR).** Las 8 tablas existen en `wh` y `wh_perf`. Son EXTERNAL Parquet en
+> `file:/data/medicitas/warehouse/<base>.db/<tabla>` y `olap-init` las crea en cada arranque.
+>
+> **Pruebas:** 63/63, con 10 nuevas.
+>
+> **Desviaciones:**
+> - El DDL está en `olap/medicitas_olap/sql/ddl/`, no en `olap/sql/ddl/`, porque la imagen solo instala el paquete.
+>   Las bases siguen en `catalogo.BASES`, así que no hay `00_bases.sql`.
+> - `catalogo.columnas(tabla)` lee el DDL y es la única fuente de columnas para Spark (`dimensiones.alinear`).
+> - `catalogo.columnas_bi(vista)` pasa a la Etapa 8, que es donde se crean las vistas `bi`.
+> - `fact_cita` suma `fecha_atencion_sk` y `fecha_creacion_sk` (los dos roles de `dim_fecha`).
+> - `dim_fecha` y `dim_estado` se **construyen** aquí (`dimensiones.dim_fecha`, `dim_estado`); la Etapa 6 las
+>   escribe con las demás.
+> - CLI nuevo: `diccionario`.
+> - Los scripts de `scripts/etapa2/` ahora funcionan en Git Bash (Windows): se agregó `MSYS_NO_PATHCONV` y la matriz
+>   se genera en el contenedor si no hay `python3`.
+
 **Requisitos:** E2-7, R4 (modelo y catálogo).
 
 **Archivos:**
@@ -528,13 +546,13 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - `catalogo.crear(entorno)`: idempotente, vía Thrift. `catalogo.columnas_bi(vista) -> list[(nombre, tipo)]` es la **única fuente** de las columnas de cada vista `bi`.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - `test_sk_deterministas_entre_reconstrucciones` `req("E2-7")`
   - `test_inferido_se_reemplaza_sin_cambiar_sk` `req("E2-7")`
   - `test_dim_fecha_cubre_rango_de_datos`
   - `test_tablas_consultables_en_sesion_nueva` `req("E2-7","CA1")`, de integración: `DESCRIBE TABLE EXTENDED` vía Thrift muestra el proveedor Parquet y la ubicación `file:/data/medicitas/warehouse/wh.db/…`.
-- [ ] **Paso 2: implementar.** `olap-init` y la tarea `asegurar_catalogo` del DAG llaman a `catalogo.crear()`.
-- [ ] **Paso 3: documentar el modelo.**
+- [x] **Paso 2: implementar.** `olap-init` y la tarea `asegurar_catalogo` del DAG llaman a `catalogo.crear()`.
+- [x] **Paso 3: documentar el modelo.**
   - Grano: **una cita identificada dentro de una clínica**, como snapshot acumulativo.
   - Medidas, atributos y relaciones, y los roles de fecha.
   - Claves deterministas y política de **miembro inferido** (con la alternativa descartada).

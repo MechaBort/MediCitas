@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Funciones comunes de los scripts de la Etapa 2. Se cargan con: source scripts/etapa2/lib.sh
 
+# En Git Bash (Windows), MSYS convierte los argumentos que empiezan con "/" en rutas de Windows, y
+# "docker compose exec spark-thrift /opt/spark/bin/beeline" terminaría buscando C:/Program Files/Git/opt/....
+# Los scripts solo pasan rutas de dentro de los contenedores, así que se desactiva. En Linux y macOS no cambia nada.
+export MSYS_NO_PATHCONV=1
+
 paso() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
 ok()   { printf '\033[1;32m    OK\033[0m %s\n' "$*"; }
 falla() { printf '\033[1;31m    FALLA\033[0m %s\n' "$*" >&2; exit 1; }

@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-02, al cerrar la Etapa 4.
+**Última actualización:** 2026-12-04, al cerrar la Etapa 5.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -17,9 +17,10 @@ Lee en este orden antes de proponer o escribir nada:
    y, después, la etapa que toca. Las etapas terminadas tienen un bloque *Resultado* con lo que cambió respecto al texto
    original.
 4. `docs/etapa2/guia-estudio-etapas-0-4.md`: la explicación en lenguaje sencillo de lo construido.
-5. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción, que la Etapa 5
+5. `docs/etapa2/modelo-dimensional.md`: la estrella del warehouse, que la Etapa 6 carga.
+6. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción, que la Etapa 5
    consume.
-6. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
+7. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
    decisión.
 
 Si este archivo, el plan y el código no coinciden sobre algo ya construido, manda el código y después este archivo. El
@@ -38,8 +39,8 @@ y `docs/etapa2/ESTADO.md`"*.
 | 2 | Contrato de extracción en el OLTP | Sebastián | Hecha | #4 |
 | 3 | Base de control `ctl` y utilidades | Sebastián | Hecha | #5 |
 | 4 | Extracción por lotes recuperable | Sebastián | Hecha | #6 |
-| 5 | Catálogo y modelo dimensional | Emmanuel | **Siguiente** | |
-| 6 | Transformación y carga inicial al warehouse | Emmanuel | Pendiente | |
+| 5 | Catálogo y modelo dimensional | Emmanuel | Hecha (falta el PR) | |
+| 6 | Transformación y carga inicial al warehouse | Emmanuel | **Siguiente** | |
 | 7 | SCD tipo 2 en `dim_profesional` | Emmanuel | Pendiente | |
 | 8 | Publicación recuperable con compuerta | Sebastián | Pendiente | |
 | 9 | DAG de Airflow | Emmanuel | Pendiente | |
@@ -48,6 +49,14 @@ y `docs/etapa2/ESTADO.md`"*.
 | 12 | Rendimiento | Emmanuel | Pendiente | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 5:**
+- **Pruebas pytest:** 63/63 (`scripts/etapa2/pruebas.sh`): las 53 anteriores y 10 nuevas, 8 unitarias y 2 de
+  integración.
+- **Arranque:** con `docker compose up --build -d` desde cero, `olap-init` crea las 8 tablas en `wh` y en `wh_perf`.
+- **Catálogo:** `DESCRIBE TABLE EXTENDED wh.fact_cita`, en una sesión nueva de Thrift, muestra `Type EXTERNAL`,
+  `Provider parquet`, la partición `mes_atencion` y la ubicación `file:/data/medicitas/warehouse/wh.db/fact_cita`.
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
 
 **Verificación al cerrar la Etapa 4:**
 - **Pruebas pytest:** 53/53 (`scripts/etapa2/pruebas.sh`).
@@ -83,7 +92,9 @@ corren con `docker compose exec airflow-scheduler python -m medicitas_olap <coma
 | `config` | Rutas y bases | `ENTORNOS["principal" \| "perf"]` → `Entorno(nombre, base_hive, raiz)` con `.raw`, `.staging` y `.dir_base`; `BASE_BI = "bi"`; `uri(ruta)` antepone `file:` |
 | `sesion` | Sesión Spark de los jobs | `crear_sesion(app) -> SparkSession`: modo local, Hive habilitado y configuración de `olap/conf/spark/` (UTC, sin caché de relaciones) |
 | `thrift` | SQL contra el Spark Thrift Server (PyHive) | `ejecutar(sql, base="default") -> None` para DDL y ALTER; `consultar(sql, base="default") -> list[tuple]`. Cada llamada abre una sesión **nueva** |
-| `catalogo` | Catálogo Hive | `crear()` crea las bases `wh`, `wh_perf` y `bi` (idempotente). La Etapa 5 lo amplía con tablas y vistas |
+| `catalogo` | Catálogo Hive y lectura del DDL (`sql/ddl/*.sql`, dentro del paquete) | `crear(entorno=None)` crea las bases y las 8 tablas en `wh` y `wh_perf`, idempotente: primero la carpeta, después el DDL por Thrift. `tablas()`, `columnas(tabla) -> [(nombre, TIPO)]` y `particion(tabla)` leen el DDL, sin servicios. `describir(tabla, base) -> Descripcion(columnas, particion, detalle)` lee el metastore. `diccionario(entorno) -> str`. Las vistas `bi` (y `columnas_bi`) llegan en la Etapa 8 |
+| `transformacion.claves` | Claves sustitutas deterministas | `sk(*cols) -> Column` = `xxhash64(concat_ws('\|', …))`, con un marcador para los nulos; `validar_unicidad_sk(df, sk, clave)` lanza `ColisionSK` |
+| `transformacion.dimensiones` | Dimensiones (Spark) | `DIMENSIONES["clinica" \| "servicio" \| "profesional"]` → `Dimension(tabla, clave, sk, pendientes, scd2)`; `alinear(df, tabla)` (columnas y tipos del DDL); `construir_scd1(instantanea, previa, clave_natural, sk)`; `miembros_inferidos(claves_faltantes, dim)`; `rango_fechas(df, columnas)`; `dim_fecha(spark, desde, hasta)`; `dim_estado(spark)`; `ESTADOS` |
 | `ctl` | Base de control (`olap-db`, base `medicitas_ctl`, esquema `ctl`) | `migrar(dsn, esquema)`; clase `Control(dsn, esquema)`, detallada debajo |
 | `bloqueo` | Una sola corrida a la vez | `with exclusion_etl(control):` lanza `EjecucionSolapada` si otra corrida tiene el bloqueo |
 | `fallas` | Fallas inyectadas para las pruebas | `punto_de_falla(nombre)`: falla solo con `MEDICITAS_PERMITIR_FALLAS=1` y `MEDICITAS_FALLA=nombre` |
@@ -106,8 +117,16 @@ Las tablas de control son `checkpoint`, `lote`, `publicacion`, `publicacion_part
 `migracion` (`olap/medicitas_olap/migraciones/V001__ctl.sql`).
 
 Comandos del CLI (`python -m medicitas_olap ...`): `inicializar` (lo usa `olap-init`), `ctl --migrar`,
-`catalogo --crear`, `extraer --modo inicial|incremental [--run-id]`, `validar-crudo [--lote N] [--run-id]` y
-`humo ...`.
+`catalogo --crear`, `diccionario [--entorno]`, `extraer --modo inicial|incremental [--run-id]`,
+`validar-crudo [--lote N] [--run-id]` y `humo ...`.
+
+El warehouse (Etapa 5) es la estrella de [`modelo-dimensional.md`](modelo-dimensional.md):
+- **las tablas:** `fact_cita`, que está particionada por `mes_atencion`; `dim_clinica`, `dim_servicio`,
+  `dim_profesional`, `dim_fecha` y `dim_estado`; `cuarentena`, particionada por `lote`; y `meta_carga`;
+- **su estado:** están creadas y vacías.
+
+El diccionario está en [`diccionario-warehouse.md`](diccionario-warehouse.md). Se genera desde el catálogo con
+`docker compose exec -T airflow-scheduler python -m medicitas_olap diccionario > docs/etapa2/diccionario-warehouse.md`.
 
 Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 - Una carpeta por entidad (`citas`, `clinicas`, `profesionales`, `servicios`) con archivos `part-*.json.gz`
@@ -128,6 +147,10 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | `thrift.ejecutar(sql) -> list[tuple]` | `ejecutar()` sin resultado y `consultar()` con filas | PyHive falla si se le piden filas a un DDL de Spark |
 | Base `medicitas_ctl_test` para las pruebas | Fixture `control`: un esquema temporal por prueba, que se borra al terminar | No requiere permiso para crear bases |
 | `extraer(run_id, modo)` | `extraer(spark, control, run_id, modo, raiz_raw, oltp_dsn, al_cortar=None)` | Inyectar dependencias permite probarlo con una base y una carpeta temporales |
+| DDL en `olap/sql/ddl/{00_bases,10_dimensiones,20_hechos,30_meta}.sql` | `olap/medicitas_olap/sql/ddl/{10_dimensiones,20_hechos,30_meta}.sql`; las bases siguen en `catalogo.BASES` | La imagen solo instala el paquete (misma razón que las migraciones de `ctl`) |
+| `catalogo.columnas_bi(vista)` en la Etapa 5 | Pasa a la Etapa 8. En la 5 está `catalogo.columnas(tabla)`, que lee el DDL; `columnas_bi` seguirá el mismo patrón | Las vistas `bi` se crean en la Etapa 8 |
+| `fact_cita` con `fecha_atencion` y `fecha_creacion` | Además `fecha_atencion_sk` y `fecha_creacion_sk` (yyyymmdd) | Los dos roles de `dim_fecha` se unen por clave |
+| `dim_fecha` y `dim_estado` "con datos" | Se **construyen** con `dimensiones.dim_fecha` y `dim_estado`, pero se escriben en la Etapa 6, junto con las demás dimensiones | Esta etapa no escribe datos: la escritura pasa por staging y publicación |
 
 ## Pendientes heredados (no hechos en su etapa)
 
@@ -137,6 +160,8 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Fixture `instantanea_hechos(base)` en `olap/tests/conftest.py` | Etapa 6 |
 | Métodos de publicación de `Control` (`crear_publicacion`, `registrar_particion`, `marcar_particion`, `publicacion_en_curso`, `estado_publicacion`). Sus tablas ya existen | Etapas 6 (preparación) y 8 (protocolo) |
 | Fabricio (`MechaBort`) tiene pendiente aceptar la invitación de colaborador al fork | Fabricio, antes de la Etapa 11 |
+| `catalogo.columnas_bi(vista)` | Etapa 8 |
+| Tarea `asegurar_catalogo` del DAG, que llama a `catalogo.crear()` | Etapa 9 |
 
 ## Problemas conocidos y cómo se resolvieron
 
@@ -152,6 +177,9 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | La suite de la Etapa 1 crea citas a ~100 años y clínicas aleatorias | Se corre aislada (`regresion-etapa1.sh`, proyecto `mc-ca8`). Las pruebas propias crean citas entre 2 y 24 meses adelante (`crear_cita` en `conftest.py`) |
 | `git push` con `!` desde Claude Code falla si la llave SSH tiene contraseña | Hacer el push en una terminal propia, o cargar la llave antes con `ssh-agent` |
 | GitHub propone el repo del grupo de la Etapa 1 como destino del PR, porque el repo OLAP es un fork | Crear siempre los PR con `-R Sebas0718/MediCitas-OLAP` |
+| En Git Bash (Windows), MSYS convierte los argumentos que empiezan con `/` en rutas de Windows: `docker compose exec spark-thrift /opt/spark/bin/beeline` buscaba `C:/Program Files/Git/opt/…` y `pruebas.sh` no recibía resultados | `lib.sh` y `beeline.sh` exportan `MSYS_NO_PATHCONV=1`; `pruebas.sh` le pasa a Docker la ruta de Windows de su carpeta temporal (`pwd -W`) |
+| La máquina no tiene `python3` (Windows), y la matriz de trazabilidad no se generaba | `pruebas.sh` corre `matriz.py` dentro de `olap-tests` si `python3` no funciona |
+| `CREATE TABLE IF NOT EXISTS` no altera una tabla que ya existe: si cambia el DDL, el metastore queda con la versión vieja | `test_catalogo_coincide_con_ddl_y_tiene_comentarios` lo detecta. Agregar columnas con `ALTER TABLE … ADD COLUMNS` o, en desarrollo, empezar de cero con `limpiar.sh` |
 | Al integrar dos PR apilados con `--delete-branch`, GitHub cerró el segundo | Integrar cada etapa antes de crear la rama de la siguiente |
 
 ## Convenciones del equipo
@@ -195,30 +223,37 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 5 (catálogo y modelo dimensional)
+## Próximo paso: Etapa 6 (transformación de hechos y carga histórica inicial)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** el DDL de la estrella (`wh.fact_cita`, `wh.dim_clinica`, `wh.dim_servicio`, `wh.dim_profesional`
-  con la estructura SCD2, `wh.dim_fecha`, `wh.dim_estado`, `wh.cuarentena` y `wh.meta_carga`), claves sustitutas
-  deterministas con `xxhash64`, miembros inferidos y `docs/etapa2/modelo-dimensional.md`.
-- **De dónde salen los datos de las dimensiones:** de los lotes crudos que deja la Etapa 4. Se leen con
-  `spark.read.schema(CRUDO[entidad]).json(...)` sobre `raw/loteNNNNNN/<entidad>/`. Los lotes pendientes se obtienen con
-  `Control().lotes_pendientes()`, y su carpeta con `Control().lote(id)["ruta"]`.
-- **Dónde va el DDL:** en `olap/sql/ddl/*.sql`. Lo ejecuta `catalogo.crear()` (ampliado) vía `thrift.ejecutar()`, y
-  `olap-init` lo llama en cada arranque.
-- **Carpetas de las tablas:** crearlas **antes** del `CREATE TABLE` (volumen de solo lectura para el metastore). En
-  `olap-init` se puede usar `pathlib.Path(...).mkdir(parents=True, exist_ok=True)`, porque corre con la imagen de
-  Airflow.
-- **Comprobación:** una sesión **nueva** de Thrift debe poder hacer `DESCRIBE TABLE EXTENDED wh.fact_cita`. Ver
-  `consulta_thrift` en `scripts/etapa2/lib.sh` o `thrift.consultar()`.
-- **Nombre de la rama:** `etapa2/05-modelo-dimensional`. La responsabilidad es de Emmanuel y la revisión de Sebastián.
+- **Qué produce:**
+  - la validación con cuarentena;
+  - `hechos.normalizar`, con las columnas exactas de `wh.fact_cita`;
+  - la deduplicación y la fusión por `(version, hash_contenido)`;
+  - la reconstrucción por partición;
+  - `ejecutar.transformar`, que escribe en `staging/pNNNNNN/`;
+  - la carga inicial, con una publicación mínima temporal;
+  - `inyeccion.py`, el pendiente heredado de la Etapa 4.
+- **Qué hay listo de la Etapa 5:**
+  - `catalogo.columnas(tabla)`: las columnas y tipos exactos de cada tabla;
+  - `dimensiones.alinear(df, tabla)`: deja cualquier DataFrame con esas columnas antes de escribirlo;
+  - `claves.sk`: las SK del hecho se calculan con la misma expresión que la dimensión, así siempre coinciden;
+  - `dimensiones.construir_scd1`, `miembros_inferidos`, `dim_fecha` (con `rango_fechas` sobre
+    `fecha_atencion` y `fecha_creacion`) y `dim_estado`;
+  - `DIMENSIONES[...]`, que dice la clave y la SK de cada dimensión.
+- **`dim_profesional` antes de la Etapa 7:** mientras no exista la lógica SCD2, cada profesional tiene una sola
+  versión. Es la inicial, `vigente_desde = 1900-01-01`, y su SK es `claves.sk(profesional_id, vigente_desde)`, la
+  misma que usa el miembro inferido.
+- **La partición** es `mes_atencion` = `date_format(from_utc_timestamp(atencion_inicio_utc, zona_horaria),
+  'yyyy-MM')`. Escribir con `sortWithinPartitions("clinica_id", "cita_id")`.
+- **Nombre de la rama:** `etapa2/06-transformacion`. La responsabilidad es de Emmanuel y la revisión de Sebastián.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 5). Sigue exactamente el protocolo: crea
-> la rama `etapa2/05-modelo-dimensional` desde `main` actualizado, escribe primero las pruebas y velas fallar,
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 6). Sigue exactamente el protocolo: crea
+> la rama `etapa2/06-transformacion` desde `main` actualizado, escribe primero las pruebas y velas fallar,
 > implementa, corre `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el bloque
 > *Resultado* del plan, y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas commits
 > ni pushes. Escribe siempre en español.
