@@ -178,8 +178,8 @@ revisando la salida:
   - sin el reintento ante un deadlock, la prueba de reprogramaciones cruzadas recibió un 500 y falló;
   - contando también las citas canceladas, fallaron las pruebas de "cancelar libera el espacio" (I7);
   - sin subir la versión de la agenda en Redis, fallaron las cinco pruebas de invalidación de la caché (I8).
-- **La medición de carga es reproducible:** el script está en `tests/load/availability.js` y los resultados, en el
-  README (de ~716 consultas por segundo con una copia y sin caché a ~2 415 con tres copias y caché).
+- **La medición de carga es reproducible:** el script está en `tests/load/availability.js` y los resultados, en
+  `docs/medicion-carga.md` (de ~716 consultas por segundo con una copia y sin caché a ~2 415 con tres copias y caché).
 - **La bitácora:** la base rechaza `UPDATE`, `DELETE` y `TRUNCATE`, incluso al dueño de las tablas (I6).
 - **Los experimentos de la guía de estudio,** sobre la base, comprobando que no dejan cambios.
 - **Las mediciones:** la caché antes y después, con k6; el costo del candado del §9; y en Kubernetes, el HPA

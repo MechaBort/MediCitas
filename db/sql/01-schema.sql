@@ -1,7 +1,7 @@
 -- =============================================================================
 -- MediCitas · Esquema relacional (Etapa 1)
 --
--- Traducción del modelo del README. Los nombres pasan de camelCase a snake_case
+-- Traducción del modelo de docs/diseno-base-datos.md. Los nombres pasan de camelCase a snake_case
 -- (clinicId → clinic_id, ServicesPerProfessionals → services_per_professionals)
 -- porque PostgreSQL convierte a minúsculas todo identificador sin comillas.
 --

@@ -13,7 +13,7 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 |---|---|---|---|
 | `ESTADO.md` | Estado real del trabajo y traspaso entre integrantes | todas | Al día (Etapa 4) |
 | `guia-estudio-etapas-0-4.md` | Guía de estudio de las Etapas 0 a 4 en lenguaje sencillo | 0–4 | Lista |
-| `arquitectura.md` | Diagrama (Mermaid y `diagramas/etapa2-arquitectura.excalidraw`), servicios, redes y volumen | 1, 14 | Infraestructura lista (Etapa 1); diagrama final en la 14 |
+| `arquitectura.md` | Arquitectura lógica y física en draw.io (`diagramas/etapa2-arquitectura.drawio`) y decisiones de infraestructura | 1, 14 | Infraestructura lista (Etapa 1); diagramas al día con lo construido hasta la Etapa 4 |
 | `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Listo (se amplía con los comandos de cada etapa) |
 | `cambios-oltp.md` | Qué cambió en el OLTP respecto a la Etapa 1 y por qué | 2 | Listo |
 | `extraccion.md` | Contrato de extracción, corte consistente, lotes crudos, manifiesto y punto de control | 4 | Listo |

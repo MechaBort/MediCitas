@@ -213,7 +213,7 @@ olap/
   tests/{conftest.py, unit/…, integracion/…, herramientas/matriz.py}
 scripts/etapa2/{humo.sh,carga-inicial.sh,ejecutar-dag.sh,control.sh,probar.sh,reinicio-ca1.sh,regresion-etapa1.sh,
                 rendimiento.sh,limpiar.sh,beeline.sh,recursos.sh,rastrear.sh}
-diagramas/etapa2-arquitectura.excalidraw
+diagramas/etapa2-arquitectura.drawio
 docs/etapa2/{README.md,arquitectura.md,cambios-oltp.md,extraccion.md,modelo-dimensional.md,diccionario-warehouse.md,
              dag.md,indicadores.md,publicacion-recuperacion.md,seguridad.md,scd2.md,pruebas.md,matriz-trazabilidad.md,
              rendimiento.md,datos-control.md,operacion.md,guion-video.md,evidencias/…}
@@ -989,7 +989,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 
-- [ ] **Paso 1:** crear `diagramas/etapa2-arquitectura.excalidraw` a partir del diagrama del enunciado, reflejando lo construido: redes, `olap-db`, `superset-db` y su caché, la compuerta y las zonas raw, staging y warehouse. Añadir la versión Mermaid en `docs/etapa2/arquitectura.md`. Corregir de paso el diagrama de `docs/diagramas.md`, que está desactualizado y solo muestra `admin`.
+- [ ] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
 - [ ] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
   - requisitos de la máquina (RAM medida y núcleos);
   - `cp .env.example .env && docker compose up --build -d`;

@@ -30,15 +30,18 @@ bloqueos y citas **en una misma transacción**, y las FKs compuestas, que proteg
   - la caché;
   - las pruebas;
   - Kubernetes con CloudNativePG, PgBouncer, el HPA y una base secundaria síncrona con failover automático.
-- Los diagramas de arquitectura están en [diagramas.md](diagramas.md), sección 1.
+- Los diagramas de arquitectura están en [diagramas.md](diagramas.md): la **arquitectura lógica** (sección 1: qué
+  componentes hay y cómo se comunican) y la **arquitectura física** (sección 2: cómo se despliegan en Docker Compose
+  y en Kubernetes).
 
 ## 2. Modelo entidad-relación
 
-- **El diagrama:** [diagramas.md](diagramas.md), sección 2 para la vista general y sección 3 para el detalle por área
-  (clínicas y permisos, servicios y agenda, pacientes, citas y notas, bitácoras).
+- **Los diagramas:** [diagramas.md](diagramas.md), sección 3 para el **modelo lógico** (entidades, atributos y
+  relaciones) y sección 4 para el **modelo físico** (las tablas de PostgreSQL por schema, con tipos, llaves,
+  restricciones e índices).
 - **El diccionario de datos,** generado desde la base: [diccionario-datos.md](diccionario-datos.md).
 - **El modelo comentado** (convenciones, cada tabla, índices, normalización hasta 3FN y desnormalizaciones
-  deliberadas): [README, "Diseño de la base de datos"](../README.md#diseño-de-la-base-de-datos-postgresql).
+  deliberadas): [diseno-base-datos.md](diseno-base-datos.md).
 
 ## 3. Multi-tenancy: comparación y decisión
 
@@ -60,7 +63,7 @@ bloqueos y citas **en una misma transacción**, y las FKs compuestas, que proteg
   Las tres capas están probadas en `tenant-isolation.test.js`.
 - **Ojo:** los tres schemas de la base son uno **por servicio**, no uno por clínica.
 
-El detalle completo está en el [README, "Estrategia de multi-tenancy"](../README.md#estrategia-de-multi-tenancy).
+El detalle completo está en [diseno-base-datos.md, "Estrategia de multi-tenancy"](diseno-base-datos.md#estrategia-de-multi-tenancy).
 
 ## 4. Aislamiento y concurrencia: decisión y trade-offs
 
@@ -89,15 +92,15 @@ las restricciones de la base**:
   - las reservas del mismo profesional sobre el mismo bloque de horario se ejecutan una después de otra, aunque no se
     solapen. Es el precio de que no se bloqueen en ciclo, y dura milisegundos.
 
-El detalle está en el [README, "Concurrencia y nivel de aislamiento"](../README.md#concurrencia-y-nivel-de-aislamiento),
+El detalle está en [diseno-base-datos.md, "Concurrencia y nivel de aislamiento"](diseno-base-datos.md#concurrencia-y-nivel-de-aislamiento),
 y la prueba de carrera en el [informe de pruebas](informe-pruebas.md), sección 4.
 
 ## 5. Las otras decisiones que pide el enunciado
 
 | Tema | Decisión | Detalle |
 |---|---|---|
-| Identidad (§5.4) | Keycloak emite los tokens. Cada servicio valida la firma, `iss`, `aud` y `exp`, y asocia el `sub` del token con `users.keycloak_sub` para obtener la clínica y el rol | README, "Asociación de la identidad con su clínica" |
-| Menor privilegio (§5.5) | Cuatro perfiles de base con los GRANT de la matriz, y un usuario de conexión por servicio que solo puede cambiar a los perfiles que atiende (`SET LOCAL ROLE`) | README, "Roles de base de datos"; [diseno-servicios.md](diseno-servicios.md) §4 |
+| Identidad (§5.4) | Keycloak emite los tokens. Cada servicio valida la firma, `iss`, `aud` y `exp`, y asocia el `sub` del token con `users.keycloak_sub` para obtener la clínica y el rol | [autenticacion.md](autenticacion.md), "Asociación de la identidad con su clínica" |
+| Menor privilegio (§5.5) | Cuatro perfiles de base con los GRANT de la matriz, y un usuario de conexión por servicio que solo puede cambiar a los perfiles que atiende (`SET LOCAL ROLE`) | [diseno-base-datos.md](diseno-base-datos.md), "Roles de base de datos"; [diseno-servicios.md](diseno-servicios.md) §4 |
 | Bitácora append-only (RF18, I6) | Sin permisos `UPDATE`, `DELETE` ni `TRUNCATE`, más triggers que la protegen en el motor; el módulo del §9 agrega una cadena de huellas SHA-256 verificable | [diseno-servicios.md](diseno-servicios.md) §11 |
 | Caché de RF7 (§5.6, I8) | Huecos libres por profesional y día, con invalidación por versión después del COMMIT y `volatile-lru` | [comparacion-arquitecturas.md](comparacion-arquitecturas.md), "Decisión: caché de disponibilidad" |
-| Índices (§5.8) | Justificados con `EXPLAIN ANALYZE` sobre el seed | README, "Justificación con `EXPLAIN ANALYZE`" |
+| Índices (§5.8) | Justificados con `EXPLAIN ANALYZE` sobre el seed | [diseno-base-datos.md](diseno-base-datos.md), "Justificación con `EXPLAIN ANALYZE`" |

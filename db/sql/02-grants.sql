@@ -3,7 +3,7 @@
 --
 -- Los roles mc_platform, mc_clinic_admin, mc_reception y mc_professional los crea
 -- db/init/00-init.sh (crear roles exige ser superusuario). Aquí mc_owner, como
--- dueño de las tablas, les concede permisos según la matriz del README.
+-- dueño de las tablas, les concede permisos según la matriz de docs/diseno-base-datos.md.
 -- Los usuarios de servicio (mc_admin_svc, mc_agenda_svc, mc_clinical_svc) no reciben
 -- nada directo: en cada transacción hacen SET LOCAL ROLE a uno de estos perfiles.
 -- =============================================================================
