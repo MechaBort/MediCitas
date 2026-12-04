@@ -14,13 +14,13 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-4 | Carga inicial e incremental con corte definido | 2 en `integracion/test_control.py`, `integracion/test_extraccion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 3 en `integracion/test_extraccion.py`, `unit/test_utilidades.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 6 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_utilidades.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | — | pendiente | — |
+| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 6 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 1 en `integracion/test_contrato_oltp.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | — | pendiente | — |
 | E2-10 | Aislamiento por clínica y privacidad | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-12 | Optimización medida | — | pendiente | — |
-| CA1 | Instalación limpia y persistencia tras reiniciar | — | pendiente | — |
+| CA1 | Instalación limpia y persistencia tras reiniciar | 1 en `integracion/test_catalogo.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA2 | Recorrido real desde la API hasta el warehouse | 1 en `integracion/test_extraccion.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | — | pendiente | — |
 | CA4 | Recuperación ante fallas de extracción, tarea y publicación | 13 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 13/13 ✅ | [JUnit](evidencias/junit-olap.xml) |
@@ -30,12 +30,14 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | CA8 | Regresión de la Etapa 1 y medición reproducible | — | pendiente | — |
 | SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 1 en `integracion/test_contrato_oltp.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
 
-**Requisitos sin prueba todavía:** E2-7, E2-9, E2-12, CA1, CA3, CA5, CA6, CA7, CA8.
+**Requisitos sin prueba todavía:** E2-9, E2-12, CA3, CA5, CA6, CA7, CA8.
 
 ### Detalle por prueba
 
 | Prueba | Requisitos | Resultado | Qué verifica |
 |---|---|---|---|
+| `integracion/test_catalogo.py::test_catalogo_coincide_con_ddl_y_tiene_comentarios` | E2-7 | ✅ | Las columnas del metastore son las del DDL, todas con COMMENT, y la partición es la declarada. |
+| `integracion/test_catalogo.py::test_tablas_consultables_en_sesion_nueva` | E2-7, CA1 | ✅ | Cada tabla de wh y wh_perf es EXTERNAL Parquet en su carpeta file: y responde a SELECT en una sesión nueva. |
 | `integracion/test_contrato_oltp.py::test_actualizacion_de_cita_antigua_es_capturada` | E2-2, CA4 | ✅ | El orden lo da change_seq, no el id: modificar la cita reservada más antigua igual queda después del corte. |
 | `integracion/test_contrato_oltp.py::test_backfill_cada_cita_tiene_version_y_change_seq_unico` | E2-1 | ✅ |  |
 | `integracion/test_contrato_oltp.py::test_borrado_de_especialidad_mueve_cambio_en` | SCD2 | ✅ |  |
@@ -80,6 +82,14 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_extraccion.py::test_incremental_trae_altas_y_cambios` | E2-2, CA2 | ✅ |  |
 | `integracion/test_extraccion.py::test_lote_alterado_se_descarta_y_no_avanza` | E2-3, CA4 | ✅ |  |
 | `integracion/test_extraccion.py::test_microsegundos_preservados` | E2-5, E2-1 | ✅ |  |
+| `unit/test_dimensiones.py::test_colision_de_sk_se_detecta` | E2-7 | ✅ | validar_unicidad_sk falla si una misma SK corresponde a dos claves de negocio distintas. |
+| `unit/test_dimensiones.py::test_ddl_declara_las_tablas_del_modelo` | — | ✅ | El DDL del paquete declara la estrella completa, con la partición de cada tabla. |
+| `unit/test_dimensiones.py::test_dim_estado_cinco_filas` | — | ✅ | dim_estado tiene los 5 estados con los mismos ids que agenda.appointment_statuses del OLTP. |
+| `unit/test_dimensiones.py::test_dim_fecha_cubre_rango_de_datos` | — | ✅ | El rango sale de los datos (años completos, uno antes y uno después) y la clave es yyyymmdd. |
+| `unit/test_dimensiones.py::test_inferido_se_reemplaza_sin_cambiar_sk` | E2-7 | ✅ | Un miembro inferido tiene la SK que tendrá la fila real; al llegar el dato se sobrescribe en su lugar. |
+| `unit/test_dimensiones.py::test_salidas_coinciden_con_ddl` | — | ✅ | Cada DataFrame que construye este módulo tiene exactamente las columnas y tipos del DDL de su tabla. |
+| `unit/test_dimensiones.py::test_scd1_conserva_filas_ausentes` | E2-7 | ✅ | Tipo 1: los atributos se sobrescriben con la fuente y una fila que ya no viene en la instantánea no se borra. |
+| `unit/test_dimensiones.py::test_sk_deterministas_entre_reconstrucciones` | E2-7 | ✅ | La misma instantánea, en otro orden y con otro particionamiento, produce las mismas SK. |
 | `unit/test_manifiesto.py::test_detecta_archivo_alterado` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_detecta_archivo_faltante_y_sobrante` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_estado_incompleto_no_es_valido` | E2-3 | ✅ |  |

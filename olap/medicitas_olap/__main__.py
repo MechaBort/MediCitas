@@ -20,7 +20,10 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     ctl.add_argument("--migrar", action="store_true", required=True, help="Aplica las migraciones pendientes")
 
     catalogo = sub.add_parser("catalogo", help="Catálogo Hive del warehouse")
-    catalogo.add_argument("--crear", action="store_true", required=True, help="Crea las bases si no existen")
+    catalogo.add_argument("--crear", action="store_true", required=True, help="Crea las bases y las tablas si no existen")
+
+    diccionario = sub.add_parser("diccionario", help="Imprime en Markdown el diccionario del warehouse (desde el catálogo)")
+    diccionario.add_argument("--entorno", choices=["principal", "perf"], default="principal")
 
     extraer = sub.add_parser("extraer", help="Extrae un lote crudo del OLTP (queda escrito, sin validar)")
     extraer.add_argument("--modo", choices=["inicial", "incremental"], default="incremental")
@@ -55,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         from medicitas_olap import catalogo
 
         catalogo.crear()
+    if args.comando == "diccionario":
+        from medicitas_olap import catalogo
+
+        sys.stdout.write(catalogo.diccionario(args.entorno))
     run_id = getattr(args, "run_id", None) or f"manual-{datetime.now(timezone.utc):%Y%m%dT%H%M%S}"
     if args.comando == "extraer":
         from pathlib import Path
