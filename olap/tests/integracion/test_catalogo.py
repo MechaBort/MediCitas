@@ -17,13 +17,17 @@ def creado() -> None:
 
 @pytest.mark.req("E2-7", "CA1")
 def test_tablas_consultables_en_sesion_nueva(creado):
-    """Cada tabla de wh y wh_perf es EXTERNAL Parquet en su carpeta file: y responde a SELECT en una sesión nueva."""
+    """Cada tabla de wh y wh_perf es EXTERNAL Parquet en su carpeta file: y responde a SELECT en una sesión nueva.
+
+    La ubicación empieza en la carpeta de la tabla: después de una publicación apunta a una versión dentro de ella
+    (por ejemplo dim_clinica/v000001).
+    """
     for entorno in ENTORNOS.values():
         for tabla in catalogo.tablas():
             descripcion = catalogo.describir(tabla, entorno.base_hive)
             assert descripcion.detalle["Provider"].lower() == "parquet", tabla
             assert descripcion.detalle["Type"] == "EXTERNAL", tabla
-            assert descripcion.detalle["Location"] == uri(f"{entorno.dir_base}/{tabla}"), tabla
+            assert descripcion.detalle["Location"].startswith(uri(f"{entorno.dir_base}/{tabla}")), tabla
             assert thrift.consultar(f"SELECT count(*) FROM {entorno.base_hive}.{tabla}")[0][0] >= 0
 
 

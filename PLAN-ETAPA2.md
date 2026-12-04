@@ -21,8 +21,8 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 4 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5 y #6). Etapa 5 terminada en la rama `etapa2/05-modelo-dimensional`, pendiente de su PR. Siguiente: Etapa 6
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 5 terminadas e integradas en `main` (PR #1, #3,
+> #4, #5, #6 y #9). Etapa 6 terminada en la rama `etapa2/06-transformacion`, pendiente de su PR. Siguiente: Etapa 7
 > (responsable: Emmanuel). Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
 > plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
@@ -508,7 +508,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 5: Catálogo y modelo dimensional
 
-> **Resultado (hecho; falta el PR).** Las 8 tablas existen en `wh` y `wh_perf`. Son EXTERNAL Parquet en
+> **Resultado (hecho, PR #9).** Las 8 tablas existen en `wh` y `wh_perf`. Son EXTERNAL Parquet en
 > `file:/data/medicitas/warehouse/<base>.db/<tabla>` y `olap-init` las crea en cada arranque.
 >
 > **Pruebas:** 63/63, con 10 nuevas.
@@ -558,9 +558,41 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Claves deterministas y política de **miembro inferido** (con la alternativa descartada).
   - Particionamiento justificado: periodo de los filtros, sin particiones diminutas, `sortWithinPartitions(clinica_id, cita_id)` para aprovechar estadísticas Parquet por clínica.
   - Generar `diccionario-warehouse.md` con `python -m medicitas_olap diccionario`.
-- [ ] **Paso 4:** commit `feat(olap): catálogo Hive, dimensiones con claves deterministas y miembros inferidos`.
+- [x] **Paso 4:** commit `feat(olap): catálogo Hive, dimensiones con claves deterministas y miembros inferidos`.
 
 ## Etapa 6: Transformación de hechos y carga histórica inicial
+
+> **Resultado (hecho; falta el PR).** La transformación completa está en `olap/medicitas_olap/transformacion/`
+> (`validacion`, `hechos`, `fusion` y `ejecutar`). La carga inicial real se hizo con
+> `scripts/etapa2/carga-inicial.sh` y una publicación mínima temporal (`publicacion.publicar_minimo`). El
+> detalle está en `docs/etapa2/transformacion.md`.
+>
+> **Pruebas y carga:**
+> - **pytest:** 90/90 con `scripts/etapa2/pruebas.sh`: las 63 anteriores y 27 nuevas (24 unitarias y 3 de integración).
+> - **Carga inicial real:** lote 1, ventana `(0, 4078]`, con 4060 citas, 3 clínicas, 11 profesionales y 12 servicios.
+>   - La transformación dio `leidos = aplicados = 4060`, sin cuarentena ni inferidos.
+>   - Publicación 1: 13 meses locales, de `2026-10` a `2028-11`.
+> - **Comprobación por Thrift, en una sesión nueva:**
+>   - `count(*)` de `wh.fact_cita` = 4060, igual a las citas del lote;
+>   - `dim_fecha` tiene 1826 filas y `dim_estado` 5, y la cuarentena está vacía;
+>   - ningún hecho queda sin su dimensión;
+>   - 29 citas tienen fecha local distinta de la fecha UTC;
+>   - las ubicaciones son versionadas, por ejemplo `…/fact_cita/mes_atencion=2026-10/v000001`.
+>
+> **Desviaciones:**
+> - El reproceso por `meses` pasa a la Etapa 9, junto con el parámetro del DAG.
+> - `ejecutar.aplicar(spark, citas, dims, previo) -> Resultado` es la transformación sin entrada ni salida, y
+>   `transformar(spark, control, run_id, entorno, lotes=None)` la rodea de E/S. Las dependencias se inyectan, como
+>   en `extraer`.
+> - `fusion.deduplicar` devuelve 4 conjuntos (únicas, duplicados, obsoletos, conflictos), porque los conteos los
+>   necesitan. `fusion.resolver` agrega las filas *desplazadas*. `reconstruir_particiones` hace todas las
+>   particiones afectadas juntas.
+> - El punto de falla se llama `transformacion.staging_parcial`: el hecho se escribe con una sola escritura.
+> - `publicacion_particion.ubicacion_nueva` guarda la carpeta definitiva (`…/v000017`), y `ubicacion_anterior`
+>   queda vacía: la anota la Etapa 8 al mover.
+> - `Control.lotes_pendientes(modos)` filtra por modo: el warehouse principal no toma los lotes `perf`.
+> - CLI nuevo: `transformar`, `publicar` (mínima) e `inyectar`.
+> - No hay diagrama propio; el flujo está en `transformacion.md`.
 
 **Requisitos:** E2-4, E2-5, E2-7, CA3 y CA5 (parciales), R2. Al cerrar la semana 1 debe existir la carga histórica en Parquet.
 
@@ -592,7 +624,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Punto de falla: `transformacion.tras_primera_particion`. Si falla, el staging se descarta y no hay efectos visibles.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas unitarias, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas unitarias, que deben fallar.**
   - `test_rechaza_con_motivo` `req("E2-5","CA5")`, parametrizada por motivo.
   - `test_duplicados_exactos_colapsan` `req("E2-5","CA3")`
   - `test_conflicto_version_determinista` `req("E2-5","CA5")`: aplicar A→B y B→A da el mismo hecho y el perdedor queda en cuarentena. Corresponde al Review Focus 2.
@@ -607,8 +639,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_reprogramacion_vincula_identidades` `req("E2-8","CA2")`
   - `test_invariante_de_conteos_por_corrida` `req("E2-6")`
   - `test_sin_pandas` `req("E2-5")`: análisis estático de `transformacion/`.
-- [ ] **Paso 2: implementar.** La carga inicial es el caso en que no existe `fact_cita` previa.
-- [ ] **Paso 3: integración.** Ejecutar `carga-inicial.sh`, luego `transformar` y una publicación **mínima temporal** (`SET LOCATION` directo; se reemplaza en la Etapa 8). El `count(*)` vía Thrift debe ser igual al número de citas del OLTP.
+- [x] **Paso 2: implementar.** La carga inicial es el caso en que no existe `fact_cita` previa.
+- [x] **Paso 3: integración.** Ejecutar `carga-inicial.sh`, luego `transformar` y una publicación **mínima temporal** (`SET LOCATION` directo; se reemplaza en la Etapa 8). El `count(*)` vía Thrift debe ser igual al número de citas del OLTP.
 - [ ] **Paso 4:** commit `feat(olap): transformación PySpark con validación, cuarentena, deduplicación por versión y carga inicial`.
 
 ---

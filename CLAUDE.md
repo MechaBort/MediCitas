@@ -85,7 +85,10 @@ node tests/tools/correr-coleccion.mjs              # ejecuta la colección y com
 scripts/etapa2/humo.sh                             # prueba de humo de la capa analítica
 scripts/etapa2/pruebas.sh                          # pytest completo; actualiza la matriz de trazabilidad
 scripts/etapa2/regresion-etapa1.sh                 # suite de la Etapa 1 en un proyecto aislado
-scripts/etapa2/carga-inicial.sh                    # carga inicial real
+scripts/etapa2/carga-inicial.sh                    # carga inicial real: extraer, validar, transformar y publicar
+docker compose exec airflow-scheduler python -m medicitas_olap transformar   # lotes pendientes → staging
+docker compose exec airflow-scheduler python -m medicitas_olap publicar      # staging → warehouse (mínima, temporal)
+docker compose exec airflow-scheduler python -m medicitas_olap inyectar DIR  # lote a mano desde <entidad>.jsonl
 docker compose exec -T airflow-scheduler python -m medicitas_olap diccionario > docs/etapa2/diccionario-warehouse.md
                                                    # regenera el diccionario del warehouse desde el catálogo
 scripts/etapa2/limpiar.sh                          # borra todos los volúmenes de la Etapa 2

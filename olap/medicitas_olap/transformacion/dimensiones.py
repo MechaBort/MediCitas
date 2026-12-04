@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
 
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from medicitas_olap import catalogo
@@ -69,7 +69,11 @@ def alinear(df: DataFrame, tabla: str) -> DataFrame:
 
 
 def construir_scd1(
-    instantanea: DataFrame, previa: DataFrame | None, clave_natural: str | Sequence[str], sk: str
+    instantanea: DataFrame,
+    previa: DataFrame | None,
+    clave_natural: str | Sequence[str],
+    sk: str,
+    expresion: Column | None = None,
 ) -> DataFrame:
     """SCD tipo 1: la instantánea sobrescribe los atributos y la SK no cambia; nada se borra.
 
@@ -77,9 +81,11 @@ def construir_scd1(
       queda reemplazado por la fila real, con la misma SK.
     - Las filas previas cuya clave no viene en la instantánea se conservan tal cual. Una baja lógica llega en la
       instantánea con activo = false (las vistas del contrato no filtran por is_active).
+    - expresion: la SK, si no depende solo de la clave de negocio (en dim_profesional también entra vigente_desde).
     """
     clave = [clave_natural] if isinstance(clave_natural, str) else list(clave_natural)
-    nuevas = instantanea.select(claves.sk(*clave).alias(sk), *instantanea.columns, F.lit(False).alias("es_inferido"))
+    expresion = claves.sk(*clave) if expresion is None else expresion
+    nuevas = instantanea.select(expresion.alias(sk), *instantanea.columns, F.lit(False).alias("es_inferido"))
     if previa is None:
         return nuevas
     conservadas = previa.join(instantanea.select(*clave), on=clave, how="left_anti")
@@ -132,6 +138,12 @@ def rango_fechas(df: DataFrame, columnas: Sequence[str]) -> tuple[date, date]:
     return date(minimo.year - 1, 1, 1), date(maximo.year + 1, 12, 31)
 
 
+def clave_fecha(fecha: str | Column) -> Column:
+    """Clave de dim_fecha: la fecha como entero yyyymmdd. La usan dim_fecha y los dos roles de fecha del hecho."""
+    columna = F.col(fecha) if isinstance(fecha, str) else fecha
+    return F.year(columna) * 10000 + F.month(columna) * 100 + F.dayofmonth(columna)
+
+
 def dim_fecha(spark: SparkSession, desde: date, hasta: date) -> DataFrame:
     """Un día por fila entre desde y hasta (inclusive). fecha_sk = yyyymmdd; lunes = 1 y domingo = 7 (ISO)."""
     dias = spark.createDataFrame([(desde, hasta)], "desde DATE, hasta DATE").select(
@@ -140,7 +152,7 @@ def dim_fecha(spark: SparkSession, desde: date, hasta: date) -> DataFrame:
     dia_semana = F.expr("weekday(fecha) + 1")
     return alinear(
         dias.select(
-            (F.year("fecha") * 10000 + F.month("fecha") * 100 + F.dayofmonth("fecha")).alias("fecha_sk"),
+            clave_fecha("fecha").alias("fecha_sk"),
             "fecha",
             F.year("fecha").alias("anio"),
             F.quarter("fecha").alias("trimestre"),
