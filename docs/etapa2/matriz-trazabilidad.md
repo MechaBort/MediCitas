@@ -11,26 +11,26 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-1 | Datos de origen: esquema de extracción, versión monotónica por cita, sin borrado físico | 7 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-2 | Selección incremental y punto de control sin huecos ni empates | 14 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py` | 14/14 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-3 | Lotes crudos recuperables con manifiesto | 15 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-4 | Carga inicial e incremental con corte definido | 2 en `integracion/test_control.py`, `integracion/test_extraccion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 3 en `integracion/test_extraccion.py`, `unit/test_utilidades.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 6 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_utilidades.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 6 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 1 en `integracion/test_contrato_oltp.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-4 | Carga inicial e incremental con corte definido | 4 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 4/4 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 20 en `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 20/20 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 7 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 7 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 6 en `integracion/test_contrato_oltp.py`, `unit/test_fusion.py`, `unit/test_hechos.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | — | pendiente | — |
 | E2-10 | Aislamiento por clínica y privacidad | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-12 | Optimización medida | — | pendiente | — |
 | CA1 | Instalación limpia y persistencia tras reiniciar | 1 en `integracion/test_catalogo.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA2 | Recorrido real desde la API hasta el warehouse | 1 en `integracion/test_extraccion.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | — | pendiente | — |
-| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 13 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 13/13 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | — | pendiente | — |
+| CA2 | Recorrido real desde la API hasta el warehouse | 2 en `integracion/test_extraccion.py`, `unit/test_hechos.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 2 en `unit/test_fusion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 12 en `unit/test_fusion.py`, `unit/test_validacion.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA6 | Conciliación de los indicadores con el conjunto de control | — | pendiente | — |
 | CA7 | Aislamiento entre clínicas en Superset | — | pendiente | — |
 | CA8 | Regresión de la Etapa 1 y medición reproducible | — | pendiente | — |
 | SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 1 en `integracion/test_contrato_oltp.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
 
-**Requisitos sin prueba todavía:** E2-9, E2-12, CA3, CA5, CA6, CA7, CA8.
+**Requisitos sin prueba todavía:** E2-9, E2-12, CA6, CA7, CA8.
 
 ### Detalle por prueba
 
@@ -82,6 +82,9 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_extraccion.py::test_incremental_trae_altas_y_cambios` | E2-2, CA2 | ✅ |  |
 | `integracion/test_extraccion.py::test_lote_alterado_se_descarta_y_no_avanza` | E2-3, CA4 | ✅ |  |
 | `integracion/test_extraccion.py::test_microsegundos_preservados` | E2-5, E2-1 | ✅ |  |
+| `integracion/test_transformacion.py::test_carga_inicial_prepara_staging` | E2-4 | ✅ | La carga inicial deja en staging una fila por cita del lote, registra cada partición y cuadra los conteos. |
+| `integracion/test_transformacion.py::test_falla_en_transformacion_sin_efectos` | CA4 | ✅ | Si la transformación falla a mitad de staging, no queda nada escrito, el lote sigue pendiente y se reintenta. |
+| `integracion/test_transformacion.py::test_lote_inyectado_con_malformado_va_a_cuarentena` | E2-5 | ✅ | Un lote inyectado queda LISTO sin mover el checkpoint, y su línea mal formada termina en cuarentena. |
 | `unit/test_dimensiones.py::test_colision_de_sk_se_detecta` | E2-7 | ✅ | validar_unicidad_sk falla si una misma SK corresponde a dos claves de negocio distintas. |
 | `unit/test_dimensiones.py::test_ddl_declara_las_tablas_del_modelo` | — | ✅ | El DDL del paquete declara la estrella completa, con la partición de cada tabla. |
 | `unit/test_dimensiones.py::test_dim_estado_cinco_filas` | — | ✅ | dim_estado tiene los 5 estados con los mismos ids que agenda.appointment_statuses del OLTP. |
@@ -90,13 +93,37 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `unit/test_dimensiones.py::test_salidas_coinciden_con_ddl` | — | ✅ | Cada DataFrame que construye este módulo tiene exactamente las columnas y tipos del DDL de su tabla. |
 | `unit/test_dimensiones.py::test_scd1_conserva_filas_ausentes` | E2-7 | ✅ | Tipo 1: los atributos se sobrescriben con la fuente y una fila que ya no viene en la instantánea no se borra. |
 | `unit/test_dimensiones.py::test_sk_deterministas_entre_reconstrucciones` | E2-7 | ✅ | La misma instantánea, en otro orden y con otro particionamiento, produce las mismas SK. |
+| `unit/test_fusion.py::test_cambio_de_particion_considera_ambas` | E2-8 | ✅ | Si una cita cambia de mes, se reconstruyen el mes nuevo y el anterior: no queda duplicada ni perdida. |
+| `unit/test_fusion.py::test_conflicto_version_determinista` | E2-5, CA5 | ✅ | Misma cita y versión con contenido distinto: gana el hash mayor en cualquier orden; el perdedor va a cuarentena. |
+| `unit/test_fusion.py::test_duplicados_exactos_colapsan` | E2-5, CA3 | ✅ | La misma versión con el mismo contenido, repetida en un lote o en dos, deja una sola fila. |
+| `unit/test_fusion.py::test_inicial_vs_inicial_mas_incremental` | E2-4 | ✅ | Una carga inicial hasta T2 da el mismo hecho que una inicial hasta T1 más el incremental (T1, T2]. |
+| `unit/test_fusion.py::test_invariante_de_conteos_por_corrida` | E2-6 | ✅ | Cada registro leído termina en un solo destino y los conteos de la corrida suman lo leído. |
+| `unit/test_fusion.py::test_reaplicar_mismo_lote_es_identico` | E2-8, CA3 | ✅ | Aplicar dos veces el mismo lote deja el hecho idéntico: la segunda vez todo es sin cambio. |
+| `unit/test_fusion.py::test_reconstruccion_conserva_citas_ajenas` | E2-8, CA4 | ✅ | Reconstruir una partición conserva las citas que el lote no trae y no toca las otras particiones. |
+| `unit/test_fusion.py::test_version_antigua_no_revierte` | E2-5, E2-8, CA5 | ✅ | Una versión menor que la aplicada (un lote viejo reinyectado) no cambia el hecho ni reescribe particiones. |
+| `unit/test_fusion.py::test_version_igual_es_sin_cambio_no_obsoleta` | — | ✅ | La misma versión con el mismo contenido que ya está aplicada cuenta como sin cambio, no como obsoleta. |
+| `unit/test_hechos.py::test_fecha_local_distinta_de_utc` | E2-5 | ✅ | Una cita a las 23:30 del 31 de enero en Bogotá ya es 1 de febrero en UTC, pero cuenta en enero (mes local). |
+| `unit/test_hechos.py::test_hecho_coincide_con_ddl` | — | ✅ | El hecho, las dimensiones y la cuarentena salen con las columnas y tipos exactos del DDL; banderas y medida. |
+| `unit/test_hechos.py::test_reprogramacion_vincula_identidades` | E2-8, CA2 | ✅ | La cita reprogramada y la nueva son dos filas: la nueva apunta a la original con cita_origen_id. |
 | `unit/test_manifiesto.py::test_detecta_archivo_alterado` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_detecta_archivo_faltante_y_sobrante` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_estado_incompleto_no_es_valido` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_lote_correcto_es_valido` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_manifiesto_atomico_no_deja_parcial` | E2-3, CA4 | ✅ | Si la escritura del manifiesto se corta, no queda un _MANIFIESTO.json a medias que parezca válido. |
 | `unit/test_manifiesto.py::test_sin_manifiesto_no_es_un_lote` | E2-3, CA4 | ✅ |  |
+| `unit/test_sin_pandas.py::test_sin_pandas` | E2-5 | ✅ | transformacion/ no importa pandas ni usa toPandas, UDF, RDD o recorridos por fila. |
 | `unit/test_utilidades.py::test_fallas_requieren_permiso_explicito` | CA4 | ✅ | MEDICITAS_FALLA sola no hace nada: también hace falta MEDICITAS_PERMITIR_FALLAS=1. |
 | `unit/test_utilidades.py::test_invariante_de_conteos` | E2-5, E2-6 | ✅ |  |
 | `unit/test_utilidades.py::test_sesion_spark_en_utc` | E2-5 | ✅ | La zona horaria de las sesiones sale de olap/conf/spark/spark-defaults.conf: UTC, nunca la del contenedor. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[CAMPO_OBLIGATORIO:atencion_inicio-3]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[CAMPO_OBLIGATORIO:estado-2]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[CLINICA_INCONSISTENTE-9]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[ESTADO_INVALIDO-4]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[FECHA_INVALIDA-5]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[PERIODO_INVALIDO-6]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[REGISTRO_MALFORMADO-0]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[REGISTRO_MALFORMADO-1]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[VERSION_INVALIDA-7]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_rechaza_con_motivo[VERSION_INVALIDA-8]` | E2-5, CA5 | ✅ | Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen. |
+| `unit/test_validacion.py::test_referencia_desconocida_crea_inferido_sin_perder_cita` | E2-5, E2-7 | ✅ | Un profesional y un servicio desconocidos crean miembros inferidos con su SK definitiva; la cita no se pierde. |
 <!-- matriz:fin -->

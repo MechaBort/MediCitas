@@ -33,6 +33,27 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     validar.add_argument("--lote", type=int, default=None, help="Por defecto: el lote escrito más reciente sin validar")
     validar.add_argument("--run-id", default=None)
 
+    transformar = sub.add_parser(
+        "transformar", help="Transforma los lotes pendientes y deja la publicación PREPARADA en staging"
+    )
+    transformar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+    transformar.add_argument("--lotes", default=None, help="Lotes separados por coma (por defecto: los pendientes)")
+    transformar.add_argument("--run-id", default=None)
+
+    publicar = sub.add_parser(
+        "publicar", help="Publicación mínima y temporal de la publicación PREPARADA (la compuerta llega en la Etapa 8)"
+    )
+    publicar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+    publicar.add_argument("--publicacion", type=int, default=None, help="Por defecto: la que está PREPARADA")
+
+    inyectar = sub.add_parser(
+        "inyectar", help="Crea un lote LISTO desde un directorio con <entidad>.jsonl (no mueve el checkpoint)"
+    )
+    inyectar.add_argument("directorio")
+    inyectar.add_argument("--modo", choices=["inyeccion", "perf"], default="inyeccion")
+    inyectar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+    inyectar.add_argument("--run-id", default=None)
+
     humo = sub.add_parser("humo", help="Prueba de humo de la pila (scripts/etapa2/humo.sh)")
     humo_sub = humo.add_subparsers(dest="accion", required=True)
     escribir = humo_sub.add_parser("escribir")
@@ -86,6 +107,32 @@ def main(argv: list[str] | None = None) -> int:
             print("validar-crudo: no hay lotes escritos pendientes de validar")
             return 1
         validar_lote_crudo(control, run_id, lote)
+    if args.comando == "transformar":
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.sesion import crear_sesion
+        from medicitas_olap.transformacion.ejecutar import transformar
+
+        lotes = [int(lote) for lote in args.lotes.split(",")] if args.lotes else None
+        spark = crear_sesion("medicitas-transformar")
+        try:
+            transformar(spark, Control(), run_id, ENTORNOS[args.entorno], lotes)
+        finally:
+            spark.stop()
+    if args.comando == "publicar":
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.publicacion import publicar_minimo
+
+        publicar_minimo(Control(), ENTORNOS[args.entorno], args.publicacion)
+    if args.comando == "inyectar":
+        from pathlib import Path
+
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.inyeccion import inyectar_lote
+
+        inyectar_lote(Path(args.directorio), Control(), run_id, Path(ENTORNOS[args.entorno].raw), args.modo)
     if args.comando == "humo":
         from medicitas_olap import humo
 

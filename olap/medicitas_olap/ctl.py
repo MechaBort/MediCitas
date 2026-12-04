@@ -36,6 +36,10 @@ class LoteInvalido(RuntimeError):
     """El lote no puede pasar a LISTO (no existe, no está cerrado, ya se procesó o su ventana no es contigua)."""
 
 
+class PublicacionEnCurso(RuntimeError):
+    """Hay otra publicación sin terminar: primero hay que completarla o descartarla (recuperación, Etapa 8)."""
+
+
 def _validar_esquema(esquema: str) -> str:
     if not _ESQUEMA_VALIDO.match(esquema):
         raise ValueError(f"nombre de esquema inválido: {esquema!r}")
@@ -179,13 +183,100 @@ class Control:
         with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
             return cursor.execute("SELECT * FROM lote WHERE lote_id = %s", (lote_id,)).fetchone()
 
-    def lotes_pendientes(self) -> list[int]:
-        """Lotes LISTO que todavía no llegaron al warehouse, en el orden en que se extrajeron."""
+    def lotes_pendientes(self, modos: tuple[str, ...] | None = None) -> list[int]:
+        """Lotes LISTO que todavía no llegaron al warehouse, en el orden en que se extrajeron.
+
+        modos filtra por el origen del lote: el warehouse principal no toma los lotes "perf", que van a wh_perf.
+        """
         with self.conectar() as conexion:
             filas = conexion.execute(
-                "SELECT lote_id FROM lote WHERE estado = 'LISTO' AND aplicado_en_pub IS NULL ORDER BY lote_id"
+                """SELECT lote_id FROM lote
+                    WHERE estado = 'LISTO' AND aplicado_en_pub IS NULL AND (%s::text[] IS NULL OR modo = ANY (%s::text[]))
+                    ORDER BY lote_id""",
+                (list(modos) if modos else None, list(modos) if modos else None),
             ).fetchall()
         return [f[0] for f in filas]
+
+    # --- Publicaciones ---------------------------------------------------------------------------------------
+    # Una publicación lleva lotes LISTO al warehouse. La transformación (Etapa 6) la crea, escribe el staging y
+    # registra cada partición en PENDIENTE; la publicación (Etapa 8) mueve las particiones y la completa.
+
+    def crear_publicacion(self, run_id: str, lotes: list[int]) -> int:
+        """Crea la publicación en PREPARANDO. Falla si ya hay otra en curso (índice único ux_publicacion_en_curso)."""
+        try:
+            with self.conectar() as conexion:
+                return conexion.execute(
+                    "INSERT INTO publicacion (run_id, lotes) VALUES (%s, %s::bigint[]) RETURNING publicacion_id",
+                    (run_id, list(lotes)),
+                ).fetchone()[0]
+        except psycopg.errors.UniqueViolation as error:
+            en_curso = self.publicacion_en_curso()
+            raise PublicacionEnCurso(
+                f"la publicación {en_curso and en_curso['publicacion_id']} sigue en curso "
+                f"({en_curso and en_curso['estado']}): hay que completarla o descartarla antes"
+            ) from error
+
+    def publicacion(self, publicacion_id: int) -> dict[str, Any] | None:
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute("SELECT * FROM publicacion WHERE publicacion_id = %s", (publicacion_id,)).fetchone()
+
+    def publicacion_en_curso(self) -> dict[str, Any] | None:
+        """La publicación PREPARANDO, PREPARADA o PUBLICANDO, si hay una (como mucho hay una)."""
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute(
+                "SELECT * FROM publicacion WHERE estado IN ('PREPARANDO', 'PREPARADA', 'PUBLICANDO')"
+            ).fetchone()
+
+    def estado_publicacion(self, publicacion_id: int, estado: str) -> None:
+        with self.conectar() as conexion:
+            cambiadas = conexion.execute(
+                """UPDATE publicacion SET estado = %s, actualizada_en = now(),
+                          completada_en = CASE WHEN %s = 'COMPLETADA' THEN now() ELSE completada_en END
+                    WHERE publicacion_id = %s""",
+                (estado, estado, publicacion_id),
+            ).rowcount
+        if cambiadas != 1:
+            raise ValueError(f"la publicación {publicacion_id} no existe")
+
+    def registrar_particion(
+        self, publicacion_id: int, tabla: str, particion: str, anterior: str | None, nueva: str, filas: int
+    ) -> None:
+        """Registra (o vuelve a registrar) una partición de la publicación en PENDIENTE. particion '' = tabla entera."""
+        with self.conectar() as conexion:
+            conexion.execute(
+                """INSERT INTO publicacion_particion (publicacion_id, tabla, particion, ubicacion_anterior,
+                                                      ubicacion_nueva, filas)
+                   VALUES (%s, %s, %s, %s, %s, %s)
+                   ON CONFLICT (publicacion_id, tabla, particion) DO UPDATE
+                      SET ubicacion_anterior = EXCLUDED.ubicacion_anterior, ubicacion_nueva = EXCLUDED.ubicacion_nueva,
+                          filas = EXCLUDED.filas, estado = 'PENDIENTE', actualizada_en = now()""",
+                (publicacion_id, tabla, particion, anterior, nueva, filas),
+            )
+
+    def marcar_particion(self, publicacion_id: int, tabla: str, particion: str, estado: str) -> None:
+        with self.conectar() as conexion:
+            conexion.execute(
+                """UPDATE publicacion_particion SET estado = %s, actualizada_en = now()
+                    WHERE publicacion_id = %s AND tabla = %s AND particion = %s""",
+                (estado, publicacion_id, tabla, particion),
+            )
+
+    def particiones(self, publicacion_id: int) -> list[dict[str, Any]]:
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute(
+                "SELECT * FROM publicacion_particion WHERE publicacion_id = %s ORDER BY tabla, particion",
+                (publicacion_id,),
+            ).fetchall()
+
+    def marcar_lotes_aplicados(self, publicacion_id: int) -> None:
+        """Los lotes de la publicación ya están en el warehouse: dejan de estar pendientes."""
+        with self.conectar() as conexion:
+            conexion.execute(
+                """UPDATE lote SET aplicado_en_pub = %s
+                    WHERE lote_id = ANY ((SELECT lotes FROM publicacion WHERE publicacion_id = %s)::bigint[])
+                      AND aplicado_en_pub IS NULL""",
+                (publicacion_id, publicacion_id),
+            )
 
     # --- Métricas ---------------------------------------------------------------------------------------------
 

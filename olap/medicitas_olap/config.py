@@ -38,6 +38,15 @@ class Entorno:
         """Directorio de la base Hive dentro del warehouse."""
         return f"{RAIZ_WAREHOUSE}/{self.base_hive}.db"
 
+    def ruta_staging(self, publicacion: int, tabla: str, particion: str = "") -> str:
+        """Dónde escribe la transformación: staging/p000017/<tabla>[/<particion>]."""
+        return "/".join([self.staging, nombre_publicacion(publicacion), tabla, *([particion] if particion else [])])
+
+    def ruta_publicada(self, publicacion: int, tabla: str, particion: str = "") -> str:
+        """Dónde queda al publicar: warehouse/<base>.db/<tabla>[/<particion>]/v000017. Cada versión es una carpeta
+        nueva e inmutable; la tabla o la partición pasan a apuntar a ella."""
+        return "/".join([self.dir_base, tabla, *([particion] if particion else []), nombre_version(publicacion)])
+
 
 ENTORNOS: dict[str, Entorno] = {
     "principal": Entorno("principal", "wh", RAIZ_DATOS),
@@ -46,6 +55,17 @@ ENTORNOS: dict[str, Entorno] = {
 
 # Base de solo vistas: lo único que leen Superset y los indicadores (detrás de la compuerta de publicación).
 BASE_BI = "bi"
+
+
+def nombre_publicacion(publicacion: int) -> str:
+    """Carpeta de staging de una publicación. Sin '=' ni '_' o '.' al inicio, para que Spark no la tome por una
+    partición ni la ignore."""
+    return f"p{publicacion:06d}"
+
+
+def nombre_version(publicacion: int) -> str:
+    """Carpeta de una versión publicada, con las mismas reglas que nombre_publicacion."""
+    return f"v{publicacion:06d}"
 
 
 def uri(ruta: str) -> str:

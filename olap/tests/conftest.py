@@ -95,12 +95,39 @@ def spark():
         SparkSession.builder.appName("medicitas-pruebas")
         .master("local[2]")
         .config("spark.sql.catalogImplementation", "in-memory")
-        .config("spark.sql.shuffle.partitions", "4")
+        # Datos de prueba diminutos: una partición por shuffle, sin re-planificación adaptativa y sin generar código,
+        # que aquí solo agregan tareas, planificación y compilación a cada consulta.
+        .config("spark.sql.shuffle.partitions", "1")
+        .config("spark.default.parallelism", "2")
+        .config("spark.sql.adaptive.enabled", "false")
+        .config("spark.sql.codegen.wholeStage", "false")
         .config("spark.ui.enabled", "false")
         .getOrCreate()
     )
     yield sesion
     sesion.stop()
+
+
+@pytest.fixture
+def instantanea_hechos(spark):
+    """Función que resume el contenido de fact_cita en un hash: recibe un DataFrame o el nombre de una base.
+
+    Excluye lote_aplicado, que dice de qué lote salió la fila y no qué contiene: así una carga inicial y una inicial
+    más un incremental se pueden comparar. Se calcula en Spark (un hash por fila, ordenados); al driver solo llega
+    el hash final. Se comparan hashes, no bytes de archivos.
+    """
+    from pyspark.sql import functions as F
+
+    from medicitas_olap import catalogo
+
+    columnas = [nombre for nombre, _ in catalogo.columnas("fact_cita") if nombre != "lote_aplicado"]
+
+    def calcular(fuente) -> str:
+        df = spark.table(f"{fuente}.fact_cita") if isinstance(fuente, str) else fuente
+        por_fila = df.select(F.sha2(F.to_json(F.struct(*columnas)), 256).alias("h"))
+        return por_fila.agg(F.sha2(F.concat_ws(",", F.sort_array(F.collect_list("h"))), 256)).first()[0]
+
+    return calcular
 
 
 @pytest.fixture
