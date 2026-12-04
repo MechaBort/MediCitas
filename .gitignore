@@ -42,8 +42,7 @@ pnpm-debug.log*
 
 *.pdf
 
-# 7. Configuración local de Claude Code
-CLAUDE.md
+# 7. Configuración local de Claude Code (CLAUDE.md sí se versiona: es la guía del repo)
 .claude/
 AGENTS.md
 .agents

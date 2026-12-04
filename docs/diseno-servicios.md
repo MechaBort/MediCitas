@@ -381,8 +381,8 @@ perfiles y sus permisos (`db/sql/02-grants.sql`) **no cambian**.
 Son las 28 tablas actuales de `db/sql/01-schema.sql`. **Implementado en la etapa 2.** Eran 30 hasta que se quitaron
 `system_errors_logs` y su catálogo `severities` (ver "Errores del sistema", más abajo).
 
-**Los schemas separan servicios, no clínicas.** No hay que confundirlos con el "esquema por tenant" que el README
-compara y descarta para el multi-tenancy. Las tres clínicas comparten las mismas tablas de cada schema, y el tenant
+**Los schemas separan servicios, no clínicas.** No hay que confundirlos con el "esquema por tenant" que
+[diseno-base-datos.md](diseno-base-datos.md#estrategia-de-multi-tenancy) compara y descarta para el multi-tenancy. Las tres clínicas comparten las mismas tablas de cada schema, y el tenant
 sigue siendo la columna `clinic_id`.
 
 **Reglas.**
@@ -472,7 +472,7 @@ transacción.
   incluyen.
 
 Las cifras de la tabla miden solo la base. La medición de punta a punta de RF7 (gateway, `agenda` y base, con k6)
-está en el README, sección "Medición de carga de RF7". Sin caché y con una sola copia de `agenda`, se atienden unas
+está en [medicion-carga.md](medicion-carga.md). Sin caché y con una sola copia de `agenda`, se atienden unas
 716 consultas por segundo, con un p95 de 111 ms. El límite es `agenda`: un proceso de Node aprovecha un solo núcleo,
 y llegó a ~110 % de CPU mientras PostgreSQL usaba ~270 %.
 

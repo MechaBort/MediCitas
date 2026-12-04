@@ -2,48 +2,26 @@
 
 > Estado: infraestructura (Etapa 1), contrato del OLTP (Etapa 2), base de control (Etapa 3) y extracción por lotes
 > (Etapa 4) construidos. La transformación, el warehouse, la publicación, el DAG y los tableros se completan en las
-> Etapas 5–11, y la versión editable final del diagrama se entrega en `diagramas/etapa2-arquitectura.excalidraw`
-> (Etapa 14).
+> Etapas 5–11. Los diagramas están en draw.io: la fuente editable es
+> [`diagramas/etapa2-arquitectura.drawio`](../../diagramas/etapa2-arquitectura.drawio) y las imágenes se regeneran con
+> `diagramas/exportar.sh`.
 
-## Servicios y redes
+## Arquitectura lógica
 
-```mermaid
-flowchart LR
-  subgraph default["red default (OLTP · Etapa 1)"]
-    gw[gateway nginx] --> svc[admin · agenda · clinical]
-    svc --> db[(PostgreSQL OLTP<br/>medicitas)]
-    svc --> kc[Keycloak]
-    svc --> rd[(Redis Etapa 1)]
-    mig[db-migrate<br/>contrato olap + mc_olap_extract] --> db
-  end
+Qué hace cada pieza y por dónde pasan los datos, sin contenedores ni puertos. Las cajas y líneas continuas ya están
+construidas; las punteadas son pendientes y llevan la etapa del plan que las construye. Los números dan el orden del
+recorrido.
 
-  subgraph olap["red olap"]
-    odb[(olap-db<br/>hive_metastore · airflow · medicitas_ctl/ctl)]
-    hms[Hive Metastore 3.1.3]
-    sts[Spark Thrift Server 3.5.7]
-    af[Airflow 3.4<br/>api-server · scheduler · dag-processor<br/>jobs PySpark local]
-  end
+![Arquitectura lógica de la Etapa 2](../../diagramas/png/etapa2-arquitectura-logica.png)
 
-  subgraph bi["red bi"]
-    ss[Superset 6.1]
-    sdb[(superset-db)]
-    sc[(superset-cache)]
-  end
+El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md) y [`extraccion.md`](extraccion.md).
 
-  vol[/volumen olap-data<br/>/data/medicitas/]
+## Arquitectura física (Docker Compose)
 
-  af -- "corte + lectura JDBC (mc_olap_extract, solo vistas olap.*)" --> db
-  af -- "lotes crudos raw/ + Parquet" --> vol
-  af -- "checkpoint, lotes, métricas" --> odb
-  af -- "DDL y publicación (PyHive)" --> sts
-  hms --> odb
-  sts -- "catálogo" --> hms
-  sts -. "lee (solo lectura)" .-> vol
-  hms -. "solo lectura" .-> vol
-  ss -- "hive://spark-thrift:10000/bi" --> sts
-  ss --> sdb
-  ss --> sc
-```
+Contenedores, redes, puertos, volúmenes y límites de memoria. Cada franja es una red de Docker; los contenedores que
+la cruzan están en varias redes.
+
+![Arquitectura física de la Etapa 2 en Docker Compose](../../diagramas/png/etapa2-arquitectura-fisica-docker-compose.png)
 
 ## Decisiones de infraestructura
 
@@ -56,20 +34,3 @@ flowchart LR
 | Misma ruta (`/data/medicitas`) en todos los contenedores y ubicaciones `file:` explícitas | Una ubicación del metastore significa el mismo archivo para el job que la escribió y para el Thrift Server que la lee | Rutas distintas por contenedor: el enunciado aclara que eso no es almacenamiento compartido |
 | `spark.sql.filesourceTableRelationCacheSize=0` en Spark | La publicación cambia ubicaciones de particiones en el metastore. Una sesión larga del Thrift Server no debe seguir leyendo ubicaciones viejas | Dejar la caché y ejecutar `REFRESH TABLE` en cada sesión: Superset abre sesiones nuevas y no se puede garantizar |
 | Arranque del metastore que consulta `schematool -info` antes de inicializar | El mismo contenedor sirve para la instalación limpia y para los reinicios (CA1) | La variable `IS_RESUME` de la imagen oficial: habría que cambiarla entre el primer arranque y los siguientes |
-
-## Recorrido de los datos (estado actual)
-
-```
-OLTP agenda.appointments ──(trigger: version, change_seq)──► vistas olap.*  (sin PII)
-        │  olap.registrar_corte(): bloqueo SHARE de ms → corte consistente
-        ▼
-Spark (en airflow-scheduler) lee (checkpoint, corte] por JDBC
-        ▼
-/data/medicitas/raw/_tmp/… ──rename──► raw/loteNNNNNN/ + _MANIFIESTO.json (filas + SHA-256)
-        ▼
-validar_lote_crudo: manifiesto OK → lote LISTO + checkpoint avanza (una transacción en ctl)
-        ▼
-[Etapas 5–8] transformación → staging → publicación en wh.* (Parquet + metastore) → vistas bi.* → Superset
-```
-
-El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md) y [`extraccion.md`](extraccion.md).

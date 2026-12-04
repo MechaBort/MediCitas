@@ -259,5 +259,5 @@ Cuando Redis vuelve hay dos casos:
 - **La respuesta sale de verdad de la caché.** Un bloqueo insertado directo en la base, sin subir la versión, no se
   vio (`hit`) hasta que una reserva por la API subió la versión (`miss`). Por eso toda ruta que cambie una agenda,
   incluidas las de horarios y bloqueos, debe llamar a `bumpAgendaVersion`.
-- **La medición de RF7 antes y después** está en el README, "Medición de carga de RF7". Con la caché, la base hace
+- **La medición de RF7 antes y después** está en [medicion-carga.md](medicion-carga.md). Con la caché, la base hace
   la mitad del trabajo por consulta.

@@ -50,7 +50,7 @@ const backoff = (attempt) => new Promise((resolve) => setTimeout(resolve, Math.r
 // lo que fn devuelva. Si fn lanza un error, se hace ROLLBACK y el error sigue hacia arriba.
 //
 // - El nivel de aislamiento se fija explícito en READ COMMITTED en lugar de depender del
-//   valor por omisión (ver "Concurrencia y nivel de aislamiento" en el README).
+//   valor por omisión (ver "Concurrencia y nivel de aislamiento" en docs/diseno-base-datos.md).
 // - SET LOCAL ROLE dura solo hasta el COMMIT o ROLLBACK: la conexión vuelve al pool como
 //   el usuario del servicio, sin permisos, y la siguiente petición no hereda el rol de esta.
 // - Si Postgres aborta la transacción por un deadlock, se repite completa, hasta 5 intentos y con una espera al azar

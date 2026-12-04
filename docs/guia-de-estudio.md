@@ -346,7 +346,7 @@ mc_admin_svc  (inicia sesión, NOINHERIT: no hereda ningún permiso)
 
 ### 3.3 La matriz de permisos (`db/sql/02-grants.sql`) 🔴
 
-Cada rol de base de datos recibe solo lo que su matriz permite. La tabla completa está en el README, sección
+Cada rol de base de datos recibe solo lo que su matriz permite. La tabla completa está en `docs/diseno-base-datos.md`, sección
 "Roles de base de datos". Lo más importante:
 
 - **Recepción no puede leer notas clínicas.** Solo `mc_professional` tiene permisos sobre `clinical_notes`.
@@ -512,7 +512,7 @@ Archivo: `db/sql/01-schema.sql`. Tengan abiertos al lado `docs/diagramas.md` (lo
 
 ### 4.1 Convenciones 🟡
 
-- **Nombres en snake_case** (`clinic_id`). El modelo del README usa camelCase (`clinicId`), pero Postgres pasa a
+- **Nombres en snake_case** (`clinic_id`). El modelo de `docs/diseno-base-datos.md` usa camelCase (`clinicId`), pero Postgres pasa a
   minúsculas todo nombre sin comillas, y `clinicId` terminaría como `clinicid`.
 - **Llaves primarias `GENERATED ALWAYS AS IDENTITY`.** El motor asigna el número y la aplicación no puede
   escribirlo. Se usa `BIGINT` en las tablas de mayor volumen (citas, notas, bitácora). Los catálogos que el código
@@ -600,7 +600,7 @@ SELECT proname, proconfig FROM pg_proc WHERE pronamespace = 'agenda'::regnamespa
 ### 4.3 Multi-tenancy en el motor 🔴
 
 **Estrategia elegida: columna discriminadora.** Todas las clínicas comparten las mismas tablas, y cada fila de una
-tabla de clínica lleva `clinic_id`. El README compara esta estrategia con "un esquema por clínica" (sección
+tabla de clínica lleva `clinic_id`. `docs/diseno-base-datos.md` compara esta estrategia con "un esquema por clínica" (sección
 "Estrategia de multi-tenancy"); léanla, es una pregunta segura de la defensa.
 
 **El riesgo de esta estrategia** es que una consulta olvide el `WHERE clinic_id = …`, o que un dato de una clínica
@@ -830,7 +830,7 @@ construcción.
 - Los reportes de plataforma tendrían que juntar N tablas.
 - En cada petición habría que elegir la carpeta correcta; equivocarse es una fuga. El riesgo no desaparece, se muda.
 - **Veredicto:** se usa con pocas clínicas grandes y exigencias legales de aislamiento. Para un SaaS con muchas
-  clínicas pequeñas, lo normal son tablas compartidas con `clinic_id`. El README compara ambas estrategias.
+  clínicas pequeñas, lo normal son tablas compartidas con `clinic_id`. `docs/diseno-base-datos.md` compara ambas estrategias.
 
 ### 4.4 Usuarios, roles y profesionales 🟡
 
@@ -959,7 +959,7 @@ ROLLBACK;
 - **`professional_schedules` guarda bloques concretos**, por ejemplo "lunes 2 de noviembre de 08:00 a 12:00", no
   una plantilla semanal ("todos los lunes de 8 a 12"). Razones: el horario puede cambiar de una semana a otra, un
   bloque concreto ya es un instante absoluto (la conversión de zona horaria se hace una vez, al crearlo), y las
-  consultas de disponibilidad son más simples. La limitación (documentada en el README): si no se cargan los
+  consultas de disponibilidad son más simples. La limitación (documentada en `docs/diseno-base-datos.md`): si no se cargan los
   bloques de una semana, ese profesional no tiene disponibilidad esa semana.
 - Puede haber **varios bloques por día** (jornada partida, RF5).
 - **`ex_schedules_overlap`**: un profesional no puede tener dos bloques que se solapen.
@@ -1022,7 +1022,7 @@ Las dos leyeron "libre" antes de que la otra escribiera. Con la restricción `EX
 Si en el momento 3 A hiciera `ROLLBACK`, B continuaría y ganaría. **Siempre gana exactamente una.**
 
 **Nivel de aislamiento: `READ COMMITTED`**, el que Postgres usa por defecto, es suficiente, porque la protección no
-depende de lo que cada transacción "ve", sino del índice, que es compartido. El README (sección "Concurrencia y
+depende de lo que cada transacción "ve", sino del índice, que es compartido. `docs/diseno-base-datos.md` (sección "Concurrencia y
 nivel de aislamiento") explica por qué se descartaron `SERIALIZABLE` y `SELECT … FOR UPDATE`.
 
 #### Las otras reglas de la tabla
@@ -1178,7 +1178,7 @@ tablas que tienen la columna `updated_at` y crea el trigger en cada una.
 Esto es una segunda capa sobre el permiso por columna de la Parte 3: aunque alguien tuviera permiso para cambiar
 `period` (por ejemplo, el dueño), el trigger igual lo impide.
 
-**¿Por qué guardar el fin si se puede calcular?** Es una desnormalización deliberada (README): la restricción
+**¿Por qué guardar el fin si se puede calcular?** Es una desnormalización deliberada (`docs/diseno-base-datos.md`): la restricción
 `EXCLUDE` solo puede usar columnas de la propia fila, no consultar `services`; y la cita conserva la duración con la
 que se reservó aunque después cambie la del servicio.
 
@@ -1390,7 +1390,7 @@ ROLLBACK;
 
 Un índice es una estructura auxiliar que permite encontrar filas sin recorrer toda la tabla. Cada uno sirve a una
 consulta concreta; la lista con sus planes `EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)` reales sobre los datos semilla
-está en el README (sección "Justificación con `EXPLAIN ANALYZE` sobre los datos semilla") y en el diccionario.
+está en `docs/diseno-base-datos.md` (sección "Justificación con `EXPLAIN ANALYZE` sobre los datos semilla") y en el diccionario.
 
 - **B-tree** (el normal): para `=`, `<`, `>` y ordenar. Ejemplo: `ix_appointments_clinic_start (clinic_id,
   lower(period))` sirve a "citas de la clínica 1 entre tal y tal hora" (RF20, RF21) mediante `Bitmap Index Scan`,
@@ -1414,7 +1414,7 @@ está en el README (sección "Justificación con `EXPLAIN ANALYZE` sobre los dat
 
 ### 4.10 Normalización y desnormalizaciones 🔴
 
-El README las explica paso a paso (secciones "Normalización" y "Desnormalizaciones deliberadas"). Resumen: el
+`docs/diseno-base-datos.md` las explica paso a paso (secciones "Normalización" y "Desnormalizaciones deliberadas"). Resumen: el
 esquema está en 3FN, con cuatro desnormalizaciones deliberadas y justificadas:
 
 1. `clinic_id` repetido en las tablas hijas (es la columna discriminadora y la base de las FKs compuestas);
@@ -1717,7 +1717,7 @@ gateway/nginx.conf        el reparto de rutas
 Cada servicio se explica por separado: `admin` en la sección 8.2, `agenda` en la 8.3 y `clinical` en la 8.5. Todas
 las rutas siguen el mismo recorrido (sección 2.2) y las mismas reglas: el `clinic_id` sale del token, todo SQL pasa
 por `withTransaction`, los cuerpos se validan con zod en modo estricto y un recurso de otra clínica responde 404,
-igual que uno que no existe (I5). El contrato completo de cada ruta (entrada, salida y códigos) está en el README.
+igual que uno que no existe (I5). El contrato completo de cada ruta (entrada, salida y códigos) está en `docs/api.md`.
 
 ### 8.1 El código compartido (`packages/common`) 🔴
 
@@ -1995,7 +1995,7 @@ igual que uno que no existe (I5). El contrato completo de cada ruta (entrada, sa
     demuestran también que la caché no devuelve espacios viejos.
   - **Discriminan.** Se comprobó en una copia aislada contando las citas de todos los estados, no solo las
     reservadas: las dos pruebas de I7 fallaron y las demás siguieron pasando.
-- **Medición de carga sin caché (k6, README).** Con 50 usuarios simultáneos responde unas 716 consultas por segundo,
+- **Medición de carga sin caché (k6, `docs/medicion-carga.md`).** Con 50 usuarios simultáneos responde unas 716 consultas por segundo,
   con un p95 de 111 ms. El límite es `agenda`, que usó todo el núcleo que aprovecha un proceso de Node, mientras
   PostgreSQL usaba unos 2,7 núcleos. Por eso, para escalar, además de la caché hacen falta varias copias de `agenda`
   (el HPA).
@@ -2019,7 +2019,7 @@ igual que uno que no existe (I5). El contrato completo de cada ruta (entrada, sa
   eso las pruebas crean el horario antes de la primera consulta, y las consultas a días que se quedan sin horario
   usan fechas del año 2000, que `freeDay` nunca elige. En producción no pasa: la ruta de RF5 sí sube la versión
   después del COMMIT.
-- **Medición con caché (README).**
+- **Medición con caché (`docs/medicion-carga.md`).**
   - Con una copia de `agenda`: unas 963 consultas por segundo, frente a 716 sin caché, y p95 de 81 ms, frente a 111.
   - Con tres copias: unas 2 415 por segundo, frente a 1 714, y la base baja de unos 8,2 núcleos a 5,6.
   - La base hace la mitad del trabajo por consulta, y cada copia de `agenda` sigue limitada por su CPU.
@@ -2259,12 +2259,16 @@ pedir que muestren algo.
 
 | Documento | Qué tiene | Cuándo abrirlo |
 |---|---|---|
-| `README.md` | Arranque en Compose y en Kubernetes, el modelo de datos comentado, el contrato de cada ruta (entrada, salida y códigos), `EXPLAIN ANALYZE` de los índices y las mediciones de carga | Para mostrar cómo se usa el sistema |
+| `README.md` | Índice corto: cómo levantar el proyecto en Compose y en Kubernetes, usuarios de prueba, cómo correr las pruebas y la tabla de documentos | Para mostrar cómo se usa el sistema |
+| `docs/diseno-base-datos.md` | El modelo de datos comentado: convenciones, cada tabla, índices con su `EXPLAIN ANALYZE`, multi-tenancy, normalización, desnormalizaciones, concurrencia y roles de base | Para cualquier pregunta sobre la base |
+| `docs/autenticacion.md` | Keycloak, el token y cómo se asocia la identidad con su clínica y su rol | Para "¿cómo sabe la API de qué clínica es el usuario?" |
+| `docs/api.md` | El contrato de cada ruta: entrada, salida y códigos | Para mostrar una ruta concreta |
+| `docs/kubernetes.md` y `docs/medicion-carga.md` | El despliegue en minikube paso a paso, y las mediciones de carga de RF7 con y sin caché | Para la parte de Kubernetes y de escala |
 | `docs/diseno.md` | La entrada al diseño: arquitectura, modelo, multi-tenancy y aislamiento, con enlaces al detalle | Para las preguntas garantizadas de la defensa |
 | `docs/diseno-servicios.md` | Cada decisión con su problema, lo elegido, lo descartado y lo que se sacrifica: servicios, gateway, usuarios de base, schemas, escala, Kubernetes, caché, pruebas y el §9 | Para el porqué de cualquier decisión |
 | `docs/comparacion-arquitecturas.md` | Las tres arquitecturas que se compararon y la caché | Para "¿por qué no microservicios?" |
 | `docs/informe-pruebas.md` | Cómo se ejecutan las pruebas, el resultado oficial, las más importantes, la matriz de cobertura y las mediciones | Para mostrar que cada RF e invariante tiene su prueba |
-| `docs/diagramas.md` ⚪ | Diagramas en Mermaid (GitHub los dibuja): arquitectura, ER general y ER por área | Para el diagrama entidad-relación |
+| `docs/diagramas.md` 🟡 | Diagramas en draw.io, separados en lógico y físico: arquitectura lógica, arquitectura física (Compose y Kubernetes), modelo lógico (ER) y modelo físico por schema. Las fuentes están en `diagramas/` | Para el diagrama de arquitectura y el entidad-relación |
 | `docs/diccionario-datos.md` 🟡 | Cada tabla y columna con su tipo, llaves e índices | Para buscar una columna |
 | `requests/medicitas.http` | La colección de peticiones: 59 que recorren todas las rutas en orden, con el código esperado de cada una | Para probar la API a mano |
 | `Uso_de_IA.md` | Cómo se usó la IA, en qué partes, qué decidió el grupo y qué se verificó a mano | Para las preguntas sobre el uso de IA |
@@ -2480,8 +2484,8 @@ kubectl -n medicitas exec medicitas-db-1 -c postgres -- psql -U postgres -Atc \
 - **Pruebas automatizadas ✔:** 166 pruebas, unitarias y de integración, que pasan con un solo comando en Compose
   (`docker compose --profile test run --rm tests`) y en Kubernetes (`./k8s/run-tests.sh`). Hay al menos una por
   invariante, y la carrera, la fuga entre clínicas y el deadlock tienen las suyas.
-- **`EXPLAIN ANALYZE` de los índices ✔:** en el README, "Justificación con `EXPLAIN ANALYZE`".
-- **Contrato de las rutas en el README ✔.**
+- **`EXPLAIN ANALYZE` de los índices ✔:** en `docs/diseno-base-datos.md`, "Justificación con `EXPLAIN ANALYZE`".
+- **Contrato de las rutas ✔:** `docs/api.md`.
 - **Informe de pruebas ✔:** `docs/informe-pruebas.md`, con la matriz de cobertura generada desde los nombres de las
   pruebas.
 - **Documento de diseño ✔:** `docs/diseno.md`, que reúne el modelo, el multi-tenancy y el aislamiento.

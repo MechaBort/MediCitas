@@ -10,22 +10,24 @@ cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
 Lee en este orden antes de proponer o escribir nada:
 
-1. Este archivo completo.
-2. `PLAN-ETAPA2.md`: el protocolo de ejecución (al inicio), las decisiones de arquitectura, las restricciones globales
+1. `CLAUDE.md`, en la raíz: el protocolo, el mapa del repo, los comandos y las convenciones de documentación.
+   Claude Code lo carga solo.
+2. Este archivo completo.
+3. `PLAN-ETAPA2.md`: el protocolo de ejecución (al inicio), las decisiones de arquitectura, las restricciones globales
    y, después, la etapa que toca. Las etapas terminadas tienen un bloque *Resultado* con lo que cambió respecto al texto
    original.
-3. `docs/etapa2/guia-estudio-etapas-0-4.md`: la explicación en lenguaje sencillo de lo construido.
-4. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción, que la Etapa 5
+4. `docs/etapa2/guia-estudio-etapas-0-4.md`: la explicación en lenguaje sencillo de lo construido.
+5. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción, que la Etapa 5
    consume.
-5. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
+6. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
    decisión.
 
 Si este archivo, el plan y el código no coinciden sobre algo ya construido, manda el código y después este archivo. El
 enunciado oficial es `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo (ignorado por git; pedirlo al equipo si falta).
 
-`.gitignore` excluye `CLAUDE.md`, `AGENTS.md` y `.claude/`, así que esos archivos no viajan con el repo. Si tu
-herramienta los usa, créalos localmente con una línea: *"Lee primero `docs/etapa2/ESTADO.md` y sigue el protocolo de
-`PLAN-ETAPA2.md`"*.
+`CLAUDE.md` se versiona desde la corrección de la documentación de la Etapa 1. `.gitignore` sigue excluyendo
+`AGENTS.md` y `.claude/`: si tu herramienta usa `AGENTS.md`, créalo localmente con una línea: *"Lee primero `CLAUDE.md`
+y `docs/etapa2/ESTADO.md`"*.
 
 ## Estado por etapa
 
@@ -176,7 +178,14 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
     `olap/tests/integracion/`.
   - Se ejecutan con `scripts/etapa2/pruebas.sh`. Si la etapa toca el OLTP, también con `regresion-etapa1.sh`.
 - **Documentación:** cada etapa escribe su documento en `docs/etapa2/` (ver el índice) y actualiza este archivo, el
-  bloque *Resultado* del plan y el índice. Todo en español y en lenguaje claro.
+  bloque *Resultado* del plan y el índice. Todo en español y en lenguaje claro. Además, desde la corrección de la
+  Etapa 1 (detalle en `CLAUDE.md`):
+  - **Diagramas solo en draw.io,** sin Mermaid ni ASCII. Las fuentes `.drawio` y sus PNG viven en `diagramas/`, y las
+    PNG se regeneran con `diagramas/exportar.sh`.
+  - **Cada diagrama se separa en lógico** (qué hay y cómo se relaciona) **y físico** (contenedores, redes, puertos y
+    volúmenes, o tablas con tipos, llaves e índices).
+  - **El README es un índice corto.** El detalle va en `docs/`; el diseño de la base, en `docs/diseno-base-datos.md`.
+  - **Las cifras se regeneran,** no se escriben a mano (conteos de pruebas, matrices, diccionario).
 - **Reglas que no se rompen** (restricciones globales del plan):
   - **Nada de PII.**
   - **Transformaciones en Spark:** nada de pandas ni de bucles Python por fila.
