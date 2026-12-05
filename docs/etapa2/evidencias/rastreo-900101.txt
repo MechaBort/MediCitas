@@ -1,0 +1,27 @@
+# Rastreo de la cita 900101 de CTRL-A con el conjunto de control cargado (Etapa 10, pila aislada mc-ind)
+# Comando: scripts/etapa2/rastrear.sh CTRL-A 900101    Fecha (UTC): 2026-12-05T21:40Z
+
+Rastreo de la cita 900101 de CTRL-A
+
+1. OLTP (olap.v_citas)
+   clinica_id=9001, cita_id=900101, profesional_id=90001, servicio_id=9101, estado=atendida, atencion_inicio=2025-01-10 15:00:00+00:00, atencion_fin=2025-01-10 15:30:00+00:00, creada_en=2025-01-08 15:00:00+00:00, cancelada_en=None, cita_origen_id=None, actualizada_en=2026-12-05 21:26:56.422666+00:00, version=2, change_seq=4142
+
+2. Lotes crudos que la traen
+   lote_id=1, modo=inicial, aplicado_en_pub=1, version=2, estado=atendida, change_seq=4142
+   lote_id=3, modo=inyeccion, aplicado_en_pub=3, version=1, estado=reservada, change_seq=2
+   lote_id=8, modo=inyeccion, aplicado_en_pub=6, version=1, estado=reservada, change_seq=2
+
+3. Cuarentena
+   (nada)
+
+4. wh.fact_cita
+   mes_atencion=2025-01, estado=atendida, version_aplicada=2, lote_aplicado=1, profesional_id=90001, profesional_sk=5573917524999105051, creada_en_utc=2025-01-08 15:00:00
+
+   partición y carpeta vigente
+   mes_atencion=2025-01, ubicacion=file:/data/medicitas/warehouse/wh.db/fact_cita/mes_atencion=2025-01/v000001
+
+5. Versión SCD2 del profesional (al crear la cita)
+   profesional_sk=5573917524999105051, profesional_id=90001, nombre_mostrado=Ana Control A1, especialidades=Control Medicina, vigente_desde=1900-01-01 00:00:00, vigente_hasta=2025-02-15 12:00:00, es_actual=False, es_inferido=False
+
+6. bi.v_citas (lo que ve Superset)
+   clinica_codigo=CTRL-A, clinica_nombre=Control A, cita_id=900101, mes_atencion=2025-01, fecha_atencion=2025-01-10, atencion_inicio_local=2025-01-10 09:00:00, fecha_creacion=2025-01-08, estado=atendida, es_reservada=0, es_atendida=1, es_ausente=0, es_cancelada=0, es_reprogramada=0, es_originada_por_reprogramacion=0, anticipacion_horas=48.0, profesional_id=90001, profesional_nombre=Ana Control A1, especialidades_al_crear=Control Medicina, servicio_id=9101, servicio_nombre=Consulta general, servicio_especialidad=Control Medicina

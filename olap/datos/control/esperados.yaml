@@ -1,0 +1,99 @@
+# Esperados del conjunto de control (Etapa 10), CALCULADOS A MANO.
+#
+# No se generan con el código del pipeline: cada número sale de la tabla de citas de docs/etapa2/datos-control.md,
+# donde está la cuenta. Son el estado final, después de las cuatro fases de scripts/etapa2/control.sh.
+#
+# Por clínica, mes local de atención (mes_atencion) y desglose:
+#   total            todas las citas del mes
+#   profesional      por profesional_id
+#   servicio         por servicio_id
+# Cada grupo tiene:
+#   estados          a) citas por estado (los que no aparecen valen 0)
+#   ausentismo       b) ausente / (atendida + ausente)
+#   cancelacion      c) cancelada / (reservada + atendida + ausente + cancelada); la reprogramada no cuenta
+#   anticipacion     d) promedio de horas entre la creación y la atención, sin las reprogramadas
+# null = "sin datos": el denominador es 0 (nunca 0 en su lugar). Un grupo que no aparece no tiene citas.
+# Las fracciones van como texto ("1/3") para que se vea la cuenta; las pruebas las convierten con Fraction.
+
+CTRL-A:
+  "2025-01":
+    total:        {estados: {atendida: 3, ausente: 1, cancelada: 1, reprogramada: 1}, ausentismo: "1/4", cancelacion: "1/5", anticipacion: "228/5"}
+    profesional:
+      90001:      {estados: {atendida: 1, ausente: 1, cancelada: 1}, ausentismo: "1/2", cancelacion: "1/3", anticipacion: 48}
+      90002:      {estados: {atendida: 2, reprogramada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 42}
+    servicio:
+      9101:       {estados: {atendida: 1, ausente: 1}, ausentismo: "1/2", cancelacion: 0, anticipacion: 36}
+      9102:       {estados: {atendida: 2, cancelada: 1, reprogramada: 1}, ausentismo: 0, cancelacion: "1/3", anticipacion: 52}
+  "2025-02":
+    total:        {estados: {atendida: 2, cancelada: 1, reservada: 1}, ausentismo: 0, cancelacion: "1/4", anticipacion: 78}
+    profesional:
+      90001:      {estados: {atendida: 2, reservada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 96}
+      90002:      {estados: {cancelada: 1}, ausentismo: null, cancelacion: 1, anticipacion: 24}
+    servicio:
+      9101:       {estados: {atendida: 2, reservada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 96}
+      9102:       {estados: {cancelada: 1}, ausentismo: null, cancelacion: 1, anticipacion: 24}
+  "2025-03":
+    total:        {estados: {atendida: 1, ausente: 1, reservada: 1}, ausentismo: "1/2", cancelacion: 0, anticipacion: 56}
+    profesional:
+      90001:      {estados: {ausente: 1}, ausentismo: 1, cancelacion: 0, anticipacion: 96}
+      90002:      {estados: {reservada: 1}, ausentismo: null, cancelacion: 0, anticipacion: 24}
+      90099:      {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+    servicio:
+      9101:       {estados: {atendida: 1, ausente: 1}, ausentismo: "1/2", cancelacion: 0, anticipacion: 72}
+      9102:       {estados: {reservada: 1}, ausentismo: null, cancelacion: 0, anticipacion: 24}
+
+CTRL-B:
+  "2025-01":
+    total:        {estados: {atendida: 2, ausente: 1}, ausentismo: "1/3", cancelacion: 0, anticipacion: 44}
+    profesional:
+      90003:      {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 24}
+      90004:      {estados: {atendida: 1, ausente: 1}, ausentismo: "1/2", cancelacion: 0, anticipacion: 54}
+    servicio:
+      9201:       {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 24}
+      9202:       {estados: {atendida: 1, ausente: 1}, ausentismo: "1/2", cancelacion: 0, anticipacion: 54}
+  "2025-02":
+    total:        {estados: {atendida: 1, ausente: 1, cancelada: 1, reprogramada: 1}, ausentismo: "1/2", cancelacion: "1/3", anticipacion: 56}
+    profesional:
+      90003:      {estados: {ausente: 1, cancelada: 1}, ausentismo: 1, cancelacion: "1/2", anticipacion: 60}
+      90004:      {estados: {atendida: 1, reprogramada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+    servicio:
+      9201:       {estados: {ausente: 1, cancelada: 1}, ausentismo: 1, cancelacion: "1/2", anticipacion: 60}
+      9202:       {estados: {atendida: 1, reprogramada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+  "2025-03":
+    total:        {estados: {atendida: 1, cancelada: 1}, ausentismo: 0, cancelacion: "1/2", anticipacion: 36}
+    profesional:
+      90003:      {estados: {atendida: 1, cancelada: 1}, ausentismo: 0, cancelacion: "1/2", anticipacion: 36}
+    servicio:
+      9201:       {estados: {atendida: 1, cancelada: 1}, ausentismo: 0, cancelacion: "1/2", anticipacion: 36}
+
+CTRL-C:
+  "2025-01":
+    total:        {estados: {atendida: 2}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+    profesional:
+      90005:      {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 24}
+      90006:      {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 72}
+    servicio:
+      9301:       {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 24}
+      9302:       {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 72}
+  # 2025-02 no aparece: CTRL-C no tiene citas en febrero (periodo vacío, "sin datos").
+  "2025-03":
+    total:        {estados: {atendida: 1, reprogramada: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+    profesional:
+      90005:      {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+      90006:      {estados: {reprogramada: 1}, ausentismo: null, cancelacion: null, anticipacion: null}
+    servicio:
+      9301:       {estados: {atendida: 1}, ausentismo: 0, cancelacion: 0, anticipacion: 48}
+      9302:       {estados: {reprogramada: 1}, ausentismo: null, cancelacion: null, anticipacion: null}
+
+# Comprobaciones puntuales (también a mano).
+puntuales:
+  borde_de_mes: {clinica: CTRL-B, cita_id: 900201, mes_atencion: "2025-01"}   # 23:30 local del 31/1 = 04:30Z del 1/2
+  scd2:   # especialidades de A1 vigentes al CREAR cada cita (cambio: 2025-02-15T12:00Z)
+    clinica: CTRL-A
+    antes:   {900107: "Control Medicina", 900109: "Control Medicina"}
+    despues: {900110: "Control Cardiología, Control Medicina", 900111: "Control Cardiología, Control Medicina"}
+  cuarentena:   # (cita_id, motivo) que deben estar en wh.cuarentena para CTRL-A
+    - {cita_id: 900199, motivo: ESTADO_INVALIDO}
+    - {cita_id: 900109, motivo: CONFLICTO_VERSION}
+  version_atrasada: {clinica: CTRL-A, cita_id: 900101, estado: atendida}
+  dimension_tardia: {clinica: CTRL-A, cita_id: 900150, profesional_id: 90099, profesional_nombre: "Gabriela Control Tardía"}

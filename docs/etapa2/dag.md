@@ -146,6 +146,7 @@ CLI ya crea y cierra su propia sesión. El `BashOperator` corre exactamente el m
 | Una corrida tarda unos 2 minutos aunque no haya datos nuevos | Arrancar la JVM de Spark tres veces; aceptable con una corrida cada 2 horas |
 | Reprocesar un mes lee todo el crudo aplicado | Los volúmenes del curso son chicos; el crudo es la fuente de verdad del reproceso |
 | El DAG queda activo después de `ejecutar-dag.sh` | Si se volviera a pausar, la corrida programada que crea el despausado quedaría en cola para siempre |
+| Al despausar, Airflow crea la corrida programada del último intervalo | Es incremental, y desde el punto de control 0 hace la carga completa: una carga `inicial` pedida después se rechaza. `ejecutar-dag.sh` espera esa corrida antes de disparar la suya, y `--activar` solo despausa y espera (Etapa 10) |
 
 ## 9. Comandos
 
@@ -153,6 +154,7 @@ CLI ya crea y cierra su propia sesión. El `BashOperator` corre exactamente el m
 scripts/etapa2/ejecutar-dag.sh                                     # corrida incremental
 scripts/etapa2/ejecutar-dag.sh '{"modo": "inicial"}'                # carga histórica (punto de control en 0)
 scripts/etapa2/ejecutar-dag.sh '{"modo": "reprocesar", "meses": ["2025-01"]}'
+scripts/etapa2/ejecutar-dag.sh --activar                           # solo despausa y espera a que no haya corridas
 docker compose exec airflow-scheduler airflow dags list-runs medicitas_etl
 ```
 
