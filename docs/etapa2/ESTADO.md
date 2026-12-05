@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-05, al cerrar la Etapa 10.
+**Última actualización:** 2026-12-05, al integrar las Etapas 7 a 10 (PR #11 a #14) y preparar el traspaso a la Etapa 11.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -44,10 +44,10 @@ y `docs/etapa2/ESTADO.md`"*.
 | 4 | Extracción por lotes recuperable | Sebastián | Hecha | #6 |
 | 5 | Catálogo y modelo dimensional | Emmanuel | Hecha | #9 |
 | 6 | Transformación y carga inicial al warehouse | Emmanuel | Hecha | #10 |
-| 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha (falta el PR) | |
-| 8 | Publicación recuperable con compuerta | Sebastián | Hecha (falta el PR) | |
-| 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha (falta el PR) | |
-| 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta el PR y la revisión de los esperados) | |
+| 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha | #11 |
+| 8 | Publicación recuperable con compuerta | Sebastián | Hecha | #12 |
+| 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
+| 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
 | 11 | Superset | Fabricio | **Siguiente** | |
 | 12 | Rendimiento | Emmanuel | Pendiente | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
@@ -284,6 +284,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 |---|---|
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
 | Probar `superset_cache.invalidar()` contra un Superset real, con el usuario `svc_etl` | Etapa 11 |
+| Revisión independiente de los esperados del conjunto de control (R5): un integrante que no los calculó rehace las cuentas de la sección 4 de `datos-control.md` desde la tabla de la sección 3 y firma al final | Cualquier integrante, antes de la Etapa 13 (la suite de aceptación usa esos esperados) |
 
 ## Problemas conocidos y cómo se resolvieron
 
@@ -301,6 +302,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | GitHub propone el repo del grupo de la Etapa 1 como destino del PR, porque el repo OLAP es un fork | Crear siempre los PR con `-R Sebas0718/MediCitas-OLAP` |
 | En Git Bash (Windows), MSYS convierte los argumentos que empiezan con `/` en rutas de Windows: `docker compose exec spark-thrift /opt/spark/bin/beeline` buscaba `C:/Program Files/Git/opt/…` y `pruebas.sh` no recibía resultados | `lib.sh` y `beeline.sh` exportan `MSYS_NO_PATHCONV=1`; `pruebas.sh` le pasa a Docker la ruta de Windows de su carpeta temporal (`pwd -W`) |
 | La máquina no tiene `python3` (Windows), y la matriz de trazabilidad no se generaba | `pruebas.sh` corre `matriz.py` dentro de `olap-tests` si `python3` no funciona |
+| Al despausar el DAG, Airflow crea sola la corrida programada del último intervalo. Es incremental y, con el punto de control en 0, hace la carga completa: una carga `inicial` pedida después falla con "ya hubo una carga inicial" (Etapa 10) | `ejecutar-dag.sh` espera esa corrida antes de disparar, y `control.sh` activa el DAG (`ejecutar-dag.sh --activar`) antes de reiniciar. Si aun así una corrida programada cae entre el reinicio y la fase 1, basta con volver a correr `control.sh` |
 | `CREATE TABLE IF NOT EXISTS` no altera una tabla que ya existe: si cambia el DDL, el metastore queda con la versión vieja | `test_catalogo_coincide_con_ddl_y_tiene_comentarios` lo detecta. Agregar columnas con `ALTER TABLE … ADD COLUMNS` o, en desarrollo, empezar de cero con `limpiar.sh` |
 | Al integrar dos PR apilados con `--delete-branch`, GitHub cerró el segundo | Integrar cada etapa antes de crear la rama de la siguiente |
 | Encadenar estados en memoria (inicial → incremental → reaplicar) hacía crecer el plan de Spark sin límite: cada prueba de fusión tardaba ~45 s | `ejecutar.publicado` corta el linaje con `localCheckpoint()`. Los conteos salen de una sola consulta y las colisiones de SK de otra (`claves.validar_unicidad`) |
@@ -359,8 +361,27 @@ Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 - **Lo que ya sirve:** las métricas guardadas copian las fórmulas de `olap/medicitas_olap/sql/indicadores/`, y el
   conjunto de control (`scripts/etapa2/control.sh`) da números conocidos para revisar el tablero a ojo. `bi.v_citas`,
   `bi.v_ultima_carga` y `bi.v_calidad` ya tienen `clinica_codigo` para la RLS.
+- **Lo que ya existe de Superset (Etapa 1):** los servicios `superset`, `superset-init`, `superset-db` y
+  `superset-cache` en `olap/compose.olap.yaml`, y la imagen `olap/imagenes/superset/` con un `superset_config.py` y un
+  `init.sh` mínimos. La Etapa 11 los amplía; `olap/superset/` (assets, `clinicas.yaml` y `bootstrap_seguridad.py`)
+  todavía no existe.
 - **Pendiente heredado:** probar `superset_cache.invalidar()` contra un Superset real, con `svc_etl`.
 - **Nombre de la rama:** `etapa2/11-superset`. La responsabilidad es de Fabricio.
+
+**Cómo preparar la pila para empezar** (los datos de control sirven para armar y revisar el tablero):
+
+```bash
+git switch main && git pull --ff-only
+scripts/etapa2/limpiar.sh                          # solo si la pila viene de antes de la Etapa 8: borra TODO (también el OLTP, que se recrea al levantar)
+docker compose up --build -d                       # con MEDICITAS_PERMITIR_FALLAS=1 delante si se quiere probar la falla del DAG
+scripts/etapa2/control.sh                          # ~15 min: carga el seed y las clínicas CTRL-* con el DAG real
+scripts/etapa2/rastrear.sh CTRL-A 900101           # comprobación rápida de que hay datos en bi.v_citas
+scripts/etapa2/pruebas.sh                          # ~45 min con Airflow: 138 pasan y 1 se salta (la de reinicio)
+```
+
+Sin `MEDICITAS_PERMITIR_FALLAS=1`, la prueba de la falla simulada del DAG también se salta: 137 pasan y 2 se saltan.
+Los valores que el tablero debe mostrar para las clínicas de control están en `olap/datos/control/esperados.yaml`.
+
 
 ## Prompt sugerido para empezar con una IA
 

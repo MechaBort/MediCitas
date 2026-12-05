@@ -8,6 +8,7 @@ Cada corrida real tarda minutos (Spark en modo local), así que las pruebas comp
 
 from __future__ import annotations
 
+import os
 import time
 
 import psycopg
@@ -125,8 +126,17 @@ def test_reprocesar_periodo_sin_editar_codigo(api, cargado):
     assert huella(mes) == antes
 
 
+@pytest.fixture(scope="module")  # mismo alcance que api: así se evalúa antes y salta sin tocar Airflow
+def fallas_permitidas() -> None:
+    """La falla simulada solo ocurre si la pila se levantó con MEDICITAS_PERMITIR_FALLAS=1 (compose se lo pasa también a
+    olap-tests como AIRFLOW_FALLAS_PERMITIDAS). Sin eso la corrida terminaría bien y la prueba daría un falso rojo: se
+    salta con el motivo a la vista."""
+    if os.environ.get("AIRFLOW_FALLAS_PERMITIDAS") != "1":
+        pytest.skip("levantar la pila con MEDICITAS_PERMITIR_FALLAS=1 para probar la falla simulada")
+
+
 @pytest.mark.req("E2-6")
-def test_tarea_fallida_no_aparenta_exito(api, control, cargado, owner_modulo):
+def test_tarea_fallida_no_aparenta_exito(fallas_permitidas, api, control, cargado, owner_modulo):
     """Una falla en aplicar_particiones agota los reintentos y deja la corrida failed con bi bloqueada. La
     corrida siguiente recupera la publicación primero y todo queda visible."""
     cita = crear_cita(owner_modulo)

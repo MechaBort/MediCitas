@@ -353,6 +353,8 @@ services:
       THRIFT_HOST: spark-thrift
       # test_dag.py dispara el DAG por la API REST v2 (Etapa 9).
       AIRFLOW_URL: http://airflow-apiserver:8080
+      # Cómo se levantó Airflow: test_dag.py salta la falla simulada si no es 1.
+      AIRFLOW_FALLAS_PERMITIDAS: ${MEDICITAS_PERMITIR_FALLAS:-0}
       AIRFLOW_USUARIO: ${AIRFLOW_ADMIN_USER:?Falta AIRFLOW_ADMIN_USER en .env}
       AIRFLOW_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Falta AIRFLOW_ADMIN_PASSWORD en .env}
     volumes:

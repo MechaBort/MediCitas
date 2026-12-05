@@ -17,7 +17,11 @@ corre al iniciar: está pausado hasta que se active o se dispare a mano.
 | `scripts/etapa2/humo.sh` | Comprueba la pila: Parquet → metastore → sesión nueva de Thrift → reinicio |
 | `scripts/etapa2/beeline.sh` | Consola SQL contra Spark Thrift Server (`-e "SQL"` para una sola sentencia) |
 | `scripts/etapa2/limpiar.sh` | `down -v`: borra contenedores y volúmenes de toda la pila |
-| `scripts/etapa2/carga-inicial.sh [incremental]` | Extrae un lote del OLTP (inicial por defecto) y lo valida contra su manifiesto; ver `extraccion.md` |
+| `scripts/etapa2/carga-inicial.sh [incremental]` | Carga a mano, sin Airflow: extrae un lote del OLTP (inicial por defecto), lo valida, lo transforma y lo publica con la compuerta; ver `extraccion.md` |
+| `scripts/etapa2/ejecutar-dag.sh ['{"modo": …}']` | Lo mismo por el DAG `medicitas_etl`: lo despausa, lo dispara y espera (`--activar` solo despausa); ver `dag.md` |
+| `scripts/etapa2/control.sh` | Reinicia la capa analítica (no el OLTP) y carga el conjunto de control en cuatro fases con el DAG; ver `datos-control.md` |
+| `scripts/etapa2/rastrear.sh CLINICA CITA` | Recorrido de una cita: OLTP, lotes, cuarentena, hecho, versión SCD2 y `bi.v_citas`; ver `indicadores.md` |
+| `scripts/etapa2/reinicio-ca1.sh` | Reinicia el metastore y Thrift en medio de una publicación caída y verifica la recuperación (CA1/CA4) |
 | `scripts/etapa2/regresion-etapa1.sh` | Suite completa de la Etapa 1 en un proyecto Compose aislado (`mc-ca8`), que se borra al terminar (CA8) |
 | `scripts/etapa2/pruebas.sh` | Pruebas pytest de la Etapa 2: guarda `evidencias/junit-olap.xml` y regenera `matriz-trazabilidad.md` (acepta argumentos de pytest, por ejemplo una ruta) |
 

@@ -21,9 +21,9 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 5 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5, #6 y #9). Etapa 6 terminada en la rama `etapa2/06-transformacion`, pendiente de su PR. Siguiente: Etapa 7
-> (responsable: Emmanuel). Antes de continuar, leer
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main` (PR #1, #3,
+> #4, #5, #6, #9, #10, #11, #12, #13 y #14). De la Etapa 10 falta la revisión de los esperados por un segundo
+> integrante (R5). Siguiente: Etapa 11 (responsable: Fabricio). Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
 > plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
 > ya hecho, manda `ESTADO.md` (y el código).
@@ -563,7 +563,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 6: Transformación de hechos y carga histórica inicial
 
-> **Resultado (hecho; falta el PR).** La transformación completa está en `olap/medicitas_olap/transformacion/`
+> **Resultado (hecho, PR #10).** La transformación completa está en `olap/medicitas_olap/transformacion/`
 > (`validacion`, `hechos`, `fusion` y `ejecutar`). La carga inicial real se hizo con
 > `scripts/etapa2/carga-inicial.sh` y una publicación mínima temporal (`publicacion.publicar_minimo`). El
 > detalle está en `docs/etapa2/transformacion.md`.
@@ -650,7 +650,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 7: SCD tipo 2 en `dim_profesional` (módulo de grupos de tres)
 
-> **Resultado (hecho, falta el PR).** `dim_profesional` guarda una versión por cada cambio de especialidades, nombre o
+> **Resultado (hecho, PR #11).** `dim_profesional` guarda una versión por cada cambio de especialidades, nombre o
 > actividad, y cada cita apunta a la versión vigente cuando se creó. Una versión nueva reasocia las citas ya
 > publicadas creadas desde entonces, y solo se reconstruyen sus meses. Todo en [`scd2.md`](docs/etapa2/scd2.md).
 >
@@ -721,7 +721,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 8: Publicación recuperable con compuerta
 
-> **Resultado (hecho, falta el PR).** La transformación deja la publicación en staging (PREPARANDO);
+> **Resultado (hecho, PR #12).** La transformación deja la publicación en staging (PREPARANDO);
 > `publicacion.validar_staging` revisa lo escrito y la deja PREPARADA; `publicacion.publicar` cierra la compuerta
 > (vistas `bi` bloqueadas con el mismo `DESCRIBE`), mueve cada partición con bitácora, recuenta en una sesión nueva,
 > escribe `meta_carga` y abre. `recuperacion.recuperar` completa (roll-forward) o revierte una publicación cortada.
@@ -813,7 +813,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 9: DAG de Airflow
 
-> **Resultado (hecho, falta el PR).** `olap/dags/medicitas_etl.py` encadena las 13 tareas tal como se describen
+> **Resultado (hecho, PR #13).** `olap/dags/medicitas_etl.py` encadena las 13 tareas tal como se describen
 > abajo, coordinadas por `ctl`. `scripts/etapa2/ejecutar-dag.sh` dispara y espera. El reproceso por `meses`, que venía
 > pendiente de la Etapa 6, quedó en `transformar --meses`. Todo en [`dag.md`](docs/etapa2/dag.md).
 >
@@ -883,7 +883,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 10: Indicadores en Spark SQL y conjunto de control
 
-> **Resultado (hecho, falta el PR).** Las cuatro consultas están en `olap/medicitas_olap/sql/indicadores/` y las
+> **Resultado (hecho, PR #14; falta la revisión R5 de los esperados).** Las cuatro consultas están en `olap/medicitas_olap/sql/indicadores/` y las
 > ejecuta `indicadores.calcular`. `scripts/etapa2/control.sh` carga el conjunto de control con el DAG real, en las
 > cuatro fases, y `scripts/etapa2/rastrear.sh` muestra el recorrido de una cita. Detalle en
 > [`indicadores.md`](docs/etapa2/indicadores.md) y [`datos-control.md`](docs/etapa2/datos-control.md).

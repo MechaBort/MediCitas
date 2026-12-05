@@ -172,5 +172,6 @@ La UI está en <http://localhost:8081> (usuario y clave de `AIRFLOW_ADMIN_*` en 
 | `test_no_hay_corridas_solapadas` | E2-6 | Dos corridas disparadas juntas nunca corren a la vez |
 | `test_ejecucion_se_cierra_segun_el_ultimo_intento` | E2-6 | `ctl.ejecucion` según el último intento; FALLIDA no se pisa |
 
-`test_dag.py` necesita Airflow levantado con `MEDICITAS_PERMITIR_FALLAS=1`. Sin Airflow se salta con el motivo a la
-vista.
+`test_dag.py` necesita Airflow levantado. Sin Airflow, todo el módulo se salta con el motivo a la vista. La prueba de
+la falla simulada necesita además que la pila se haya levantado con `MEDICITAS_PERMITIR_FALLAS=1`; si no, se salta
+sola (compose le pasa ese valor a `olap-tests` como `AIRFLOW_FALLAS_PERMITIDAS`).
