@@ -37,6 +37,8 @@ Si el plan, `ESTADO.md` y el código no coinciden sobre algo ya construido, mand
 - **La IA no ejecuta `git commit`, `git push` ni `git tag`.** Propone el mensaje y el responsable hace el commit
   desde su cuenta, porque la autoría cuenta en la evaluación.
 - **Commits convencionales en español:** `feat(olap): …`, `docs(etapa2): …`, `fix: …`.
+- **Nunca se pone a la IA como coautora** (`Co-Authored-By`) en commits ni PR. Sí se puede poner a otro
+  integrante del grupo que trabajó en la pieza.
 - **PR siempre con `-R Sebas0718/MediCitas-OLAP`.** El repo es un fork, y sin esa opción GitHub propone el repo del
   grupo de la Etapa 1. Se integran con `--merge`, no con *squash*.
 - **Cierre en cinco partes** al terminar cada tarea:

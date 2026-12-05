@@ -84,7 +84,8 @@ extracción no los expone.
 - `es_actual`;
 - `atributos_hash`, que solo crea versión si cambian `especialidades`, `nombre_mostrado` o `activo`.
 
-La lógica es de la Etapa 7 y se documentará en `scd2.md`.
+La lógica (cuándo se abre una versión, sus vigencias y a qué versión apunta cada cita) es de la Etapa 7 y está en
+[`scd2.md`](scd2.md).
 
 ## 6. Roles de la fecha
 

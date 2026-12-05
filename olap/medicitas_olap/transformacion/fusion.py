@@ -120,6 +120,21 @@ def resolver(unicas: DataFrame, existentes: DataFrame) -> Resolucion:
     )
 
 
+def particiones_reasociadas(existentes: DataFrame, nuevas_versiones: DataFrame) -> list[str]:
+    """Meses publicados con citas que una versión nueva del profesional obliga a reasociar (SCD2, Etapa 7).
+
+    Una cita publicada apunta a la versión vigente cuando se creó. Si llega una versión nueva que empieza en
+    vigente_desde, toda cita de ese profesional creada desde entonces (creada_en_utc ≥ vigente_desde) pertenece ahora
+    a la versión nueva, aunque la cita no haya cambiado. Su partición se marca afectada y se reconstruye entera, y al
+    reconstruirla se recalcula la SK. Pasa cuando el cambio del profesional se observa en un lote posterior al de la
+    cita (reasociación tardía). Trae al driver solo la lista de meses (metadatos).
+    """
+    afectadas = existentes.join(F.broadcast(nuevas_versiones), "profesional_id").where(
+        F.col("creada_en_utc") >= F.col("vigente_desde")
+    )
+    return sorted(fila["mes_atencion"] for fila in afectadas.select("mes_atencion").distinct().collect())
+
+
 def reconstruir_particiones(existentes: DataFrame, ganadoras: DataFrame, particiones: list[str]) -> DataFrame:
     """Contenido nuevo de cada partición afectada: (filas publicadas sin las citas ganadoras) ∪ ganadoras.
 

@@ -173,13 +173,18 @@ def validar_citas(crudas: DataFrame, dims: dict[str, DataFrame]) -> tuple[DataFr
     return validas, rechazadas
 
 
-def validar_dimension(crudas: DataFrame, entidad: str, tabla: str, clave: str) -> tuple[DataFrame, DataFrame]:
+def validar_dimension(
+    crudas: DataFrame, entidad: str, tabla: str, clave: str, marcas_de_tiempo: tuple[str, ...] = ()
+) -> tuple[DataFrame, DataFrame]:
     """(válidas, rechazadas) de la instantánea de una dimensión.
 
     Las válidas traen los campos que la tabla también tiene, ya convertidos a los tipos del DDL, y el lote. Se
     rechaza un registro mal formado o sin clave: sin clave no se puede ubicar en la dimensión.
+
+    marcas_de_tiempo: campos del crudo que la tabla no guarda pero la transformación necesita, obligatorios y de tipo
+    TIMESTAMP. dim_profesional usa cambio_en como inicio de una versión nueva (SCD2, Etapa 7).
     """
-    tipos = dict(catalogo.columnas(tabla))
+    tipos = dict(catalogo.columnas(tabla)) | dict.fromkeys(marcas_de_tiempo, "TIMESTAMP")
     _, columnas = ENTIDADES[entidad]
     comunes = [campo for campo in columnas if campo in tipos]
     tipadas = crudas.select("*", *[convertir(campo, tipos[campo]).alias(f"_t_{campo}") for campo in comunes])
@@ -187,6 +192,8 @@ def validar_dimension(crudas: DataFrame, entidad: str, tabla: str, clave: str) -
         (F.col(COLUMNA_CORRUPTA).isNotNull(), REGISTRO_MALFORMADO),
         (F.col(clave).isNull(), f"{CAMPO_OBLIGATORIO}:{clave}"),
         (_tipado(clave).isNull(), REGISTRO_MALFORMADO),
+        *[(F.col(campo).isNull(), f"{CAMPO_OBLIGATORIO}:{campo}") for campo in marcas_de_tiempo],
+        *[(_ilegible(campo), FECHA_INVALIDA) for campo in marcas_de_tiempo],
     ])
     marcadas = tipadas.select("*", motivo.alias("_motivo"))
     validas = marcadas.where(F.col("_motivo").isNull()).select(

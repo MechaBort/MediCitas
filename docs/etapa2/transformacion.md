@@ -5,7 +5,7 @@
 > **Pendiente de otras etapas:**
 > - La publicación de esta etapa es **mínima y temporal**: no tiene compuerta ni recuperación. La Etapa 8 la
 >   reemplaza por el protocolo completo.
-> - `dim_profesional` todavía tiene una sola versión por profesional; la Etapa 7 agrega el SCD tipo 2.
+> - Desde la Etapa 7, `dim_profesional` es SCD tipo 2: ver [`scd2.md`](scd2.md).
 > - El reproceso por meses llega en la Etapa 9, junto con el DAG.
 >
 > **Dónde está:**
@@ -104,9 +104,9 @@ Las dimensiones también se validan: una fila de dimensión mal formada o sin cl
   tiene, la cita **no se rechaza**. Se crea un miembro inferido: `es_inferido = true`, atributos "Pendiente" y la
   **misma SK** que tendrá la fila real. Cuando la fila real llega, lo reemplaza en su lugar y el hecho no se toca.
   Lo prueba `test_referencia_desconocida_crea_inferido_sin_perder_cita`.
-- **`dim_profesional`, hasta la Etapa 7:**
-  - cada profesional tiene una sola versión, vigente desde 1900-01-01 y abierta;
-  - su SK es `sk(profesional_id, 1900-01-01)`, la misma de su miembro inferido.
+- **`dim_profesional`** es SCD tipo 2 desde la Etapa 7 (`scd2.fusionar`): una versión por cada cambio de
+  especialidades, nombre o actividad, y cada cita apunta a la versión vigente cuando se creó. Una versión nueva
+  puede obligar a reconstruir meses ya publicados (reasociación). Todo está en [`scd2.md`](scd2.md).
 - **`dim_fecha`** se recalcula en cada corrida. Su rango sale del hecho completo, en años completos y con uno de
   margen a cada lado.
 - **`dim_estado`** tiene 5 filas fijas.
