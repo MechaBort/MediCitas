@@ -38,6 +38,8 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     )
     transformar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
     transformar.add_argument("--lotes", default=None, help="Lotes separados por coma (por defecto: los pendientes)")
+    transformar.add_argument("--meses", default=None,
+                             help="Reproceso: meses YYYY-MM separados por coma, reconstruidos desde el crudo aplicado")
     transformar.add_argument("--run-id", default=None)
 
     validar_staging = sub.add_parser(
@@ -53,6 +55,7 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     limpiar.add_argument("--conservar", type=int, default=3, help="Versiones a conservar por tabla o partición")
     for comando in (validar_staging, publicar, recuperar, limpiar):
         comando.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+    validar_staging.add_argument("--run-id", default=None)
     publicar.add_argument("--publicacion", type=int, default=None, help="Por defecto: la que está PREPARADA")
 
     inyectar = sub.add_parser(
@@ -123,9 +126,10 @@ def main(argv: list[str] | None = None) -> int:
         from medicitas_olap.transformacion.ejecutar import transformar
 
         lotes = [int(lote) for lote in args.lotes.split(",")] if args.lotes else None
+        meses = [mes.strip() for mes in args.meses.split(",")] if args.meses else None
         spark = crear_sesion("medicitas-transformar")
         try:
-            transformar(spark, Control(), run_id, ENTORNOS[args.entorno], lotes)
+            transformar(spark, Control(), run_id, ENTORNOS[args.entorno], lotes, meses)
         finally:
             spark.stop()
     if args.comando == "validar-staging":
@@ -139,11 +143,17 @@ def main(argv: list[str] | None = None) -> int:
         if datos is None or datos["estado"] != "PREPARANDO":
             print(f"validar-staging: no hay una publicación en PREPARANDO ({datos and datos['estado']})")
             return 0
+        from medicitas_olap.metricas import Conteos
+
+        inicio, estado = datetime.now(timezone.utc), "FALLIDA"
         spark = crear_sesion("medicitas-validar-staging")
         try:
             validar_staging(spark, control, ENTORNOS[args.entorno], datos["publicacion_id"])
+            estado = "EXITOSA"
         finally:
             spark.stop()
+            control.registrar_metrica(run_id, "validar_staging", Conteos(), inicio, datetime.now(timezone.utc), estado,
+                                      detalle=f"publicación {datos['publicacion_id']}")
     if args.comando == "publicar":
         from medicitas_olap.config import ENTORNOS
         from medicitas_olap.ctl import Control

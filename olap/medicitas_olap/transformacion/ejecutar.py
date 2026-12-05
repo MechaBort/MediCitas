@@ -10,7 +10,7 @@ La carga inicial no es un caso aparte: es aplicar() con el hecho previo vacío.
 from __future__ import annotations
 
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from functools import reduce
 from pathlib import Path
@@ -264,24 +264,40 @@ def escribir_staging(
 
 
 def transformar(
-    spark: SparkSession, control: Control, run_id: str, entorno: Entorno, lotes: list[int] | None = None
+    spark: SparkSession,
+    control: Control,
+    run_id: str,
+    entorno: Entorno,
+    lotes: list[int] | None = None,
+    meses: list[str] | None = None,
 ) -> int | None:
     """Transforma los lotes LISTO sin aplicar (o los indicados) y deja la publicación escrita en staging, en
     PREPARANDO (la valida publicacion.validar_staging). Devuelve su id.
+
+    meses (reproceso, Etapa 9): reconstruye esos meses desde el crudo de todos los lotes ya aplicados (o de los
+    indicados). Para eso se quitan del estado publicado antes de fusionar: si no, cada fila saldría "sin cambio" y
+    no se reconstruiría nada. El resultado debe ser idéntico a lo vigente, en una versión nueva de la partición.
 
     Si algo falla, el staging se borra, la publicación queda FALLIDA y los lotes siguen pendientes: no hay efectos
     visibles y la próxima corrida los vuelve a tomar.
     """
     inicio = datetime.now(timezone.utc)
     with exclusion_etl(control):
-        lotes = sorted(lotes) if lotes else control.lotes_pendientes(MODOS.get(entorno.nombre, MODOS["principal"]))
+        modos = MODOS.get(entorno.nombre, MODOS["principal"])
+        if lotes:
+            lotes = sorted(lotes)
+        else:
+            lotes = control.lotes_aplicados(modos) if meses else control.lotes_pendientes(modos)
         if not lotes:
             print("transformar: no hay lotes pendientes")
             return None
         publicacion = control.crear_publicacion(run_id, lotes)
         try:
             citas, dims = leer_crudo(spark, control, lotes)
-            resultado = aplicar(spark, citas, dims, Estado.leer(spark, entorno.base_hive))
+            previo = Estado.leer(spark, entorno.base_hive)
+            if meses:
+                previo = replace(previo, fact=previo.fact.where(~F.col("mes_atencion").isin(list(meses))))
+            resultado = aplicar(spark, citas, dims, previo)
             registro = escribir_staging(spark, entorno, publicacion, resultado, lotes)
             for tabla, particion, filas in registro:
                 control.registrar_particion(

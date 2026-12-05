@@ -11,9 +11,9 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-1 | Datos de origen: esquema de extracción, versión monotónica por cita, sin borrado físico | 7 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-2 | Selección incremental y punto de control sin huecos ni empates | 14 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py` | 14/14 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-3 | Lotes crudos recuperables con manifiesto | 15 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-4 | Carga inicial e incremental con corte definido | 4 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 4/4 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-4 | Carga inicial e incremental con corte definido | 5 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 5/5 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 20 en `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 20/20 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 8 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 8/8 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 15 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `unit/test_dag_estructura.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 7 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 14/15 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | — | pendiente | — |
@@ -21,7 +21,7 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-12 | Optimización medida | — | pendiente | — |
 | CA1 | Instalación limpia y persistencia tras reiniciar | 2 en `integracion/test_catalogo.py`, `integracion/test_publicacion.py` | 1/2 ❌ | [JUnit](evidencias/junit-olap.xml) |
-| CA2 | Recorrido real desde la API hasta el warehouse | 2 en `integracion/test_extraccion.py`, `unit/test_hechos.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA2 | Recorrido real desde la API hasta el warehouse | 3 en `integracion/test_dag.py`, `integracion/test_extraccion.py`, `unit/test_hechos.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 2 en `unit/test_fusion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA4 | Recuperación ante fallas de extracción, tarea y publicación | 19 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 18/19 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 12 en `unit/test_fusion.py`, `unit/test_validacion.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
@@ -61,6 +61,7 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_control.py::test_bloqueo_se_libera_si_el_proceso_muere` | E2-6, CA4 | ✅ | Si la corrida que tiene el bloqueo muere (su sesión se corta), la siguiente puede tomarlo: no queda huérfano. |
 | `integracion/test_control.py::test_checkpoint_inicial_es_cero` | E2-2 | ✅ |  |
 | `integracion/test_control.py::test_checkpoint_no_avanza_si_lote_no_listo` | E2-2, E2-3 | ✅ | Un lote escrito pero no validado (sigue EXTRAYENDO) no mueve el punto de control. |
+| `integracion/test_control.py::test_ejecucion_se_cierra_segun_el_ultimo_intento` | E2-6 | ✅ | La ejecución se cierra EXITOSA si el último intento de cada tarea salió bien (un reintento exitoso tapa la |
 | `integracion/test_control.py::test_exclusion_etl_impide_solape` | E2-6 | ✅ |  |
 | `integracion/test_control.py::test_falla_entre_lote_y_checkpoint_no_deja_estado_a_medias` | E2-2, E2-3, CA4 | ✅ | Si el proceso cae justo después de marcar el lote y antes de mover el checkpoint, no queda ninguno de los dos. |
 | `integracion/test_control.py::test_lote_descartado_no_queda_pendiente` | E2-3 | ✅ |  |
@@ -73,6 +74,11 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_control.py::test_registrar_metrica` | E2-6 | ✅ |  |
 | `integracion/test_control.py::test_segunda_carga_inicial_se_rechaza` | E2-4 | ✅ |  |
 | `integracion/test_control.py::test_ventana_no_contigua_se_rechaza` | E2-2 | ✅ | Dos lotes creados sobre el mismo checkpoint: el segundo ya no empieza donde quedó el primero. |
+| `integracion/test_dag.py::test_corrida_manual_incremental_exitosa` | E2-6, CA2 | ✅ | Una corrida manual extrae la cita nueva, la publica y la deja visible en bi.v_citas. |
+| `integracion/test_dag.py::test_metricas_registradas` | E2-6 | ✅ | Cada tarea deja su métrica en ctl y la ejecución queda cerrada; meta_ejecucion las publica. |
+| `integracion/test_dag.py::test_no_hay_corridas_solapadas` | E2-6 | ✅ | Dos corridas disparadas juntas no corren a la vez (max_active_runs=1): la segunda espera en cola. |
+| `integracion/test_dag.py::test_reprocesar_periodo_sin_editar_codigo` | E2-6, E2-4 | ✅ | Reprocesar un mes desde el crudo, solo con parámetros, deja la partición idéntica en una versión nueva. |
+| `integracion/test_dag.py::test_tarea_fallida_no_aparenta_exito` | E2-6 | ✅ | Una falla en aplicar_particiones agota los reintentos y deja la corrida failed con bi bloqueada. La |
 | `integracion/test_extraccion.py::test_cambio_tras_corte_llega_en_siguiente_lote` | E2-2, CA4 | ✅ | Una cita que cambia entre el corte y la lectura de Spark no entra en este lote: entra completa en el siguiente. |
 | `integracion/test_extraccion.py::test_carga_inicial_lee_todo_hasta_el_corte` | E2-4, E2-2 | ✅ |  |
 | `integracion/test_extraccion.py::test_crudo_tiene_exactamente_el_contrato` | E2-10, E2-1 | ✅ | Cada registro crudo trae las columnas del contrato, ni una más (ni datos personales), también las nulas. |
@@ -95,6 +101,7 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_transformacion.py::test_carga_inicial_prepara_staging` | E2-4 | ✅ | La carga inicial deja en staging una fila por cita del lote, registra cada partición y cuadra los conteos. |
 | `integracion/test_transformacion.py::test_falla_en_transformacion_sin_efectos` | CA4 | ✅ | Si la transformación falla a mitad de staging, no queda nada escrito, el lote sigue pendiente y se reintenta. |
 | `integracion/test_transformacion.py::test_lote_inyectado_con_malformado_va_a_cuarentena` | E2-5 | ✅ | Un lote inyectado queda LISTO sin mover el checkpoint, y su línea mal formada termina en cuarentena. |
+| `unit/test_dag_estructura.py::test_dag_estructura` | E2-6 | ✅ | Programación, concurrencia, reintentos, dependencias, pool, reglas de disparo y parámetros del DAG. |
 | `unit/test_dimensiones.py::test_colision_de_sk_se_detecta` | E2-7 | ✅ | validar_unicidad_sk falla si una misma SK corresponde a dos claves de negocio distintas. |
 | `unit/test_dimensiones.py::test_ddl_declara_las_tablas_del_modelo` | — | ✅ | El DDL del paquete declara la estrella completa, con la partición de cada tabla. |
 | `unit/test_dimensiones.py::test_dim_estado_cinco_filas` | — | ✅ | dim_estado tiene los 5 estados con los mismos ids que agenda.appointment_statuses del OLTP. |

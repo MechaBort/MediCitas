@@ -22,7 +22,7 @@
 Dimensión clínica (SCD tipo 1): una fila por clínica
 
 - **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
-- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_clinica`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_clinica/v000013`
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -39,7 +39,7 @@ Dimensión clínica (SCD tipo 1): una fila por clínica
 Dimensión servicio (SCD tipo 1): una fila por servicio
 
 - **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
-- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_servicio`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_servicio/v000013`
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -58,7 +58,7 @@ Dimensión servicio (SCD tipo 1): una fila por servicio
 Dimensión profesional (SCD tipo 2): una fila por versión de cada profesional
 
 - **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
-- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_profesional`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_profesional/v000013`
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -79,7 +79,7 @@ Dimensión profesional (SCD tipo 2): una fila por versión de cada profesional
 Dimensión fecha: una fila por día. El rango sale de los datos, en años completos, con un año de margen a cada lado. El hecho la usa en dos roles: fecha de atención y fecha de creación
 
 - **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
-- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_fecha`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_fecha/v000013`
 
 | Columna | Tipo | Descripción |
 |---|---|---|
@@ -99,7 +99,7 @@ Dimensión fecha: una fila por día. El rango sale de los datos, en años comple
 Dimensión estado de la cita: 5 filas fijas
 
 - **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
-- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_estado`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/dim_estado/v000013`
 
 | Columna | Tipo | Descripción |
 |---|---|---|

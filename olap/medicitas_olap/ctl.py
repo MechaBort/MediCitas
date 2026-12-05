@@ -309,6 +309,18 @@ class Control:
                 "SELECT * FROM metrica_tarea WHERE run_id = %s ORDER BY inicio, tarea, intento", (run_id,)
             ).fetchall()
 
+    def lotes_aplicados(self, modos: tuple[str, ...] | None = None) -> list[int]:
+        """Lotes que ya llegaron al warehouse, en orden: el crudo del que se reconstruye un mes al reprocesar."""
+        with self.conectar() as conexion:
+            filas = conexion.execute(
+                """SELECT lote_id FROM lote
+                    WHERE estado = 'LISTO' AND aplicado_en_pub IS NOT NULL
+                      AND (%s::text[] IS NULL OR modo = ANY (%s::text[]))
+                    ORDER BY lote_id""",
+                (list(modos) if modos else None, list(modos) if modos else None),
+            ).fetchall()
+        return [f[0] for f in filas]
+
     def marcar_lotes_aplicados(self, publicacion_id: int) -> None:
         """Los lotes de la publicación ya están en el warehouse: dejan de estar pendientes."""
         with self.conectar() as conexion:
@@ -318,6 +330,46 @@ class Control:
                       AND aplicado_en_pub IS NULL""",
                 (publicacion_id, publicacion_id),
             )
+
+    # --- Ejecuciones -------------------------------------------------------------------------------------------
+    # Una fila por corrida del DAG: la abre recuperar_publicacion y la cierra registrar_ejecucion (Etapa 9).
+
+    def iniciar_ejecucion(self, run_id: str, modo: str) -> None:
+        """Abre la ejecución en EN_CURSO. Si la corrida se vuelve a lanzar (clear), la reabre."""
+        with self.conectar() as conexion:
+            conexion.execute(
+                """INSERT INTO ejecucion (run_id, modo, estado) VALUES (%s, %s, 'EN_CURSO')
+                   ON CONFLICT (run_id) DO UPDATE SET modo = EXCLUDED.modo, estado = 'EN_CURSO', fin = NULL""",
+                (run_id, modo),
+            )
+
+    def cerrar_ejecucion(self, run_id: str, estado: str | None = None) -> str:
+        """Cierra la ejecución y devuelve su estado.
+
+        Sin estado explícito: FALLIDA si el último intento de alguna tarea falló, si no EXITOSA. Una ejecución que
+        ya quedó FALLIDA (la marca el vigilante) no vuelve a EXITOSA, sea cual sea el orden en que terminen.
+        """
+        with self.conectar() as conexion:
+            return conexion.execute(
+                """WITH ultimos AS (
+                       SELECT DISTINCT ON (tarea) estado FROM metrica_tarea WHERE run_id = %(run_id)s
+                        ORDER BY tarea, intento DESC),
+                   calculado AS (
+                       SELECT coalesce(%(estado)s,
+                              CASE WHEN EXISTS (SELECT 1 FROM ultimos WHERE estado <> 'EXITOSA')
+                                   THEN 'FALLIDA' ELSE 'EXITOSA' END) AS estado)
+                   INSERT INTO ejecucion AS e (run_id, estado, fin)
+                   SELECT %(run_id)s, estado, now() FROM calculado
+                   ON CONFLICT (run_id) DO UPDATE
+                      SET estado = CASE WHEN e.estado = 'FALLIDA' THEN 'FALLIDA' ELSE EXCLUDED.estado END,
+                          fin = EXCLUDED.fin
+                   RETURNING estado""",
+                {"run_id": run_id, "estado": estado},
+            ).fetchone()[0]
+
+    def ejecucion(self, run_id: str) -> dict[str, Any] | None:
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute("SELECT * FROM ejecucion WHERE run_id = %s", (run_id,)).fetchone()
 
     # --- Métricas ---------------------------------------------------------------------------------------------
 
@@ -329,10 +381,16 @@ class Control:
         inicio: datetime,
         fin: datetime,
         estado: str,
-        intento: int = 1,
+        intento: int | None = None,
         detalle: str | None = None,
     ) -> None:
-        """Registra cantidades y tiempos de una tarea. Una tarea exitosa debe tener conteos consistentes."""
+        """Registra cantidades y tiempos de una tarea. Una tarea exitosa debe tener conteos consistentes.
+
+        Sin intento explícito se toma el de Airflow (AIRFLOW_CTX_TRY_NUMBER, que el BashOperator pone en el entorno
+        de los jobs Spark); fuera de Airflow es 1. Así un reintento no pisa la métrica del intento anterior.
+        """
+        if intento is None:
+            intento = int(os.environ.get("AIRFLOW_CTX_TRY_NUMBER") or 1)
         if estado == "EXITOSA":
             conteos.verificar()
         valores = asdict(conteos)
