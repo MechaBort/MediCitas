@@ -25,8 +25,8 @@ from medicitas_olap.ctl import Control
 from medicitas_olap.esquemas import COLUMNA_CORRUPTA, CRUDO, ENTIDADES
 from medicitas_olap.fallas import punto_de_falla
 from medicitas_olap.metricas import Conteos
-from medicitas_olap.transformacion import claves, dimensiones, fusion, hechos, validacion
-from medicitas_olap.transformacion.dimensiones import DIMENSIONES, FIN_SCD2, INICIO_SCD2, Dimension, alinear
+from medicitas_olap.transformacion import claves, dimensiones, fusion, hechos, scd2, validacion
+from medicitas_olap.transformacion.dimensiones import DIMENSIONES, Dimension, alinear
 
 # Entidad del crudo de cada dimensión que viene del OLTP.
 ENTIDAD = {"clinica": "clinicas", "servicio": "servicios", "profesional": "profesionales"}
@@ -98,37 +98,28 @@ def _ultima_por_clave(validas: DataFrame, dim: Dimension) -> DataFrame:
     return validas.withColumn("_orden", F.row_number().over(orden)).where("_orden = 1").drop("_orden", "lote")
 
 
-def _version_inicial(instantanea: DataFrame) -> DataFrame:
-    """dim_profesional hasta la Etapa 7: una sola versión por profesional, vigente desde 1900 y abierta."""
-    return instantanea.select(
-        "*",
-        claves.sk("nombre_mostrado", "especialidades", "activo").alias("atributos_hash"),
-        F.lit(INICIO_SCD2).cast("timestamp").alias("vigente_desde"),
-        F.lit(FIN_SCD2).cast("timestamp").alias("vigente_hasta"),
-        F.lit(True).alias("es_actual"),
-    )
-
-
 def aplicar(
     spark: SparkSession, citas_crudas: DataFrame, dims_crudas: dict[str, DataFrame], previo: Estado
 ) -> Resultado:
     """Toda la transformación de una corrida. Solo trae al driver metadatos: meses afectados y conteos."""
-    # 1. Dimensiones conocidas: la instantánea más reciente sobre lo publicado (SCD tipo 1).
+    # 1. Dimensiones conocidas sobre lo publicado: clínica y servicio con la instantánea más reciente (SCD tipo 1);
+    #    profesional con una versión por cada cambio de sus atributos tipo 2 (SCD tipo 2, Etapa 7).
     rechazos = []
     conocidas: dict[str, DataFrame] = {}
     for nombre, dim in DIMENSIONES.items():
         validas_dim, rechazadas_dim = validacion.validar_dimension(
-            dims_crudas[ENTIDAD[nombre]], ENTIDAD[nombre], dim.tabla, dim.clave[0]
+            dims_crudas[ENTIDAD[nombre]], ENTIDAD[nombre], dim.tabla, dim.clave[0],
+            marcas_de_tiempo=("cambio_en",) if dim.scd2 else (),
         )
         rechazos.append(rechazadas_dim)
-        instantanea = _ultima_por_clave(validas_dim, dim)
         if dim.scd2:
-            instantanea = _version_inicial(instantanea)
-        conocidas[dim.tabla] = alinear(
-            dimensiones.construir_scd1(instantanea, previo.dimension(dim.tabla), list(dim.clave), dim.sk,
-                                       dim.expresion_sk()),
-            dim.tabla,
-        )
+            conocidas[dim.tabla] = scd2.fusionar(previo.dimension(dim.tabla), scd2.instantaneas(validas_dim)).dim
+        else:
+            conocidas[dim.tabla] = alinear(
+                dimensiones.construir_scd1(_ultima_por_clave(validas_dim, dim), previo.dimension(dim.tabla),
+                                           list(dim.clave), dim.sk),
+                dim.tabla,
+            )
 
     # 2. Validación de las citas y miembros inferidos para las referencias que todavía no se conocen.
     validas, rechazadas = validacion.validar_citas(citas_crudas, conocidas)
@@ -164,7 +155,7 @@ def aplicar(
                                 lote=F.col("_lote_que_desplaza"), **conflicto),
     ])
 
-    # 5. Fecha (rango del hecho completo) y estado; unicidad de las SK.
+    # 5. Fecha (rango del hecho completo) y estado; unicidad de las SK y vigencias del profesional.
     completo = fusion.reemplazar_particiones(previo.fact, fact, resolucion.particiones)
     finales["dim_fecha"] = dimensiones.dim_fecha(spark, *dimensiones.rango_fechas(completo, ["fecha_atencion", "fecha_creacion"]))
     finales["dim_estado"] = dimensiones.dim_estado(spark)
@@ -172,6 +163,7 @@ def aplicar(
         (dim.tabla, finales[dim.tabla], dim.sk, [*dim.clave, "vigente_desde"] if dim.scd2 else list(dim.clave))
         for dim in DIMENSIONES.values()
     ])
+    scd2.validar_vigencias(finales["dim_profesional"])
 
     # 6. Conteos, en una sola consulta: cada cita leída termina en un solo destino.
     destinos = {
