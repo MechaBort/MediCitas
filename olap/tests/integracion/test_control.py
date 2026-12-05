@@ -166,6 +166,29 @@ def test_metrica_exitosa_con_conteos_inconsistentes_se_rechaza(control):
         control.registrar_metrica("run-2", "transformar", Conteos(leidos=10, aplicados=9), AHORA, AHORA, "EXITOSA")
 
 
+@pytest.mark.req("E2-6")
+def test_ejecucion_se_cierra_segun_el_ultimo_intento(control, monkeypatch):
+    """La ejecución se cierra EXITOSA si el último intento de cada tarea salió bien (un reintento exitoso tapa la
+    falla anterior) y FALLIDA si no. Una vez FALLIDA (la marca el vigilante), cerrarla otra vez no la cambia. El
+    intento sale de AIRFLOW_CTX_TRY_NUMBER, que el BashOperator pone en el entorno del job."""
+    control.iniciar_ejecucion("run-a", "incremental")
+    assert control.ejecucion("run-a")["estado"] == "EN_CURSO"
+    control.registrar_metrica("run-a", "extraer", Conteos(), AHORA, AHORA, "FALLIDA")
+    monkeypatch.setenv("AIRFLOW_CTX_TRY_NUMBER", "2")
+    control.registrar_metrica("run-a", "extraer", Conteos(), AHORA, AHORA, "EXITOSA")
+    assert [m["intento"] for m in control.metricas("run-a")] == [1, 2]
+    assert control.cerrar_ejecucion("run-a") == "EXITOSA"
+
+    control.iniciar_ejecucion("run-b", "incremental")
+    control.registrar_metrica("run-b", "aplicar_particiones", Conteos(), AHORA, AHORA, "FALLIDA", intento=3)
+    assert control.cerrar_ejecucion("run-b") == "FALLIDA"
+
+    control.iniciar_ejecucion("run-c", "incremental")
+    assert control.cerrar_ejecucion("run-c", "FALLIDA") == "FALLIDA"  # el vigilante, antes que registrar_ejecucion
+    assert control.cerrar_ejecucion("run-c") == "FALLIDA"
+    assert control.ejecucion("run-c")["fin"] is not None
+
+
 @pytest.mark.req("E2-11")
 def test_migraciones_idempotentes(control):
     assert ctl.migrar(CTL_DSN, control.esquema) == []

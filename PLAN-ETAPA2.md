@@ -813,6 +813,27 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 9: DAG de Airflow
 
+> **Resultado (hecho, falta el PR).** `olap/dags/medicitas_etl.py` encadena las 13 tareas tal como se describen
+> abajo, coordinadas por `ctl`. `scripts/etapa2/ejecutar-dag.sh` dispara y espera. El reproceso por `meses`, que venía
+> pendiente de la Etapa 6, quedó en `transformar --meses`. Todo en [`dag.md`](docs/etapa2/dag.md).
+>
+> **Pruebas:** regresión con la pila aislada `mc-dag` completa (con Airflow y `MEDICITAS_PERMITIR_FALLAS=1`): 114
+> pasan y 1 se salta (la de reinicio, que corre aparte con `reinicio-ca1.sh`) en 37 min 45 s. Son las 107 anteriores
+> más 7 nuevas: la estructura del DAG, el cierre de `ctl.ejecucion` y las 5 de `test_dag.py` (incremental, métricas,
+> reproceso por mes, falla con reintentos y corridas sin solape). La corrida programada quedó en
+> `docs/etapa2/evidencias/dag-programado.txt`.
+>
+> **Desviaciones:**
+> - `ctl` ganó `iniciar_ejecucion`, `cerrar_ejecucion`, `ejecucion` y `lotes_aplicados`. `registrar_metrica` toma
+>   el intento de `AIRFLOW_CTX_TRY_NUMBER`, porque si no los jobs Spark pisaban la métrica del intento anterior.
+> - El vigilante también deja `ctl.ejecucion` en FALLIDA (cubre un job que muere sin registrar su métrica).
+> - `validar-staging` acepta `--run-id` y registra su métrica.
+> - `MEDICITAS_PERMITIR_FALLAS` llega al entorno de Airflow desde la variable del mismo nombre al levantar
+>   (por defecto 0); `olap-tests` recibe las credenciales de la API de Airflow.
+> - `test_dag.py` se salta, con el motivo a la vista, si Airflow no responde (la regresión normal no lo levanta).
+> - `ejecutar-dag.sh` deja el DAG activo: si lo volviera a pausar, la corrida programada que crea al despausar
+>   quedaría en cola.
+
 **Requisitos:** E2-6, R3.
 
 **Archivos:**
@@ -847,7 +868,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - Coordinación a través de `ctl`, no de XCom. Cada job registra `metrica_tarea` y una línea JSON de resumen en su log.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - Unitaria: `test_dag_estructura` `req("E2-6")`. Verifica que `DagBag` carga sin errores, las dependencias, `max_active_runs`, el pool, los `trigger_rule` de `transformar`, `registrar_ejecucion` y `vigilante`, y los esquemas de los parámetros.
   - De integración, disparando por REST v2 con JWT y `logical_date: null`:
     - `test_corrida_manual_incremental_exitosa` `req("E2-6","CA2")`
@@ -855,9 +876,9 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
     - `test_tarea_fallida_no_aparenta_exito` `req("E2-6")`: con `falla_simulada=publicacion.tras_primera_particion`, `aplicar_particiones` queda `failed` tras los reintentos, la siguiente tarea queda `upstream_failed`, la corrida queda `failed` y la compuerta sigue cerrada. La corrida siguiente recupera.
     - `test_no_hay_corridas_solapadas` `req("E2-6")`
     - `test_metricas_registradas` `req("E2-6")`
-- [ ] **Paso 2: implementar.** `ejecutar-dag.sh [conf-json]` dispara el DAG y espera su estado.
-- [ ] **Paso 3: evidencia de ejecución programada.** Despausar el DAG durante una ventana del cron y guardar `airflow dags list-runs` con una corrida `scheduled__` en `docs/etapa2/evidencias/dag-programado.txt`.
-- [ ] **Paso 4:** documentar `dag.md`: tareas, dependencias, parámetros, reintentos, concurrencia, reproceso, logs y métricas, y la demostración de falla.
+- [x] **Paso 2: implementar.** `ejecutar-dag.sh [conf-json]` dispara el DAG y espera su estado.
+- [x] **Paso 3: evidencia de ejecución programada.** Despausar el DAG durante una ventana del cron y guardar `airflow dags list-runs` con una corrida `scheduled__` en `docs/etapa2/evidencias/dag-programado.txt`.
+- [x] **Paso 4:** documentar `dag.md`: tareas, dependencias, parámetros, reintentos, concurrencia, reproceso, logs y métricas, y la demostración de falla.
 - [ ] **Paso 5:** commit `feat(olap): DAG medicitas_etl con parámetros, reintentos, ramas, vigilante y métricas`.
 
 ## Etapa 10: Indicadores en Spark SQL y conjunto de control

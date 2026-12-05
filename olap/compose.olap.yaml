@@ -31,6 +31,8 @@ x-airflow-entorno: &airflow-entorno
   # Base de control del ETL: punto de control, lotes, publicaciones y métricas (Etapa 3).
   OLAP_CTL_DSN: postgresql://olap_ctl:${OLAP_CTL_DB_PASSWORD:?Falta OLAP_CTL_DB_PASSWORD en .env}@olap-db:5432/medicitas_ctl
   MEDICITAS_OLTP_DSN: postgresql://mc_olap_extract:${DB_OLAP_EXTRACT_PASSWORD:?Falta DB_OLAP_EXTRACT_PASSWORD en .env}@db:5432/medicitas
+  # Fallas simuladas del DAG (parámetro falla_simulada): apagadas salvo MEDICITAS_PERMITIR_FALLAS=1 al levantar.
+  MEDICITAS_PERMITIR_FALLAS: ${MEDICITAS_PERMITIR_FALLAS:-0}
 
 x-airflow-comun: &airflow-comun
   build:
@@ -349,6 +351,10 @@ services:
       OLAP_CTL_DSN: postgresql://olap_ctl:${OLAP_CTL_DB_PASSWORD:?Falta OLAP_CTL_DB_PASSWORD en .env}@olap-db:5432/medicitas_ctl
       MEDICITAS_PERMITIR_FALLAS: "1"
       THRIFT_HOST: spark-thrift
+      # test_dag.py dispara el DAG por la API REST v2 (Etapa 9).
+      AIRFLOW_URL: http://airflow-apiserver:8080
+      AIRFLOW_USUARIO: ${AIRFLOW_ADMIN_USER:?Falta AIRFLOW_ADMIN_USER en .env}
+      AIRFLOW_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Falta AIRFLOW_ADMIN_PASSWORD en .env}
     volumes:
       - olap-data:/data/medicitas
       - ./db/sql:/opt/medicitas/sql:ro

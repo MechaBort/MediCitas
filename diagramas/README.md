@@ -11,6 +11,7 @@ en [`docs/diagramas.md`](../docs/diagramas.md) (Etapa 1) y en
 | `etapa2-arquitectura.drawio` | Lógica · Física – Docker Compose |
 | `etapa2-modelo-dimensional.drawio` | Lógico · Físico (tablas `wh.*`) |
 | `etapa2-publicacion.drawio` | Lógico – Estados (`ctl.publicacion` y `publicacion_particion`) · Físico – Carpetas y metastore (Etapa 8) |
+| `etapa2-dag.drawio` | Lógico – Tareas · Físico – Contenedores (Etapa 9) |
 
 ## Convención
 

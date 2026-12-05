@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-05, al cerrar la Etapa 8.
+**Última actualización:** 2026-12-05, al cerrar la Etapa 9.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -20,7 +20,7 @@ Lee en este orden antes de proponer o escribir nada:
 5. `docs/etapa2/modelo-dimensional.md`: la estrella del warehouse.
 6. `docs/etapa2/transformacion.md`: cómo se valida, se fusiona y se carga cada lote; `docs/etapa2/scd2.md`: las
    versiones de `dim_profesional` (Etapa 7); y `docs/etapa2/publicacion-recuperacion.md`: la compuerta, la
-   publicación por particiones y la recuperación (Etapa 8).
+   publicación por particiones y la recuperación (Etapa 8); y `docs/etapa2/dag.md`: el DAG de Airflow (Etapa 9).
 7. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción.
 8. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
    decisión.
@@ -45,12 +45,24 @@ y `docs/etapa2/ESTADO.md`"*.
 | 6 | Transformación y carga inicial al warehouse | Emmanuel | Hecha | #10 |
 | 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha (falta el PR) | |
 | 8 | Publicación recuperable con compuerta | Sebastián | Hecha (falta el PR) | |
-| 9 | DAG de Airflow | Emmanuel | **Siguiente** | |
-| 10 | Indicadores y conjunto de control | Emmanuel | Pendiente | |
+| 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha (falta el PR) | |
+| 10 | Indicadores y conjunto de control | Emmanuel | **Siguiente** | |
 | 11 | Superset | Fabricio | Pendiente | |
 | 12 | Rendimiento | Emmanuel | Pendiente | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 9:**
+- **Pruebas pytest:** 114 pasan y 1 se salta, en 37 min 45 s, con la pila aislada `mc-dag` completa (Airflow incluido,
+  con `MEDICITAS_PERMITIR_FALLAS=1`). Son las 107 anteriores y 7 nuevas: `test_dag_estructura.py`,
+  `test_ejecucion_se_cierra_segun_el_ultimo_intento` y las 5 de `test_dag.py`. La que se salta es la de reinicio.
+- **Corrida programada:** al despausar el DAG, Airflow creó `scheduled__2026-12-05T20:00:00+00:00`, que terminó
+  `success` en ~2 min (`evidencias/dag-programado.txt`).
+- **Falla simulada:** `aplicar_particiones` falló en sus 3 intentos (1, 2 y 3 en `ctl.metrica_tarea`), la corrida quedó
+  `failed`, `ctl.ejecucion` en FALLIDA y `bi` bloqueada; la corrida siguiente recuperó la publicación.
+- **Regenerados:** `matriz-trazabilidad.md`, `evidencias/junit-olap.xml` y `diccionario-warehouse.md`. Diagrama nuevo:
+  `diagramas/etapa2-dag.drawio`.
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
 
 **Verificación al cerrar la Etapa 8:**
 - **Pruebas pytest:** 107 pasan y 1 se salta, en 21 min 18 s, con la pila aislada `mc-pub` (base, metastore y Thrift;
@@ -164,15 +176,19 @@ Métodos de `Control`:
   particion, estado)`, `particiones(pub)` y `marcar_lotes_aplicados(pub)`. Etapa 8: `ubicaciones_vigentes(tabla) ->
   {particion: ubicacion}` (la de la última publicación COMPLETADA), `anotar_anterior(pub, tabla, particion,
   anterior)`, `lotes_de(pub)` y `metricas(run_id)`.
-- **Métricas:** `registrar_metrica(run_id, tarea, conteos, inicio, fin, estado, intento=1, detalle=None)`.
+- **Métricas:** `registrar_metrica(run_id, tarea, conteos, inicio, fin, estado, intento=None, detalle=None)`. Sin
+  `intento` toma `AIRFLOW_CTX_TRY_NUMBER` (o 1 fuera de Airflow), así que un reintento no pisa al anterior (Etapa 9).
+- **Ejecuciones (Etapa 9):** `iniciar_ejecucion(run_id, modo)`, `cerrar_ejecucion(run_id, estado=None) -> estado`
+  (FALLIDA si el último intento de alguna tarea falló; una ejecución FALLIDA no vuelve a EXITOSA), `ejecucion(run_id)`
+  y `lotes_aplicados(modos)`.
 
 Las tablas de control son `checkpoint`, `lote`, `publicacion`, `publicacion_particion`, `ejecucion`, `metrica_tarea` y
 `migracion` (`olap/medicitas_olap/migraciones/V001__ctl.sql`).
 
 Comandos del CLI (`python -m medicitas_olap ...`): `inicializar` (lo usa `olap-init`), `ctl --migrar`,
 `catalogo --crear`, `diccionario [--entorno]`, `extraer --modo inicial|incremental [--run-id]`,
-`validar-crudo [--lote N] [--run-id]`, `transformar [--entorno] [--lotes 1,2] [--run-id]`,
-`validar-staging [--entorno]`, `publicar [--entorno] [--publicacion N]`, `recuperar [--entorno]`,
+`validar-crudo [--lote N] [--run-id]`, `transformar [--entorno] [--lotes 1,2] [--meses 2025-01,…] [--run-id]`,
+`validar-staging [--entorno] [--run-id]`, `publicar [--entorno] [--publicacion N]`, `recuperar [--entorno]`,
 `limpiar-versiones [--entorno] [--conservar 3]`, `inyectar DIRECTORIO [--modo inyeccion|perf] [--entorno] [--run-id]` y
 `humo ...`.
 
@@ -230,16 +246,17 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Prueba de que fallan las pruebas antes de implementar (Etapa 8) | Se escribieron antes del código, pero no se corrieron en rojo | Sin `recuperacion.py` todas fallaban al importar, sin informar nada útil |
 | Prueba E2E del SCD2 "ejecutando el pipeline" | Cada corrida extrae del OLTP real, valida el lote y transforma; lo publicado se encadena en memoria con `ejecutar.publicado` | La publicación con compuerta es de la Etapa 8; lo que prueba la E2E son las fechas reales del OLTP |
 | `scd2.fusionar(previa, instantanea)` con la instantánea más reciente | Recibe una fila por profesional **y lote**, y abre versiones en orden de lote | Si una corrida aplica varios lotes, mirar solo el último perdería cambios intermedios, y reconstruir desde todo el crudo no daría lo mismo |
+| `registrar_metrica(..., intento=1)` | Sin `intento`, toma `AIRFLOW_CTX_TRY_NUMBER` (Etapa 9) | Los jobs Spark corren por `BashOperator` y no conocen su intento: el reintento pisaba la métrica del anterior |
+| El vigilante solo falla | También deja `ctl.ejecucion` en FALLIDA, y `cerrar_ejecucion` nunca la vuelve a EXITOSA | Un job que muere sin registrar métrica (memoria) dejaría la ejecución EXITOSA |
+| Reproceso por `meses` | `transformar --meses` toma todos los lotes aplicados y quita esos meses del estado previo antes de fusionar | Sin quitarlos, cada fila saldría "sin cambio" y no se reconstruiría nada |
+| `MEDICITAS_PERMITIR_FALLAS=1` en Airflow | Llega desde la variable del mismo nombre al levantar; por defecto 0 | La demostración de fallas no queda encendida en la pila normal |
 
 ## Pendientes heredados (no hechos en su etapa)
 
 | Pendiente | Dónde se resuelve |
 |---|---|
-| Reproceso por `meses` (`transformar` con un rango de meses en lugar de lotes) | Etapa 9 |
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
 | Probar `superset_cache.invalidar()` contra un Superset real, con el usuario `svc_etl` | Etapa 11 |
-| El DAG llama `recuperar` como primera tarea y `limpiar_versiones` como última | Etapa 9 |
-| Tarea `asegurar_catalogo` del DAG, que llama a `catalogo.crear()` | Etapa 9 |
 
 ## Problemas conocidos y cómo se resolvieron
 
@@ -306,33 +323,24 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 9 (DAG de Airflow)
+## Próximo paso: Etapa 10 (indicadores y conjunto de control)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** `olap/dags/medicitas_etl.py`, `scripts/etapa2/ejecutar-dag.sh`, `docs/etapa2/dag.md` y las pruebas
-  `test_dag_estructura.py` (unitaria) y `test_dag.py` (integración, por la API REST v2 de Airflow).
-- **Qué ya existe para cada tarea:**
-  - `recuperar_publicacion`: `recuperacion.recuperar(control, entorno)` (o `python -m medicitas_olap recuperar`).
-  - `asegurar_catalogo`: `catalogo.crear()`. Crea las vistas con `IF NOT EXISTS`, así que no abre una compuerta
-    cerrada.
-  - `extraer`, `validar_lote_crudo` y `transformar`: los comandos del CLI, con `--run-id`.
-  - `validar_staging`: `python -m medicitas_olap validar-staging` (Spark). Si no hay publicación en PREPARANDO,
-    termina sin hacer nada.
-  - `cerrar_compuerta`, `aplicar_particiones` y `verificar_y_abrir`: funciones de `publicacion` que reciben
-    `(control, entorno, pub)`. La publicación en curso sale de `control.publicacion_en_curso()`; no hace falta XCom.
-    `publicacion.publicar` hace las tres juntas, con el bloqueo `exclusion_etl`.
-  - `limpiar_versiones`: `publicacion.limpiar_versiones(entorno, conservar=3)`.
-  - La falla para la demostración: `MEDICITAS_FALLA=publicacion.tras_primera_particion` deja la compuerta cerrada,
-    y la corrida siguiente la recupera (`recuperar` da COMPLETADA).
-- **Reproceso por meses:** sigue pendiente desde la Etapa 6 (`transformar` solo acepta lotes).
-- **Nombre de la rama:** `etapa2/09-dag`. La responsabilidad es de Emmanuel.
+- **Qué produce:** las consultas `olap/sql/indicadores/*.sql`, `indicadores.calcular(nombre, **params)`,
+  `rastreo.rastrear(clinica_codigo, cita_id)`, el conjunto de control (`olap/datos/control/`: `fase1.sql`,
+  `fase2.sql`, los lotes de anomalías y de dimensión tardía y `esperados.yaml`) y `scripts/etapa2/control.sh`.
+- **Lo que ya sirve:** `bi.v_citas` tiene todas las columnas que piden las fórmulas (`es_*`, `anticipacion_horas`,
+  `mes_atencion`, el profesional actual e histórico). El DAG se dispara con `scripts/etapa2/ejecutar-dag.sh` en cada
+  fase de `control.sh`, e `inyectar` carga los lotes armados a mano.
+- **Los esperados se calculan a mano** y los revisa otro integrante (R5): nunca se generan con el código del pipeline.
+- **Nombre de la rama:** `etapa2/10-indicadores`. La responsabilidad es de Emmanuel.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 9). Sigue exactamente el protocolo: crea
-> la rama `etapa2/09-dag` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 10). Sigue exactamente el protocolo: crea
+> la rama `etapa2/10-indicadores` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
 > `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el bloque *Resultado* del plan,
 > y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe
 > siempre en español.
