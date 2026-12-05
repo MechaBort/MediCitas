@@ -94,6 +94,8 @@ docker compose exec airflow-scheduler python -m medicitas_olap publicar      # s
 docker compose exec airflow-scheduler python -m medicitas_olap recuperar     # completa o revierte una caída
 scripts/etapa2/reinicio-ca1.sh                     # el bloqueo de bi sobrevive a reiniciar metastore y Thrift
 scripts/etapa2/ejecutar-dag.sh ['{"modo": "inicial"}']   # dispara el DAG medicitas_etl por la API REST y espera
+scripts/etapa2/control.sh                          # conjunto de control con el DAG (reinicia wh, bi y ctl; no el OLTP)
+scripts/etapa2/rastrear.sh CTRL-A 900101           # recorrido de una cita: OLTP, lotes, cuarentena, hecho, SCD2 y bi
 docker compose exec airflow-scheduler python -m medicitas_olap inyectar DIR  # lote a mano desde <entidad>.jsonl
 docker compose exec -T airflow-scheduler python -m medicitas_olap diccionario > docs/etapa2/diccionario-warehouse.md
                                                    # regenera el diccionario del warehouse desde el catálogo

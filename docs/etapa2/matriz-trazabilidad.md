@@ -12,32 +12,50 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-2 | Selección incremental y punto de control sin huecos ni empates | 14 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py` | 14/14 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-3 | Lotes crudos recuperables con manifiesto | 15 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-4 | Carga inicial e incremental con corte definido | 5 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 5/5 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 20 en `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 20/20 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 21 en `integracion/test_calidad.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 21/21 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 15 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `unit/test_dag_estructura.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 7 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 14/15 ❌ | [JUnit](evidencias/junit-olap.xml) |
-| E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | — | pendiente | — |
+| E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 9 en `integracion/test_calidad.py`, `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 9/9 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 16 en `integracion/test_conciliacion.py`, `integracion/test_contrato_oltp.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 15/16 ❌ | [JUnit](evidencias/junit-olap.xml) |
+| E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | 18 en `integracion/test_conciliacion.py`, `unit/test_indicadores.py` | 18/18 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-10 | Aislamiento por clínica y privacidad | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-12 | Optimización medida | — | pendiente | — |
 | CA1 | Instalación limpia y persistencia tras reiniciar | 2 en `integracion/test_catalogo.py`, `integracion/test_publicacion.py` | 1/2 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | CA2 | Recorrido real desde la API hasta el warehouse | 3 en `integracion/test_dag.py`, `integracion/test_extraccion.py`, `unit/test_hechos.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 2 en `unit/test_fusion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 3 en `integracion/test_conciliacion.py`, `unit/test_fusion.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA4 | Recuperación ante fallas de extracción, tarea y publicación | 19 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 18/19 ❌ | [JUnit](evidencias/junit-olap.xml) |
-| CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 12 en `unit/test_fusion.py`, `unit/test_validacion.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA6 | Conciliación de los indicadores con el conjunto de control | — | pendiente | — |
+| CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 15 en `integracion/test_calidad.py`, `unit/test_fusion.py`, `unit/test_validacion.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA6 | Conciliación de los indicadores con el conjunto de control | 12 en `integracion/test_conciliacion.py`, `unit/test_indicadores.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA7 | Aislamiento entre clínicas en Superset | — | pendiente | — |
 | CA8 | Regresión de la Etapa 1 y medición reproducible | — | pendiente | — |
-| SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_scd2_e2e.py`, `unit/test_scd2.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 11 en `integracion/test_conciliacion.py`, `integracion/test_contrato_oltp.py`, `integracion/test_scd2_e2e.py`, `unit/test_scd2.py` | 11/11 ✅ | [JUnit](evidencias/junit-olap.xml) |
 
-**Requisitos sin prueba todavía:** E2-9, E2-12, CA6, CA7, CA8.
+**Requisitos sin prueba todavía:** E2-12, CA7, CA8.
 
 ### Detalle por prueba
 
 | Prueba | Requisitos | Resultado | Qué verifica |
 |---|---|---|---|
+| `integracion/test_calidad.py::test_cuarentena_con_motivo` | CA5 | ✅ | Cada registro rechazado del lote de anomalías está en la cuarentena con su motivo y su registro crudo, y |
+| `integracion/test_calidad.py::test_dimension_tardia_se_resuelve` | E2-7 | ✅ | 900150 llegó con un profesional desconocido (miembro inferido); el lote siguiente trajo al profesional. La cita |
+| `integracion/test_calidad.py::test_rastreo_recorre_la_cita` | E2-7, CA5 | ✅ | rastrear() sigue a 900101 por todas las capas: OLTP (versión 2), los lotes que la traen (también la copia |
+| `integracion/test_calidad.py::test_version_atrasada_no_revierte` | CA5, E2-5 | ✅ | La versión 1 (reservada) de 900101 llegó en el lote de anomalías después de la versión 2 (atendida): se |
 | `integracion/test_catalogo.py::test_catalogo_coincide_con_ddl_y_tiene_comentarios` | E2-7 | ✅ | Las columnas del metastore son las del DDL, todas con COMMENT, y la partición es la declarada. |
 | `integracion/test_catalogo.py::test_tablas_consultables_en_sesion_nueva` | E2-7, CA1 | ✅ | Cada tabla de wh y wh_perf es EXTERNAL Parquet en su carpeta file: y responde a SELECT en una sesión nueva. |
+| `integracion/test_conciliacion.py::test_borde_de_mes_cuenta_en_el_mes_local` | E2-9 | ✅ | 900201 se atiende a las 23:30 del 31 de enero en Bogotá (04:30Z del 1 de febrero): cuenta en enero. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-ninguno]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-profesional]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-servicio]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-ninguno]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-profesional]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-servicio]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-ninguno]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-profesional]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-servicio]` | E2-9, CA6 | ✅ | Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano. |
+| `integracion/test_conciliacion.py::test_denominador_nulo_devuelve_null` | E2-9, CA6 | ✅ | Sin denominador el indicador es NULL ("sin datos"), no 0: C2 en marzo solo tiene una reprogramada, y A2 en |
+| `integracion/test_conciliacion.py::test_periodo_vacio_sin_datos` | E2-9, CA6 | ✅ | CTRL-C no tiene citas en febrero de 2025: ningún indicador devuelve filas (y nunca un 0 inventado). |
+| `integracion/test_conciliacion.py::test_repetir_lote_deja_hechos_e_indicadores_iguales` | CA3, E2-8 | ✅ | Reprocesar el lote de anomalías con el DAG e inyectarlo otra vez (duplicado) no cambia ni los hechos ni los |
+| `integracion/test_conciliacion.py::test_scd2_control_antes_y_despues` | SCD2 | ✅ | Las citas de A1 creadas antes del cambio de especialidad (2025-02-15T12:00Z) muestran las especialidades de |
 | `integracion/test_contrato_oltp.py::test_actualizacion_de_cita_antigua_es_capturada` | E2-2, CA4 | ✅ | El orden lo da change_seq, no el id: modificar la cita reservada más antigua igual queda después del corte. |
 | `integracion/test_contrato_oltp.py::test_backfill_cada_cita_tiene_version_y_change_seq_unico` | E2-1 | ✅ |  |
 | `integracion/test_contrato_oltp.py::test_borrado_de_especialidad_mueve_cambio_en` | SCD2 | ✅ |  |
@@ -122,6 +140,12 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `unit/test_hechos.py::test_fecha_local_distinta_de_utc` | E2-5 | ✅ | Una cita a las 23:30 del 31 de enero en Bogotá ya es 1 de febrero en UTC, pero cuenta en enero (mes local). |
 | `unit/test_hechos.py::test_hecho_coincide_con_ddl` | — | ✅ | El hecho, las dimensiones y la cuarentena salen con las columnas y tipos exactos del DDL; banderas y medida. |
 | `unit/test_hechos.py::test_reprogramacion_vincula_identidades` | E2-8, CA2 | ✅ | La cita reprogramada y la nueva son dos filas: la nueva apunta a la original con cita_origen_id. |
+| `unit/test_indicadores.py::test_formulas_con_denominador_nulo` | E2-9, CA6 | ✅ | Las tasas dividen por NULLIF(…, 0): sin denominador dan NULL ("sin datos"), nunca 0. La anticipación excluye |
+| `unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[anticipacion]` | E2-9 | ✅ | Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de |
+| `unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[ausentismo]` | E2-9 | ✅ | Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de |
+| `unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[cancelacion]` | E2-9 | ✅ | Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de |
+| `unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[estados]` | E2-9 | ✅ | Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de |
+| `unit/test_indicadores.py::test_parametros_invalidos_se_rechazan_antes_de_consultar` | E2-9 | ✅ | Un indicador, un desglose o un mes inválidos fallan antes de abrir una sesión de Thrift. |
 | `unit/test_manifiesto.py::test_detecta_archivo_alterado` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_detecta_archivo_faltante_y_sobrante` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_estado_incompleto_no_es_valido` | E2-3 | ✅ |  |

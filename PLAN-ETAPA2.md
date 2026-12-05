@@ -883,6 +883,32 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 10: Indicadores en Spark SQL y conjunto de control
 
+> **Resultado (hecho, falta el PR).** Las cuatro consultas están en `olap/medicitas_olap/sql/indicadores/` y las
+> ejecuta `indicadores.calcular`. `scripts/etapa2/control.sh` carga el conjunto de control con el DAG real, en las
+> cuatro fases, y `scripts/etapa2/rastrear.sh` muestra el recorrido de una cita. Detalle en
+> [`indicadores.md`](docs/etapa2/indicadores.md) y [`datos-control.md`](docs/etapa2/datos-control.md).
+>
+> **Pruebas:** con el conjunto cargado por `control.sh` en la pila aislada `mc-ind`, las 24 nuevas pasan en 4 min 15 s
+> (6 unitarias de `test_indicadores.py`, 4 de `test_calidad.py` y 14 de `test_conciliacion.py`, que compara cada
+> clínica × desglose con `esperados.yaml`). Regresión completa: 138 pasan y 1 se salta (la de reinicio) en 44 min 21 s.
+> Además, la tabla de citas de `datos-control.md` coincide con el OLTP cargado y con `esperados.yaml` (cruce con un
+> script aparte, sin el código del pipeline). El rastreo de 900101 quedó en `docs/etapa2/evidencias/rastreo-900101.txt`.
+>
+> **Desviaciones:**
+> - Las consultas van en `olap/medicitas_olap/sql/indicadores/` y no en `olap/sql/indicadores/`: así se instalan con
+>   el paquete (`package-data`), igual que `sql/ddl` y `sql/bi`, y las encuentra cualquier contenedor.
+> - El reinicio de la capa analítica es un comando (`python -m medicitas_olap reiniciar --confirmar`) y no un job
+>   aparte: borra `wh`, `bi`, el crudo, el staging y `ctl` dentro del candado del ETL y recrea el catálogo. No toca
+>   el OLTP ni el entorno `perf`.
+> - La imagen de pruebas copia `olap/datos`; el cliente de la API de Airflow pasó de `test_dag.py` a
+>   `olap/tests/airflow.py`, para que lo use también la prueba de repetir lote.
+> - Se agregó `scripts/etapa2/rastrear.sh`, que el plan nombra en el riesgo R8.
+> - `ejecutar-dag.sh` ganó `--activar`, y si encuentra el DAG pausado espera la corrida programada que Airflow crea al
+>   despausarlo. Esa corrida es incremental y, con el punto de control en 0, hace la carga completa: en la primera
+>   prueba de `control.sh` la fase 1 (`inicial`) se rechazó por eso.
+> - **Revisión de los esperados por un segundo integrante (R5): pendiente.** La hoja para firmarla está al final de
+>   `datos-control.md`.
+
 **Requisitos:** E2-9 (consultas), §4 (datos de control), CA3, CA5, CA6, R4.
 
 **Archivos:**
@@ -917,8 +943,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - **`esperados.yaml`:** literales **calculados a mano** por clínica × mes × desglose. `datos-control.md` muestra la derivación de cada número. Nunca se generan con el código del pipeline.
 
 **Pasos:**
-- [ ] **Paso 1:** diseñar el conjunto en una tabla y calcular a mano los esperados. Un segundo integrante los revisa, como evidencia de independencia del resultado esperado (R5).
-- [ ] **Paso 2: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1:** diseñar el conjunto en una tabla y calcular a mano los esperados. Un segundo integrante los revisa, como evidencia de independencia del resultado esperado (R5). *(Falta la revisión del segundo integrante.)*
+- [x] **Paso 2: escribir las pruebas, que deben fallar.**
   - `test_cuatro_indicadores_coinciden_con_control` `req("E2-9","CA6")`
   - `test_periodo_vacio_sin_datos` `req("E2-9","CA6")`
   - `test_denominador_nulo_devuelve_null` `req("E2-9","CA6")`
@@ -927,14 +953,14 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_dimension_tardia_se_resuelve` `req("E2-7")`
   - `test_scd2_control_antes_y_despues` `req("SCD2")`
   - `test_repetir_lote_deja_hechos_e_indicadores_iguales` `req("CA3","E2-8")`: tomar el hash de los hechos y de los indicadores, reprocesar el mismo lote e inyectarlo duplicado; los hashes no cambian.
-- [ ] **Paso 3:** `control.sh` reinicia solo la capa analítica: vacía `ctl`, borra `wh` y `bi` y el volumen mediante un job, y recrea el catálogo. Luego ejecuta en orden:
+- [x] **Paso 3:** `control.sh` reinicia solo la capa analítica: vacía `ctl`, borra `wh` y `bi` y el volumen mediante un job, y recrea el catálogo. Luego ejecuta en orden:
   1. `fase1` y el DAG en modo `inicial`.
   2. `fase2` y el DAG en modo `incremental`.
   3. Inyección de anomalías y de la dimensión tardía, y el DAG en modo `incremental`.
   4. El lote que resuelve la dimensión y el DAG en modo `incremental`.
 
   Las pruebas deben **PASAR**.
-- [ ] **Paso 4:** escribir `indicadores.md`:
+- [x] **Paso 4:** escribir `indicadores.md`:
   - qué representa cada indicador y su fórmula;
   - limitaciones: no es tiempo real, el periodo es la fecha local de atención programada y no hay ocupación de agenda;
   - tratamiento de los nulos.

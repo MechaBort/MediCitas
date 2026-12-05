@@ -66,6 +66,16 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     inyectar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
     inyectar.add_argument("--run-id", default=None)
 
+    rastrear = sub.add_parser("rastrear", help="Recorrido de una cita: OLTP, lotes, cuarentena, hecho, SCD2 y bi")
+    rastrear.add_argument("--clinica", required=True, help="Código de la clínica, por ejemplo CTRL-A")
+    rastrear.add_argument("--cita", type=int, required=True)
+    rastrear.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+
+    reiniciar = sub.add_parser(
+        "reiniciar", help="Borra wh, bi, el crudo, el staging y ctl del entorno principal (no el OLTP); recrea el catálogo"
+    )
+    reiniciar.add_argument("--confirmar", action="store_true", required=True, help="Obligatorio: borra datos")
+
     humo = sub.add_parser("humo", help="Prueba de humo de la pila (scripts/etapa2/humo.sh)")
     humo_sub = humo.add_subparsers(dest="accion", required=True)
     escribir = humo_sub.add_parser("escribir")
@@ -179,6 +189,15 @@ def main(argv: list[str] | None = None) -> int:
         from medicitas_olap.inyeccion import inyectar_lote
 
         inyectar_lote(Path(args.directorio), Control(), run_id, Path(ENTORNOS[args.entorno].raw), args.modo)
+    if args.comando == "rastrear":
+        from medicitas_olap import rastreo
+
+        rastreo.imprimir(args.clinica, args.cita, rastreo.rastrear(args.clinica, args.cita, args.entorno))
+    if args.comando == "reiniciar":
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.reinicio import reiniciar
+
+        reiniciar(Control())
     if args.comando == "humo":
         from medicitas_olap import humo
 

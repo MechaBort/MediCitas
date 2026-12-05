@@ -44,5 +44,7 @@ COPY --chown=airflow:root olap/dags/ /opt/airflow/dags/
 FROM airflow AS pruebas
 RUN pip install --no-cache-dir "pytest==8.*"
 COPY --chown=airflow:root olap/tests /opt/medicitas/olap/tests
+# El conjunto de control (Etapa 10): las pruebas leen esperados.yaml y vuelven a inyectar un lote.
+COPY --chown=airflow:root olap/datos /opt/medicitas/olap/datos
 COPY --chown=airflow:root olap/pytest.ini /opt/medicitas/olap/pytest.ini
 WORKDIR /opt/medicitas/olap

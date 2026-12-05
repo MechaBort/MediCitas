@@ -16,4 +16,4 @@ include = ["medicitas_olap*"]
 
 # Las migraciones SQL de la base de control y el DDL del warehouse viajan dentro del paquete.
 [tool.setuptools.package-data]
-medicitas_olap = ["migraciones/*.sql", "sql/ddl/*.sql", "sql/bi/*.sql"]
+medicitas_olap = ["migraciones/*.sql", "sql/ddl/*.sql", "sql/bi/*.sql", "sql/indicadores/*.sql"]
