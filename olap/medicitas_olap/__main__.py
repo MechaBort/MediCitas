@@ -34,16 +34,25 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     validar.add_argument("--run-id", default=None)
 
     transformar = sub.add_parser(
-        "transformar", help="Transforma los lotes pendientes y deja la publicación PREPARADA en staging"
+        "transformar", help="Transforma los lotes pendientes y deja la publicación escrita en staging (PREPARANDO)"
     )
     transformar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
     transformar.add_argument("--lotes", default=None, help="Lotes separados por coma (por defecto: los pendientes)")
     transformar.add_argument("--run-id", default=None)
 
-    publicar = sub.add_parser(
-        "publicar", help="Publicación mínima y temporal de la publicación PREPARADA (la compuerta llega en la Etapa 8)"
+    validar_staging = sub.add_parser(
+        "validar-staging", help="Valida el staging de la publicación en PREPARANDO y la deja PREPARADA (Spark)"
     )
-    publicar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
+    publicar = sub.add_parser(
+        "publicar", help="Publica la publicación PREPARADA: compuerta, particiones, verificación y apertura"
+    )
+    recuperar = sub.add_parser(
+        "recuperar", help="Completa, revierte o descarta una publicación interrumpida (primera tarea de cada corrida)"
+    )
+    limpiar = sub.add_parser("limpiar-versiones", help="Borra las carpetas de versión que ya nadie usa")
+    limpiar.add_argument("--conservar", type=int, default=3, help="Versiones a conservar por tabla o partición")
+    for comando in (validar_staging, publicar, recuperar, limpiar):
+        comando.add_argument("--entorno", choices=["principal", "perf"], default="principal")
     publicar.add_argument("--publicacion", type=int, default=None, help="Por defecto: la que está PREPARADA")
 
     inyectar = sub.add_parser(
@@ -119,12 +128,39 @@ def main(argv: list[str] | None = None) -> int:
             transformar(spark, Control(), run_id, ENTORNOS[args.entorno], lotes)
         finally:
             spark.stop()
+    if args.comando == "validar-staging":
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.publicacion import validar_staging
+        from medicitas_olap.sesion import crear_sesion
+
+        control = Control()
+        datos = control.publicacion_en_curso()
+        if datos is None or datos["estado"] != "PREPARANDO":
+            print(f"validar-staging: no hay una publicación en PREPARANDO ({datos and datos['estado']})")
+            return 0
+        spark = crear_sesion("medicitas-validar-staging")
+        try:
+            validar_staging(spark, control, ENTORNOS[args.entorno], datos["publicacion_id"])
+        finally:
+            spark.stop()
     if args.comando == "publicar":
         from medicitas_olap.config import ENTORNOS
         from medicitas_olap.ctl import Control
-        from medicitas_olap.publicacion import publicar_minimo
+        from medicitas_olap.publicacion import publicar
 
-        publicar_minimo(Control(), ENTORNOS[args.entorno], args.publicacion)
+        publicar(Control(), ENTORNOS[args.entorno], args.publicacion)
+    if args.comando == "recuperar":
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.ctl import Control
+        from medicitas_olap.recuperacion import recuperar
+
+        print(f"recuperar: {recuperar(Control(), ENTORNOS[args.entorno])}")
+    if args.comando == "limpiar-versiones":
+        from medicitas_olap.config import ENTORNOS
+        from medicitas_olap.publicacion import limpiar_versiones
+
+        limpiar_versiones(ENTORNOS[args.entorno], args.conservar)
     if args.comando == "inyectar":
         from pathlib import Path
 

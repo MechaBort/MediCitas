@@ -3,12 +3,12 @@
 > **Estado:** la dimensión guarda la historia de cada profesional y cada cita apunta a la versión vigente cuando se
 > creó. Pruebas unitarias y prueba de punta a punta contra el OLTP real.
 >
-> **Pendiente de otras etapas:**
-> - La Etapa 8 expone las dos vistas del profesional en `bi.v_citas`: `profesional_id` y `profesional_nombre` de la
->   versión **actual** (para desgloses estables) y `especialidades_al_crear` de la versión **histórica**. Las vistas
->   `bi` todavía no existen.
-> - La Etapa 8 llama las validaciones de este documento desde `validar_staging`. Mientras tanto viven en
->   `scd2.py` y las llama `ejecutar.aplicar`, igual que `claves.validar_unicidad`.
+> **Desde la Etapa 8:**
+> - `bi.v_citas` expone las dos vistas del profesional: `profesional_id` y `profesional_nombre` de la versión
+>   **actual** (para desgloses estables) y `especialidades_al_crear` de la versión **histórica**
+>   (`olap/medicitas_olap/sql/bi/v_citas.sql`).
+> - Las validaciones de este documento las llama `publicacion.validar_staging` sobre lo escrito
+>   en staging (ver [`publicacion-recuperacion.md`](publicacion-recuperacion.md)), y ya no `ejecutar.aplicar`.
 >
 > **Dónde está:**
 > - El código, en `olap/medicitas_olap/transformacion/scd2.py`, más `hechos.asignar_profesional_sk` y
@@ -113,11 +113,11 @@ Solo se tocan los meses con citas afectadas (`test_reasociacion_tardia`).
 
 ## 7. Validaciones antes de publicar
 
-`ejecutar.aplicar` falla, y la corrida no deja nada publicado, si:
+`publicacion.validar_staging` rechaza la publicación (queda FALLIDA y no se publica nada) si:
 
 - `scd2.validar_vigencias`: algún profesional tiene una versión sin duración, una primera versión que no empieza
   en 1900, un solape o un hueco con la anterior, o no tiene **exactamente una** versión actual (la abierta);
-- `scd2.validar_asociacion`: alguna cita no cae en ninguna versión de su profesional;
+- alguna cita no cae en la vigencia de la versión a la que apunta (`vigente_desde ≤ creada_en_utc < vigente_hasta`);
 - `claves.validar_unicidad`: dos versiones distintas producen la misma SK.
 
 ## 8. Límites (se aceptan y se documentan)

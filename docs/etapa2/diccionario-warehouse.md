@@ -14,7 +14,8 @@
 | [`dim_estado`](#dim_estado) | Dimensión estado de la cita: 5 filas fijas | — |
 | [`fact_cita`](#fact_cita) | Hecho cita: una fila por cita y clínica, con su último estado (snapshot acumulativo) | mes_atencion |
 | [`cuarentena`](#cuarentena) | Registros rechazados por la transformación, con su motivo. Nunca entran al hecho | lote |
-| [`meta_carga`](#meta_carga) | Una fila por publicación: qué se cargó, hasta qué corte y con qué conteos | — |
+| [`meta_carga`](#meta_carga) | Una fila por publicación: qué se cargó, hasta qué corte y con qué conteos | publicacion_id |
+| [`meta_ejecucion`](#meta_ejecucion) | Métricas de las tareas de cada corrida publicada (copia de ctl.metrica_tarea). Alimenta el tablero de operación | publicacion_id |
 
 ## dim_clinica
 
@@ -169,12 +170,11 @@ Registros rechazados por la transformación, con su motivo. Nunca entran al hech
 
 Una fila por publicación: qué se cargó, hasta qué corte y con qué conteos
 
-- **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** ninguna
+- **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** `publicacion_id`
 - **Ubicación:** `file:/data/medicitas/warehouse/wh.db/meta_carga`
 
 | Columna | Tipo | Descripción |
 |---|---|---|
-| `publicacion_id` | bigint | Publicación que dejó visibles los datos (ctl.publicacion) |
 | `lotes` | string | Lotes crudos aplicados en la publicación, separados por coma |
 | `corte_hasta_seq` | bigint | change_seq del corte: todo cambio hasta este valor ya está en el warehouse |
 | `corte_en` | timestamp | Momento del corte en el OLTP, en UTC |
@@ -187,3 +187,25 @@ Una fila por publicación: qué se cargó, hasta qué corte y con qué conteos
 | `conflictos` | bigint | Misma versión con contenido distinto: el perdedor va a cuarentena |
 | `cuarentena` | bigint | Registros inválidos enviados a cuarentena |
 | `inferidos` | bigint | Miembros inferidos creados en las dimensiones |
+| `publicacion_id` | bigint | Partición: publicación que dejó visibles los datos (ctl.publicacion) |
+
+## meta_ejecucion
+
+Métricas de las tareas de cada corrida publicada (copia de ctl.metrica_tarea). Alimenta el tablero de operación
+
+- **Tipo:** EXTERNAL · **Formato:** parquet · **Partición:** `publicacion_id`
+- **Ubicación:** `file:/data/medicitas/warehouse/wh.db/meta_ejecucion`
+
+| Columna | Tipo | Descripción |
+|---|---|---|
+| `run_id` | string | Corrida que hizo la publicación (run_id de Airflow o de la prueba) |
+| `tarea` | string | Tarea de la corrida: extraer, transformar, publicar, ... |
+| `intento` | int | Intento de la tarea (los reintentos de Airflow suman uno) |
+| `inicio` | timestamp | Inicio de la tarea, en UTC |
+| `fin` | timestamp | Fin de la tarea, en UTC |
+| `duracion_s` | double | Duración de la tarea en segundos |
+| `leidos` | bigint | Registros leídos por la tarea |
+| `aplicados` | bigint | Registros que la tarea dejó aplicados |
+| `cuarentena` | bigint | Registros que la tarea envió a cuarentena |
+| `estado` | string | EXITOSA o FALLIDA |
+| `publicacion_id` | bigint | Partición: publicación de la corrida (ctl.publicacion) |

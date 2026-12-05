@@ -3,8 +3,9 @@
 > **Estado:** la transformación está completa y la carga inicial real está hecha.
 >
 > **Pendiente de otras etapas:**
-> - La publicación de esta etapa es **mínima y temporal**: no tiene compuerta ni recuperación. La Etapa 8 la
->   reemplaza por el protocolo completo.
+> - Desde la Etapa 8, la publicación tiene compuerta, bitácora y recuperación: ver
+>   [`publicacion-recuperacion.md`](publicacion-recuperacion.md). La transformación deja la publicación en
+>   PREPARANDO y `publicacion.validar_staging` la pasa a PREPARADA.
 > - Desde la Etapa 7, `dim_profesional` es SCD tipo 2: ver [`scd2.md`](scd2.md).
 > - El reproceso por meses llega en la Etapa 9, junto con el DAG.
 >
@@ -50,7 +51,8 @@ consulta cambia hasta que esa publicación se publica.
    - `cuarentena/lote=N`, una por cada lote de la corrida.
 6. **Registrar en `ctl.publicacion_particion`** cada partición y cada dimensión, en PENDIENTE, con sus filas y la
    carpeta donde quedará al publicar (`…/<tabla>/[<partición>/]v000017`).
-7. **Anotar la métrica `transformar`** (los conteos de la sección 7) y pasar la publicación a PREPARADA.
+7. **Anotar la métrica `transformar`** (los conteos de la sección 7). La publicación queda en PREPARANDO hasta que
+   `publicacion.validar_staging` revise lo escrito (Etapa 8).
 
 **Si algo falla** en los pasos 3 a 7:
 - se borra el staging;
@@ -110,7 +112,8 @@ Las dimensiones también se validan: una fila de dimensión mal formada o sin cl
 - **`dim_fecha`** se recalcula en cada corrida. Su rango sale del hecho completo, en años completos y con uno de
   margen a cada lado.
 - **`dim_estado`** tiene 5 filas fijas.
-- **Unicidad.** Antes de escribir se comprueba que ninguna SK cubra dos claves (`validar_unicidad_sk`).
+- **Unicidad.** Que ninguna SK cubra dos claves se comprueba sobre lo escrito, en `publicacion.validar_staging`
+  (Etapa 8; hasta la Etapa 7 lo hacía `aplicar` en memoria).
 
 ## 5. El orden total `(version, hash_contenido)`
 
@@ -171,26 +174,11 @@ leidos = aplicados + sin_cambio + duplicados + obsoletos + conflictos + cuarente
 Los conteos se calculan en una sola consulta de Spark. Quedan en `ctl.metrica_tarea` (tarea `transformar`), y la
 Etapa 8 los copia a `wh.meta_carga`. Lo prueba `test_invariante_de_conteos_por_corrida`.
 
-## 8. Publicación mínima (temporal)
+## 8. Publicación
 
-`python -m medicitas_olap publicar` (`publicacion.publicar_minimo`) toma la publicación PREPARADA. Por cada
-partición y cada dimensión:
-
-1. Renombra la carpeta de staging a una carpeta de versión nueva:
-   `warehouse/wh.db/<tabla>/[<partición>/]v000017`. Es `os.rename` dentro del mismo volumen, así que es atómico.
-2. Hace que el metastore apunte a esa carpeta, vía Thrift:
-   - en una tabla particionada, `ALTER TABLE … ADD IF NOT EXISTS PARTITION … LOCATION` y `… SET LOCATION`;
-   - en una tabla sin particiones, `ALTER TABLE … SET LOCATION`.
-
-Al final marca la publicación COMPLETADA y los lotes como aplicados.
-
-**Lo que le falta,** y llega con la Etapa 8:
-- la compuerta en las vistas `bi`;
-- invalidar la caché de Superset y esperar el drenaje;
-- la recuperación si falla a mitad de camino;
-- `wh.meta_carga`.
-
-Ya usa las mismas carpetas que usará la Etapa 8, así que esa etapa cambia el protocolo y no las rutas.
+Hasta la Etapa 7 había una publicación mínima y temporal (`publicar_minimo`), sin compuerta. La Etapa 8 la reemplazó
+por el protocolo completo, que usa las mismas carpetas de versión (`warehouse/wh.db/<tabla>/[<partición>/]v000017`):
+ver [`publicacion-recuperacion.md`](publicacion-recuperacion.md).
 
 ## 9. Lotes inyectados
 
@@ -216,13 +204,11 @@ Los modos `inyeccion` y `perf` no son una ventana del OLTP: **no mueven el punto
   lote pierde la fila desplazada. El hecho no cambia.
 - **Una clínica que solo existe como miembro inferido** tiene zona UTC, y las fechas locales de sus citas se calculan
   con esa zona. No pasa con el OLTP, porque cada lote trae la instantánea completa de clínicas.
-- **La publicación de esta etapa no tiene compuerta.** Mientras renombra y cambia ubicaciones, una consulta podría
-  ver un estado intermedio. Por eso solo se usa para la carga inicial; la Etapa 8 lo resuelve.
 
 ## 11. Cómo comprobarlo
 
 ```bash
-scripts/etapa2/carga-inicial.sh       # extraer → validar → transformar → publicar, y compara el conteo
+scripts/etapa2/carga-inicial.sh       # recuperar → extraer → validar → transformar → validar staging → publicar
 scripts/etapa2/beeline.sh -e "SELECT mes_atencion, count(*) FROM wh.fact_cita GROUP BY 1 ORDER BY 1"
 scripts/etapa2/beeline.sh -e "SELECT estado, count(*) FROM wh.fact_cita GROUP BY 1"
 scripts/etapa2/beeline.sh -e "SELECT count(*) FROM wh.cuarentena"

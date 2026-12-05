@@ -1,8 +1,10 @@
 # Modelo dimensional del warehouse (Etapa 5)
 
 > Estado: el catálogo existe. Las tablas de este documento están creadas en Hive Metastore, en las bases `wh` y
-> `wh_perf`, y responden a consultas por Thrift, pero todavía están vacías. La Etapa 6 hace la carga, la Etapa 7 la
-> lógica SCD2 de `dim_profesional` y la Etapa 8 las vistas `bi.*`.
+> `wh_perf`, y responden a consultas por Thrift. La Etapa 6 hace la carga, la Etapa 7 la lógica SCD2 de
+> `dim_profesional` y la Etapa 8 las vistas `bi.*` (`v_citas`, `v_ultima_carga` y `v_calidad`), la compuerta y
+> `meta_carga`/`meta_ejecucion`, particionadas por publicación (ver
+> [`publicacion-recuperacion.md`](publicacion-recuperacion.md)).
 >
 > - El diccionario de columnas, generado desde el catálogo real, está en
 >   [`diccionario-warehouse.md`](diccionario-warehouse.md).
