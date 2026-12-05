@@ -135,6 +135,16 @@ def _inicios(versiones: DataFrame, por_orden: Window) -> DataFrame:
     )
 
 
+def validar_asociacion(hechos: DataFrame) -> None:
+    """Lanza VigenciaInvalida si alguna cita quedó sin versión del profesional (ninguna vigencia cubre su creación)."""
+    sin_version = hechos.where(F.col("profesional_sk").isNull()).select("clinica_id", "cita_id").limit(1).collect()
+    if sin_version:
+        cita = sin_version[0]
+        raise VigenciaInvalida(
+            f"la cita {cita['clinica_id']}/{cita['cita_id']} no cae en ninguna versión del profesional"
+        )
+
+
 def validar_vigencias(dim: DataFrame) -> None:
     """Lanza VigenciaInvalida si algún profesional tiene vigencias rotas. Trae al driver como mucho una fila.
 

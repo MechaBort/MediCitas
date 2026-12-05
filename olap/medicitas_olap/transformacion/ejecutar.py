@@ -106,6 +106,7 @@ def aplicar(
     #    profesional con una versión por cada cambio de sus atributos tipo 2 (SCD tipo 2, Etapa 7).
     rechazos = []
     conocidas: dict[str, DataFrame] = {}
+    nuevas_versiones = None  # versiones del profesional creadas en esta corrida (para reasociar hechos publicados)
     for nombre, dim in DIMENSIONES.items():
         validas_dim, rechazadas_dim = validacion.validar_dimension(
             dims_crudas[ENTIDAD[nombre]], ENTIDAD[nombre], dim.tabla, dim.clave[0],
@@ -113,7 +114,8 @@ def aplicar(
         )
         rechazos.append(rechazadas_dim)
         if dim.scd2:
-            conocidas[dim.tabla] = scd2.fusionar(previo.dimension(dim.tabla), scd2.instantaneas(validas_dim)).dim
+            historia = scd2.fusionar(previo.dimension(dim.tabla), scd2.instantaneas(validas_dim))
+            conocidas[dim.tabla], nuevas_versiones = historia.dim, historia.nuevas_versiones
         else:
             conocidas[dim.tabla] = alinear(
                 dimensiones.construir_scd1(_ultima_por_clave(validas_dim, dim), previo.dimension(dim.tabla),
@@ -134,11 +136,17 @@ def aplicar(
         nuevos.append(dimensiones.miembros_inferidos(faltantes, dim))
         finales[dim.tabla] = conocidas[dim.tabla].unionByName(nuevos[-1])
 
-    # 3. Hecho: normalizar, deduplicar, resolver contra lo publicado y reconstruir las particiones afectadas.
+    # 3. Hecho: normalizar, deduplicar, resolver contra lo publicado y reconstruir las particiones afectadas. Son
+    #    afectadas las de las citas ganadoras y las de citas publicadas que una versión nueva del profesional obliga
+    #    a reasociar. En todas se asigna la versión del profesional vigente al crear cada cita.
     entrantes = hechos.normalizar(validas, finales["dim_clinica"]).cache()
     dedup = fusion.deduplicar(entrantes)
     resolucion = fusion.resolver(dedup.unicas, previo.fact)
-    fact = fusion.reconstruir_particiones(previo.fact, resolucion.ganadoras, resolucion.particiones)
+    reasociadas = fusion.particiones_reasociadas(previo.fact, nuevas_versiones)
+    particiones = sorted(set(resolucion.particiones) | set(reasociadas))
+    fact = hechos.asignar_profesional_sk(
+        fusion.reconstruir_particiones(previo.fact, resolucion.ganadoras, particiones), finales["dim_profesional"]
+    )
 
     # 4. Cuarentena: rechazos, perdedores de conflictos y filas publicadas desplazadas por un conflicto.
     perdedoras = dedup.conflictos.unionByName(resolucion.conflictos)
@@ -156,7 +164,7 @@ def aplicar(
     ])
 
     # 5. Fecha (rango del hecho completo) y estado; unicidad de las SK y vigencias del profesional.
-    completo = fusion.reemplazar_particiones(previo.fact, fact, resolucion.particiones)
+    completo = fusion.reemplazar_particiones(previo.fact, fact, particiones)
     finales["dim_fecha"] = dimensiones.dim_fecha(spark, *dimensiones.rango_fechas(completo, ["fecha_atencion", "fecha_creacion"]))
     finales["dim_estado"] = dimensiones.dim_estado(spark)
     claves.validar_unicidad([
@@ -164,6 +172,7 @@ def aplicar(
         for dim in DIMENSIONES.values()
     ])
     scd2.validar_vigencias(finales["dim_profesional"])
+    scd2.validar_asociacion(fact)
 
     # 6. Conteos, en una sola consulta: cada cita leída termina en un solo destino.
     destinos = {
@@ -179,7 +188,7 @@ def aplicar(
     por_destino = reduce(DataFrame.union, [df.select(F.lit(nombre).alias("destino")) for nombre, df in destinos.items()])
     cantidades = {fila["destino"]: fila["count"] for fila in por_destino.groupBy("destino").count().collect()}
     conteos = Conteos(**{nombre: cantidades.get(nombre, 0) for nombre in destinos}).verificar()
-    return Resultado(fact, resolucion.particiones, {t: finales[t] for t in TABLAS_DIMENSION}, cuarentena, conteos)
+    return Resultado(fact, particiones, {t: finales[t] for t in TABLAS_DIMENSION}, cuarentena, conteos)
 
 
 # --- Entrada y salida ----------------------------------------------------------------------------------------

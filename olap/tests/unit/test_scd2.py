@@ -2,6 +2,8 @@
 
 Corren con Spark local, sin servicios. Cada lote de prueba trae la instantánea completa de profesionales, como la
 extracción real. El profesional 100 (Ana Mora) es el que cambia; el 300 no cambia nunca.
+  - Paso 1: las versiones de la dimensión.
+  - Paso 2: a qué versión apunta cada cita (la vigente cuando se creó) y la reasociación de las ya publicadas.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ from pyspark.sql import functions as F
 
 from medicitas_olap.transformacion import ejecutar, scd2
 from medicitas_olap.transformacion.dimensiones import alinear
-from tests.unit.crudo import PROFESIONALES, aplicar, lote, vacio
+from tests.unit.crudo import PROFESIONALES, aplicar, cita, lote, vacio
 
 ANA, LUIS = PROFESIONALES
 INICIO, FIN = datetime(1900, 1, 1), datetime(9999, 12, 31)
@@ -24,6 +26,7 @@ def ana(**cambios) -> list[dict]:
     return [{**ANA, **cambios}, LUIS]
 
 
+CAMBIO = datetime(2025, 3, 5, 10, 0)  # cambio_en de CON_PEDIATRIA
 CON_PEDIATRIA = ana(especialidades="Medicina general, Pediatría", cambio_en="2025-03-05T10:00:00.000000Z")
 INACTIVA = ana(especialidades="Medicina general, Pediatría", activo="false", cambio_en="2025-06-01T08:00:00.000000Z")
 
@@ -53,10 +56,9 @@ def test_cambio_crea_version_sin_solape(spark):
     """Un cambio de especialidades cierra la versión actual y abre otra desde cambio_en, sin solape ni hueco."""
     estado = en_orden(spark, PROFESIONALES, CON_PEDIATRIA)
 
-    cambio = datetime(2025, 3, 5, 10, 0)
     assert versiones(estado, 100) == [
-        (INICIO, cambio, False, "Medicina general"),
-        (cambio, FIN, True, "Medicina general, Pediatría"),
+        (INICIO, CAMBIO, False, "Medicina general"),
+        (CAMBIO, FIN, True, "Medicina general, Pediatría"),
     ]
     assert versiones(estado, 300) == [(INICIO, FIN, True, "Odontología")], "Luis no cambió"
     scd2.validar_vigencias(estado.dim_profesional)
@@ -72,7 +74,7 @@ def test_cambio_crea_version_sin_solape(spark):
     mismo_instante = ana(especialidades="Pediatría", cambio_en="2025-03-05T10:00:00.000000Z")
     estado, _ = aplicar(spark, estado, [], numero=3, profesionales=mismo_instante)
     desde = [v[0] for v in versiones(estado, 100)]
-    assert desde == [INICIO, cambio, cambio.replace(microsecond=1)]
+    assert desde == [INICIO, CAMBIO, CAMBIO.replace(microsecond=1)]
     scd2.validar_vigencias(estado.dim_profesional)
 
 
@@ -135,3 +137,64 @@ def test_vigencias_rotas_se_detectan(spark):
         scd2.validar_vigencias(con(vigente_hasta=datetime(2025, 2, 1)))   # termina antes: hueco
     with pytest.raises(scd2.VigenciaInvalida):
         scd2.validar_vigencias(con(es_actual=True))                        # dos versiones actuales
+
+
+# --- Paso 2: asociación de cada cita con la versión vigente al crearla ------------------------------------------
+
+ANTES = "2025-03-01T12:00:00.000000Z"    # antes del cambio de Ana (CAMBIO)
+DESPUES = "2025-03-06T12:00:00.000000Z"  # después
+
+
+def version_de_cita(estado, cita_id: int) -> datetime:
+    """vigente_desde de la versión del profesional a la que apunta la cita publicada."""
+    fila = (
+        estado.fact.where(F.col("cita_id") == cita_id)
+        .join(estado.dim_profesional, "profesional_sk")
+        .select("vigente_desde")
+        .collect()
+    )
+    assert len(fila) == 1, f"la cita {cita_id} debe apuntar a exactamente una versión"
+    return fila[0]["vigente_desde"]
+
+
+@pytest.mark.req("SCD2")
+def test_hecho_anterior_y_posterior_al_cambio(spark):
+    """La cita creada antes del cambio queda en la versión 1 y la creada después, en la versión 2."""
+    estado, _ = aplicar(spark, vacio(spark), [cita(1, creada=ANTES)], numero=1)
+    estado, _ = aplicar(spark, estado, [cita(2, creada=DESPUES)], numero=2, profesionales=CON_PEDIATRIA)
+
+    assert version_de_cita(estado, 1) == INICIO
+    assert version_de_cita(estado, 2) == CAMBIO
+    scd2.validar_asociacion(estado.fact)
+
+
+@pytest.mark.req("SCD2", "E2-8")
+def test_actualizar_estado_no_mueve_asociacion(spark):
+    """Cancelar después del cambio la cita creada antes no la mueve de versión: el instante es la creación."""
+    estado, _ = aplicar(spark, vacio(spark), [cita(1, creada=ANTES)], numero=1)
+    estado, _ = aplicar(spark, estado, [], numero=2, profesionales=CON_PEDIATRIA)
+    cancelada = cita(1, version=2, estado="cancelada", creada=ANTES, cancelada_en="2025-03-08T09:00:00.000000Z",
+                     actualizada_en="2025-03-08T09:00:00.000000Z")
+    estado, resultado = aplicar(spark, estado, [cancelada], numero=3, profesionales=CON_PEDIATRIA)
+
+    assert resultado.conteos.aplicados == 1
+    assert estado.fact.where("cita_id = 1").first()["estado"] == "cancelada"
+    assert version_de_cita(estado, 1) == INICIO
+
+
+@pytest.mark.req("SCD2")
+def test_reasociacion_tardia(spark):
+    """Una cita publicada creada después de un cambio que se observa en un lote posterior pasa a la versión nueva.
+
+    Solo se reconstruye el mes de esa cita: la de Luis, en otro mes, no se toca.
+    """
+    de_luis = cita(3, clinica_id=3, creada=DESPUES, inicio="2025-05-12T15:00:00.000000Z")
+    estado, _ = aplicar(spark, vacio(spark), [cita(2, creada=DESPUES), de_luis], numero=1)
+    assert version_de_cita(estado, 2) == INICIO, "en el lote 1 Ana tiene una sola versión"
+
+    estado, resultado = aplicar(spark, estado, [], numero=2, profesionales=CON_PEDIATRIA)
+
+    assert resultado.particiones == ["2025-03"], "solo el mes de la cita de Ana"
+    assert version_de_cita(estado, 2) == CAMBIO
+    assert version_de_cita(estado, 3) == INICIO
+    assert resultado.conteos.leidos == 0, "ninguna cita llegó en el lote: solo se reasoció"

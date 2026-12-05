@@ -14,7 +14,7 @@ from pyspark.sql import functions as F
 
 from medicitas_olap import catalogo
 from medicitas_olap.transformacion import claves
-from medicitas_olap.transformacion.dimensiones import DIMENSIONES, ESTADOS, INICIO_SCD2, clave_fecha
+from medicitas_olap.transformacion.dimensiones import DIMENSIONES, ESTADOS, clave_fecha
 from medicitas_olap.transformacion.validacion import REGISTRO, TIPOS_CITA
 
 # Campos que definen el contenido de una versión. change_seq no entra: numera el cambio, no lo describe.
@@ -30,6 +30,8 @@ def normalizar(validas: DataFrame, dim_clinica: DataFrame) -> DataFrame:
     """Las columnas de fact_cita, en el orden y con los tipos del DDL, más REGISTRO (el registro crudo, auxiliar).
 
     dim_clinica debe tener todas las clínicas que las citas referencian (las desconocidas, como miembro inferido).
+    profesional_sk sale vacía: se asigna con asignar_profesional_sk, después de fusionar, sobre las particiones
+    completas (también las filas ya publicadas que una versión nueva obliga a reasociar).
     """
     zonas = F.broadcast(dim_clinica.select("clinica_id", "zona_horaria"))
     citas = validas.join(zonas, "clinica_id", "left")
@@ -37,8 +39,6 @@ def normalizar(validas: DataFrame, dim_clinica: DataFrame) -> DataFrame:
     inicio_local = F.from_utc_timestamp("atencion_inicio", zona)
     creada_local = F.from_utc_timestamp("creada_en", zona)
     estado_sk = F.create_map(*chain.from_iterable((F.lit(nombre), F.lit(sk)) for sk, nombre, _ in ESTADOS))
-    # Hasta la Etapa 7 cada profesional tiene una sola versión, la inicial: la misma SK que su miembro inferido.
-    profesional_sk = claves.sk("profesional_id", F.lit(INICIO_SCD2).cast("timestamp"))
 
     hecho = citas.select(
         "clinica_id",
@@ -47,7 +47,8 @@ def normalizar(validas: DataFrame, dim_clinica: DataFrame) -> DataFrame:
         "servicio_id",
         DIMENSIONES["clinica"].expresion_sk().alias("clinica_sk"),
         DIMENSIONES["servicio"].expresion_sk().alias("servicio_sk"),
-        profesional_sk.alias("profesional_sk"),
+        # La versión del profesional depende de la dimensión ya fusionada: la asigna asignar_profesional_sk.
+        F.lit(None).alias("profesional_sk"),
         clave_fecha(F.to_date(inicio_local)).alias("fecha_atencion_sk"),
         clave_fecha(F.to_date(creada_local)).alias("fecha_creacion_sk"),
         estado_sk[F.col("estado")].alias("estado_sk"),
@@ -70,3 +71,27 @@ def normalizar(validas: DataFrame, dim_clinica: DataFrame) -> DataFrame:
         REGISTRO,
     )
     return hecho.select(*[F.col(n).cast(t).alias(n) for n, t in catalogo.columnas("fact_cita")], REGISTRO)
+
+
+def asignar_profesional_sk(hechos: DataFrame, dim_profesional: DataFrame) -> DataFrame:
+    """profesional_sk de la versión vigente cuando se CREÓ la cita: vigente_desde ≤ creada_en_utc < vigente_hasta.
+
+    El instante de negocio es la creación, no la atención ni la última actualización. Así cancelar o mover una cita
+    no cambia a qué versión del profesional pertenece (la reservaron con las especialidades de ese momento).
+    Las vigencias de un profesional no se solapan y cubren de 1900 a 9999, así que cada cita encuentra exactamente
+    una versión; validar_asociacion lo comprueba. dim_profesional es chica: se envía entera a cada tarea (broadcast).
+    """
+    versiones = F.broadcast(dim_profesional.select(
+        F.col("profesional_id").alias("_profesional"),
+        F.col("profesional_sk").alias("_version_sk"),
+        F.col("vigente_desde").alias("_desde"),
+        F.col("vigente_hasta").alias("_hasta"),
+    ))
+    vigente = (
+        (F.col("profesional_id") == F.col("_profesional"))
+        & (F.col("_desde") <= F.col("creada_en_utc"))
+        & (F.col("creada_en_utc") < F.col("_hasta"))
+    )
+    unidas = hechos.join(versiones, vigente, "left")
+    columnas = [F.col("_version_sk").alias(c) if c == "profesional_sk" else F.col(c) for c in hechos.columns]
+    return unidas.select(*columnas)
