@@ -11,7 +11,7 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 
 | Documento | Contenido | Etapa | Estado |
 |---|---|---|---|
-| `ESTADO.md` | Estado real del trabajo y traspaso entre integrantes | todas | Al día (Etapa 6) |
+| `ESTADO.md` | Estado real del trabajo y traspaso entre integrantes | todas | Al día (Etapa 7) |
 | `guia-estudio-etapas-0-4.md` | Guía de estudio de las Etapas 0 a 4 en lenguaje sencillo | 0–4 | Lista |
 | `arquitectura.md` | Arquitectura lógica y física en draw.io (`diagramas/etapa2-arquitectura.drawio`) y decisiones de infraestructura | 1, 14 | Infraestructura lista (Etapa 1); diagramas al día con lo construido hasta la Etapa 4 |
 | `operacion.md` | Versiones exactas, puertos, recursos medidos y comandos | 1 | Listo (se amplía con los comandos de cada etapa) |
@@ -20,7 +20,7 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `modelo-dimensional.md` | Estrella, grano, medidas, claves, roles de fecha, particionamiento y miembros inferidos | 5 | Listo |
 | `diccionario-warehouse.md` | Diccionario generado desde el catálogo | 5 | Generado |
 | `transformacion.md` | Validación y cuarentena, normalización, orden total `(version, hash_contenido)`, reconstrucción por partición, conteos, lotes inyectados y publicación mínima | 6 | Listo |
-| `scd2.md` | Dimensión profesional SCD tipo 2: instante de negocio, vigencias y límites | 7 | Pendiente |
+| `scd2.md` | Dimensión profesional SCD tipo 2: instante de negocio, vigencias, reasociación y límites | 7 | Listo |
 | `publicacion-recuperacion.md` | Compuerta, publicación por particiones, bitácora, recuperación y retención | 8 | Pendiente |
 | `dag.md` | Tareas, dependencias, parámetros, reintentos, concurrencia, reproceso y métricas | 9 | Pendiente |
 | `indicadores.md` | Las cuatro fórmulas, qué representan, nulos y limitaciones | 10 | Pendiente |

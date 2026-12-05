@@ -102,10 +102,38 @@ def spark():
         .config("spark.sql.adaptive.enabled", "false")
         .config("spark.sql.codegen.wholeStage", "false")
         .config("spark.ui.enabled", "false")
+        # La sesión vive toda la suite (~40 corridas de aplicar). Spark guarda el plan de cada consulta en su
+        # historial aunque la UI esté apagada (1000 por defecto) y, con 1 GB, el recolector de basura de Java terminaba
+        # ocupando casi toda la CPU (2026-12-05). Historial corto y 2 GB de memoria.
+        .config("spark.driver.memory", "2g")
+        .config("spark.sql.ui.retainedExecutions", "20")
+        .config("spark.ui.retainedJobs", "50")
+        .config("spark.ui.retainedStages", "50")
         .getOrCreate()
     )
     yield sesion
     sesion.stop()
+
+
+@pytest.fixture(autouse=True)
+def _liberar_memoria_spark(request):
+    """Después de cada prueba que usó Spark, libera lo que dejó en memoria la sesión compartida.
+
+    Las pruebas llaman ejecutar.aplicar directamente, y aplicar guarda en caché tablas intermedias que en producción
+    libera transformar (clearCache). Además, ejecutar.publicado congela cada estado con localCheckpoint, y Spark solo
+    suelta esos bloques cuando Java recolecta basura (por defecto, cada 30 minutos). Sin esta limpieza la memoria se
+    acumula prueba tras prueba: la suite se vuelve cada vez más lenta y, pasada la media hora, una prueba cualquiera
+    falla con SparkOutOfMemoryError (2026-12-05).
+    """
+    yield
+    if "spark" not in request.fixturenames:
+        return
+    import gc
+
+    sesion = request.getfixturevalue("spark")
+    sesion.catalog.clearCache()
+    gc.collect()                    # suelta en Python las referencias a los DataFrames de la prueba
+    sesion._jvm.System.gc()         # y en Java, para que Spark libere los bloques de esos localCheckpoint
 
 
 @pytest.fixture
@@ -157,11 +185,12 @@ class Cita:
     paciente_id: int
 
 
-def crear_cita(conexion: psycopg.Connection, clinica_id: int = 1) -> Cita:
+def crear_cita(conexion: psycopg.Connection, clinica_id: int = 1, profesional_id: int | None = None) -> Cita:
     """Crea una cita reservada en un día futuro libre del profesional, con su bloque de horario.
 
     El día se elige entre 2 y 24 meses adelante (no a 100 años como en la Etapa 1), para que las citas de prueba
     caigan en periodos razonables cuando el ETL las cargue. Lo registra el usuario Sistema (user_id 1).
+    profesional_id: el profesional de la cita (la prueba SCD2 necesita dos citas del mismo); si falta, uno al azar.
     """
     profesional_id, servicio_id = conexion.execute(
         """SELECT spp.professional_id, spp.service_id
@@ -169,9 +198,9 @@ def crear_cita(conexion: psycopg.Connection, clinica_id: int = 1) -> Cita:
              JOIN services s ON s.service_id = spp.service_id AND s.is_active
              JOIN users u ON u.user_id = spp.professional_id AND u.is_active
              JOIN professionals p ON p.user_id = u.user_id AND p.is_active
-            WHERE spp.clinic_id = %s AND spp.is_active
+            WHERE spp.clinic_id = %s AND spp.is_active AND (%s::int IS NULL OR spp.professional_id = %s)
             ORDER BY random() LIMIT 1""",
-        (clinica_id,),
+        (clinica_id, profesional_id, profesional_id),
     ).fetchone()
     paciente_id = conexion.execute(
         "SELECT patient_id FROM patients WHERE clinic_id = %s AND is_active ORDER BY random() LIMIT 1", (clinica_id,)

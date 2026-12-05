@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-04, al cerrar la Etapa 6.
+**Última actualización:** 2026-12-05, al cerrar la Etapa 7.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -18,8 +18,8 @@ Lee en este orden antes de proponer o escribir nada:
    original.
 4. `docs/etapa2/guia-estudio-etapas-0-4.md`: la explicación en lenguaje sencillo de lo construido.
 5. `docs/etapa2/modelo-dimensional.md`: la estrella del warehouse.
-6. `docs/etapa2/transformacion.md`: cómo se valida, se fusiona y se carga cada lote, que la Etapa 7 extiende con el
-   SCD2.
+6. `docs/etapa2/transformacion.md`: cómo se valida, se fusiona y se carga cada lote; y `docs/etapa2/scd2.md`: las
+   versiones de `dim_profesional` (Etapa 7).
 7. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción.
 8. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
    decisión.
@@ -41,15 +41,25 @@ y `docs/etapa2/ESTADO.md`"*.
 | 3 | Base de control `ctl` y utilidades | Sebastián | Hecha | #5 |
 | 4 | Extracción por lotes recuperable | Sebastián | Hecha | #6 |
 | 5 | Catálogo y modelo dimensional | Emmanuel | Hecha | #9 |
-| 6 | Transformación y carga inicial al warehouse | Emmanuel | Hecha (falta el PR) | |
-| 7 | SCD tipo 2 en `dim_profesional` | Emmanuel | **Siguiente** | |
-| 8 | Publicación recuperable con compuerta | Sebastián | Pendiente | |
+| 6 | Transformación y carga inicial al warehouse | Emmanuel | Hecha | #10 |
+| 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha (falta el PR) | |
+| 8 | Publicación recuperable con compuerta | Sebastián | **Siguiente** | |
 | 9 | DAG de Airflow | Emmanuel | Pendiente | |
 | 10 | Indicadores y conjunto de control | Emmanuel | Pendiente | |
 | 11 | Superset | Fabricio | Pendiente | |
 | 12 | Rendimiento | Emmanuel | Pendiente | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 7:**
+- **Pruebas pytest:** 97/97 en 23 min 45 s, en el proyecto aislado `mc-scd2` (`tests/unit` y `tests/integracion`,
+  sin `test_catalogo.py`, que necesita Thrift y no se tocó). Son las 88 anteriores sin el catálogo más 9 nuevas: 8
+  unitarias en `test_scd2.py` y 1 E2E en `test_scd2_e2e.py`, contra el OLTP real.
+- **E2E:** cita A, nueva especialidad en el OLTP, cita B: A queda en la versión 1900, B en la versión nueva;
+  cancelar A no la mueve y repetir el cambio no crea una tercera versión.
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
+- **Pendiente:** regenerar `matriz-trazabilidad.md` y `evidencias/junit-olap.xml` con `scripts/etapa2/pruebas.sh`
+  sobre la pila completa (incluye `test_catalogo.py`).
 
 **Verificación al cerrar la Etapa 6:**
 - **Pruebas pytest:** 90/90 (`scripts/etapa2/pruebas.sh`, 6 min 39 s): las 63 anteriores y 27 nuevas, 24 unitarias y
@@ -108,11 +118,12 @@ corren con `docker compose exec airflow-scheduler python -m medicitas_olap <coma
 | `thrift` | SQL contra el Spark Thrift Server (PyHive) | `ejecutar(sql, base="default") -> None` para DDL y ALTER; `consultar(sql, base="default") -> list[tuple]`. Cada llamada abre una sesión **nueva** |
 | `catalogo` | Catálogo Hive y lectura del DDL (`sql/ddl/*.sql`, dentro del paquete) | `crear(entorno=None)` crea las bases y las 8 tablas en `wh` y `wh_perf`, idempotente: primero la carpeta, después el DDL por Thrift. `tablas()`, `columnas(tabla) -> [(nombre, TIPO)]` y `particion(tabla)` leen el DDL, sin servicios. `describir(tabla, base) -> Descripcion(columnas, particion, detalle)` lee el metastore. `diccionario(entorno) -> str`. Las vistas `bi` (y `columnas_bi`) llegan en la Etapa 8 |
 | `transformacion.claves` | Claves sustitutas deterministas | `sk(*cols) -> Column` = `xxhash64(concat_ws('\|', …))`, con un marcador para los nulos; `validar_unicidad_sk(df, sk, clave)` lanza `ColisionSK`; `validar_unicidad([(nombre, df, sk, clave), …])` hace lo mismo con varias tablas en una sola consulta |
-| `transformacion.dimensiones` | Dimensiones (Spark) | `DIMENSIONES["clinica" \| "servicio" \| "profesional"]` → `Dimension(tabla, clave, sk, pendientes, scd2)`; `alinear(df, tabla)` (columnas y tipos del DDL); `construir_scd1(instantanea, previa, clave_natural, sk, expresion=None)` (`expresion` es la SK cuando no sale solo de la clave, como en `dim_profesional`); `miembros_inferidos(claves_faltantes, dim)`; `rango_fechas(df, columnas)`; `dim_fecha(spark, desde, hasta)`; `clave_fecha(fecha) -> yyyymmdd`; `dim_estado(spark)`; `ESTADOS` |
-| `transformacion.validacion` | Validación y cuarentena | `validar_citas(crudas, dims) -> (validas, rechazadas)`: tipa con `try_cast` y pone el primer motivo que falla (tabla en [`transformacion.md`](transformacion.md#3-validación-y-cuarentena)); `validar_dimension(crudas, entidad, tabla, clave) -> (validas, rechazadas)`; `a_cuarentena(...)` deja cualquier rechazo con las columnas de `wh.cuarentena`; clases `INVALIDO` y `CONFLICTO` |
-| `transformacion.hechos` | Normalización al hecho | `normalizar(validas, dim_clinica) -> DataFrame` con las columnas de `fact_cita` (fechas locales por clínica, SK de las dimensiones, banderas de estado, `hash_contenido`); `hash_contenido()` |
-| `transformacion.fusion` | Orden total por `(version, hash_contenido)` | `deduplicar(entrantes) -> Deduplicacion(unicas, duplicados, obsoletos, conflictos)`; `resolver(unicas, existentes) -> Resolucion(ganadoras, sin_cambio, obsoletas, conflictos, desplazadas, particiones)`; `reconstruir_particiones(existentes, ganadoras, particiones)`; `reemplazar_particiones(fact, nuevas, particiones)` |
-| `transformacion.ejecutar` | La corrida completa | `aplicar(spark, citas_crudas, dims_crudas, previo: Estado) -> Resultado(fact, particiones, dimensiones, cuarentena, conteos)`, sin E/S; `transformar(spark, control, run_id, entorno, lotes=None) -> publicacion_id \| None`: lee los lotes pendientes y el estado publicado, escribe `staging/pNNNNNN/` y deja la publicación PREPARADA. `Estado.vacio(spark)` y `Estado.leer(spark, base)`; `publicado(previo, resultado)` (estado después de publicar, para las pruebas) |
+| `transformacion.dimensiones` | Dimensiones (Spark) | `DIMENSIONES["clinica" \| "servicio" \| "profesional"]` → `Dimension(tabla, clave, sk, pendientes, scd2)`; `alinear(df, tabla)` (columnas y tipos del DDL); `construir_scd1(instantanea, previa, clave_natural, sk, expresion=None)` (SCD tipo 1 de clínica y servicio; `expresion` es una SK que no sale solo de la clave, y desde la Etapa 7 nadie la pasa); `miembros_inferidos(claves_faltantes, dim)`; `rango_fechas(df, columnas)`; `dim_fecha(spark, desde, hasta)`; `clave_fecha(fecha) -> yyyymmdd`; `dim_estado(spark)`; `ESTADOS` |
+| `transformacion.validacion` | Validación y cuarentena | `validar_citas(crudas, dims) -> (validas, rechazadas)`: tipa con `try_cast` y pone el primer motivo que falla (tabla en [`transformacion.md`](transformacion.md#3-validación-y-cuarentena)); `validar_dimension(crudas, entidad, tabla, clave, marcas_de_tiempo=()) -> (validas, rechazadas)` (`marcas_de_tiempo`: campos que la tabla no guarda pero hacen falta, obligatorios y TIMESTAMP; profesionales pasa `cambio_en`); `a_cuarentena(...)` deja cualquier rechazo con las columnas de `wh.cuarentena`; clases `INVALIDO` y `CONFLICTO` |
+| `transformacion.hechos` | Normalización al hecho | `normalizar(validas, dim_clinica) -> DataFrame` con las columnas de `fact_cita` (fechas locales por clínica, SK de las dimensiones, banderas de estado, `hash_contenido`); `profesional_sk` sale vacía; `asignar_profesional_sk(hechos, dim_profesional)` la llena con la versión vigente al crear la cita (`vigente_desde ≤ creada_en_utc < vigente_hasta`); `hash_contenido()` |
+| `transformacion.scd2` | SCD tipo 2 de `dim_profesional` (Etapa 7) | `instantaneas(validas)` (una fila por profesional y lote, con `atributos_hash`); `fusionar(previa, instantaneas) -> ResultadoSCD2(dim, nuevas_versiones[profesional_id, vigente_desde])`; `validar_vigencias(dim)` y `validar_asociacion(hechos)` lanzan `VigenciaInvalida`. Detalle en [`scd2.md`](scd2.md) |
+| `transformacion.fusion` | Orden total por `(version, hash_contenido)` | `deduplicar(entrantes) -> Deduplicacion(unicas, duplicados, obsoletos, conflictos)`; `resolver(unicas, existentes) -> Resolucion(ganadoras, sin_cambio, obsoletas, conflictos, desplazadas, particiones)`; `reconstruir_particiones(existentes, ganadoras, particiones)`; `reemplazar_particiones(fact, nuevas, particiones)`; `particiones_reasociadas(existentes, nuevas_versiones) -> [mes]` (meses publicados con citas que una versión nueva del profesional obliga a reasociar) |
+| `transformacion.ejecutar` | La corrida completa | `aplicar(spark, citas_crudas, dims_crudas, previo: Estado) -> Resultado(fact, particiones, dimensiones, cuarentena, conteos)`, sin E/S (las particiones son las de las citas ganadoras más las reasociadas por el SCD2); `transformar(spark, control, run_id, entorno, lotes=None) -> publicacion_id \| None`: lee los lotes pendientes y el estado publicado, escribe `staging/pNNNNNN/` y deja la publicación PREPARADA. `Estado.vacio(spark)` y `Estado.leer(spark, base)`; `publicado(previo, resultado)` (estado después de publicar, para las pruebas) |
 | `inyeccion` | Lotes armados a mano | `inyectar_lote(dir_jsonl, control, run_id, raiz_raw, modo="inyeccion") -> lote_id`: copia `<entidad>.jsonl` sin interpretarlo, escribe el manifiesto y deja el lote LISTO sin mover el punto de control. `citas.jsonl` es obligatorio |
 | `publicacion` | Publicación **mínima y temporal** | `publicar_minimo(control, entorno, publicacion=None) -> publicacion_id`: mueve cada carpeta de staging a su versión y cambia la ubicación en el metastore. Sin compuerta ni recuperación: la Etapa 8 la reemplaza |
 | `ctl` | Base de control (`olap-db`, base `medicitas_ctl`, esquema `ctl`) | `migrar(dsn, esquema)`; clase `Control(dsn, esquema)`, detallada debajo |
@@ -187,6 +198,11 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Punto de falla `transformacion.tras_primera_particion` | `transformacion.staging_parcial`, después de escribir el hecho y antes de las dimensiones | El hecho se escribe con una sola escritura, no partición por partición |
 | `publicacion_particion.ubicacion_anterior` al preparar | Se registra vacía; `ubicacion_nueva` ya es la ruta final `…/vNNNNNN` | La anota la Etapa 8, que es la que mueve con bitácora |
 | Diagrama del flujo de transformación | No se hizo | Decisión del responsable: no hacía falta para esta etapa |
+| Etapa 7 a cargo de Emmanuel | La hizo Sebastián, sobre el código de Emmanuel (Emmanuel va como coautor del commit) | Decisión del equipo para avanzar |
+| Validaciones SCD2 en `publicacion.validar_staging` | Viven en `scd2.py` (`validar_vigencias`, `validar_asociacion`) y las llama `ejecutar.aplicar` | `validar_staging` es de la Etapa 8, que solo tiene que llamarlas |
+| `bi.v_citas` con `profesional_nombre` (actual) y `especialidades_al_crear` (histórica) en la Etapa 7 | Pasa a la Etapa 8 | Las vistas `bi` se crean en la Etapa 8 |
+| Prueba E2E del SCD2 "ejecutando el pipeline" | Cada corrida extrae del OLTP real, valida el lote y transforma; lo publicado se encadena en memoria con `ejecutar.publicado` | La publicación con compuerta es de la Etapa 8; lo que prueba la E2E son las fechas reales del OLTP |
+| `scd2.fusionar(previa, instantanea)` con la instantánea más reciente | Recibe una fila por profesional **y lote**, y abre versiones en orden de lote | Si una corrida aplica varios lotes, mirar solo el último perdería cambios intermedios, y reconstruir desde todo el crudo no daría lo mismo |
 
 ## Pendientes heredados (no hechos en su etapa)
 
@@ -194,8 +210,9 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 |---|---|
 | Reproceso por `meses` (`transformar` con un rango de meses en lugar de lotes) | Etapa 9 |
 | Reemplazar `publicacion.publicar_minimo` por el protocolo con compuerta, bitácora y recuperación, y llenar `meta_carga` | Etapa 8 |
-| Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job, y las unitarias de la Etapa 6 suman minutos | Futuro (optimización; no bloquea) |
-| Fabricio (`MechaBort`) tiene pendiente aceptar la invitación de colaborador al fork | Fabricio, antes de la Etapa 11 |
+| Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
+| `bi.v_citas` expone `profesional_id` y `profesional_nombre` de la versión actual (`es_actual`) y `especialidades_al_crear` de la versión del hecho | Etapa 8 |
+| `publicacion.validar_staging` llama `scd2.validar_vigencias` y `scd2.validar_asociacion` sobre lo que va a publicar | Etapa 8 |
 | `catalogo.columnas_bi(vista)` | Etapa 8 |
 | Tarea `asegurar_catalogo` del DAG, que llama a `catalogo.crear()` | Etapa 9 |
 
@@ -220,6 +237,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Encadenar estados en memoria (inicial → incremental → reaplicar) hacía crecer el plan de Spark sin límite: cada prueba de fusión tardaba ~45 s | `ejecutar.publicado` corta el linaje con `localCheckpoint()`. Los conteos salen de una sola consulta y las colisiones de SK de otra (`claves.validar_unicidad`) |
 | `F.col(...)` a nivel de módulo falla al importar (`SparkContext._active_spark_context is not None`) | Construir las columnas dentro de funciones (`fusion._version()`, `fusion._hash()`) |
 | Spark local tiene ~0.5 s de latencia por job: la suite unitaria de la Etapa 6 tarda minutos | El fixture `spark` usa 1 partición de shuffle, sin AQE ni *codegen*. Optimizar más queda pendiente |
+| La suite completa se volvía cada vez más lenta y, pasada la media hora, una prueba cualquiera fallaba con `SparkOutOfMemoryError` (las mismas pruebas pasaban solas). Causa: las pruebas llaman `aplicar`, que deja tablas en caché (en producción las libera `transformar`), y `publicado` congela estados con `localCheckpoint`, que Spark solo suelta cuando Java recolecta basura, cada 30 min por defecto. Además, Spark guarda el plan de las últimas 1000 consultas aunque la UI esté apagada. Todo eso se acumulaba en la sesión compartida de 1 GB, y al final el recolector de basura de Java ocupaba el 97 % de la CPU (2026-12-05) | En `olap/tests/conftest.py`: el fixture automático `_liberar_memoria_spark` hace `clearCache()`, `gc.collect()` y `System.gc()` después de cada prueba que usa Spark, y la sesión de pruebas usa 2 GB e historial corto (`spark.sql.ui.retainedExecutions=20`). La suite pasó de no terminar en una hora a 23 min 45 s. Además, no correr la suite con otros programas pesados abiertos: con la CPU ocupada cada `aplicar` pasó de ~25 s a ~90 s |
 
 ## Convenciones del equipo
 
@@ -228,6 +246,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   defensa, las decisiones tomadas y las pendientes, qué sigue, y el mensaje de commit.
 - **Commits:** los hace el responsable de la etapa desde su cuenta (autoría, R9). La IA propone el mensaje y no
   ejecuta `git commit`, `git push` ni `git tag`. Formato convencional en español: `feat(olap): …`, `docs(etapa2): …`.
+  **Nunca** se pone a la IA como coautora (`Co-Authored-By`); sí a otro integrante que trabajó en la pieza.
 - **Ramas y PR:** una rama por etapa, `etapa2/NN-nombre-corto`, que sale de `main` actualizado. Un PR por etapa hacia
   `main` del fork, integrado con `--merge` (no *squash*) y revisado por el integrante que indica el plan:
 
@@ -262,35 +281,37 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 7 (SCD tipo 2 en `dim_profesional`)
+## Próximo paso: Etapa 8 (publicación recuperable con compuerta)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:**
-  - `scd2.fusionar(previa, instantanea)`: una versión nueva solo si cambia `atributos_hash`;
-  - `hechos.asignar_profesional_sk`, que une por `vigente_desde ≤ creada_en_utc < vigente_hasta`;
-  - la reasociación de las particiones afectadas por una versión nueva;
-  - `docs/etapa2/scd2.md`.
-- **Dónde se engancha en lo que dejó la Etapa 6:**
-  - `ejecutar.aplicar` arma hoy `dim_profesional` con `_version_inicial` (una sola versión, 1900 → 9999, con
-    `atributos_hash` ya calculado sobre `nombre_mostrado`, `especialidades` y `activo`) y `construir_scd1(...,
-    expresion=dim.expresion_sk())`. Ahí entra `scd2.fusionar`.
-  - `hechos.normalizar` calcula `profesional_sk = claves.sk(profesional_id, 1900-01-01)`. Eso lo reemplaza
-    `asignar_profesional_sk`.
-  - La reasociación agrega meses a `Resolucion.particiones`, y `reconstruir_particiones` ya rehace cualquier lista
-    de meses.
-  - El crudo de `profesionales` trae `cambio_en`, que es el instante de la versión nueva.
-- **Qué todavía no existe:** `publicacion.validar_staging` es de la Etapa 8. Las validaciones de vigencias que pide
-  la Etapa 7 pueden vivir en `scd2.py` y llamarse desde `aplicar`, como `claves.validar_unicidad`.
-- **Para probar:** `olap/tests/unit/crudo.py` arma lotes crudos en memoria (`cita(...)`, `lote(...)`,
-  `aplicar(...)`), y `ejecutar.publicado` encadena estados sin que crezca el plan de Spark.
-- **Nombre de la rama:** `etapa2/07-scd2`. La responsabilidad es de Emmanuel.
+- **Qué produce:** `publicacion.validar_staging`, `cerrar_compuerta`, `aplicar_particiones`, `verificar_y_abrir` y
+  `limpiar_versiones`; `recuperacion.recuperar()`; `superset_cache.invalidar()`; las vistas `bi.*` con
+  `catalogo.columnas_bi`; `wh.meta_carga`; y `docs/etapa2/publicacion-recuperacion.md`.
+- **Dónde se engancha en lo que ya existe:**
+  - `publicacion.publicar_minimo` (Etapa 6) ya usa las rutas definitivas: mueve `staging/p000017/...` a
+    `.../v000017` con `os.rename` y cambia la ubicación en el metastore. La Etapa 8 cambia el **protocolo** alrededor
+    (compuerta, bitácora, recuperación), no las rutas.
+  - `ctl` ya tiene la bitácora por partición: `registrar_particion` (PENDIENTE), `marcar_particion` (MOVIDA,
+    APLICADA) y los estados de la publicación (PREPARANDO, PREPARADA, PUBLICANDO, COMPLETADA, FALLIDA).
+    `ubicacion_anterior` se registra vacía: la anota la Etapa 8 al mover.
+  - `validar_staging` debe llamar `claves.validar_unicidad`, `scd2.validar_vigencias` y `scd2.validar_asociacion`,
+    que ya existen.
+  - `bi.v_citas` debe exponer las dos vistas del profesional (ver [`scd2.md`](scd2.md)): `profesional_id` y
+    `profesional_nombre` de la versión actual (`es_actual`) y `especialidades_al_crear` de la versión a la que
+    apunta el hecho (`profesional_sk`).
+  - `scripts/etapa2/carga-inicial.sh` llama `olap publicar`: hay que apuntarlo al protocolo nuevo.
+- **Qué todavía no existe:** el DAG (Etapa 9) y Superset con datasets (Etapa 11). `superset_cache.invalidar()` no hace
+  nada si `SUPERSET_URL` está vacío.
+- **Para probar:** la compuerta y la recuperación necesitan la pila completa (Thrift, metastore y la base de control).
+  Correr las pruebas en un proyecto aislado (`docker compose -p <nombre> ...`) y bajarlo con `down -v` al terminar.
+- **Nombre de la rama:** `etapa2/08-publicacion`. La responsabilidad es de Sebastián.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 7). Sigue exactamente el protocolo: crea
-> la rama `etapa2/07-scd2` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 8). Sigue exactamente el protocolo: crea
+> la rama `etapa2/08-publicacion` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
 > `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el bloque *Resultado* del plan,
 > y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe
 > siempre en español.

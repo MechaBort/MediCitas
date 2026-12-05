@@ -167,7 +167,8 @@ Hechos verificados del OLTP que condicionan el diseño:
 - **Convenciones del repo:**
   - Español en documentación y mensajes, commits convencionales (`feat(olap): …`) y `.sh` con LF.
   - No crear carpetas llamadas `build/`, porque `.gitignore` las ignora.
-  - Cada commit lleva la línea `Co-Authored-By` que indique el recordatorio del sistema.
+  - Los commits **nunca** llevan a la IA como coautora. Si otro integrante trabajó en la pieza, puede ir como
+    `Co-Authored-By` (decisión del equipo, 2026-12-04).
   - Commits hechos por cada integrante, para que la autoría sea atribuible (R9).
 
 ## Review Focus (modos de falla que el enunciado implica; cada uno tiene una prueba en la etapa dueña)
@@ -649,6 +650,24 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 7: SCD tipo 2 en `dim_profesional` (módulo de grupos de tres)
 
+> **Resultado (hecho, falta el PR).** `dim_profesional` guarda una versión por cada cambio de especialidades, nombre o
+> actividad, y cada cita apunta a la versión vigente cuando se creó. Una versión nueva reasocia las citas ya
+> publicadas creadas desde entonces, y solo se reconstruyen sus meses. Todo en [`scd2.md`](docs/etapa2/scd2.md).
+>
+> **Pruebas:** 9 nuevas (8 unitarias y 1 E2E contra el OLTP real), todas pasan. Regresión: 97/97 pytest en 23 min 45 s (todas menos
+> `test_catalogo.py`, que necesita Thrift y no se tocó).
+>
+> **Desviaciones:**
+> - La hizo Sebastián sobre el código de Emmanuel, por decisión del equipo.
+> - `fusionar` recibe una fila por profesional **y lote** (`scd2.instantaneas`) y abre versiones en orden de lote: si
+>   una corrida aplica varios lotes, mirar solo el último perdería cambios intermedios.
+> - Las validaciones viven en `scd2.py` (`validar_vigencias`, `validar_asociacion`) y las llama `ejecutar.aplicar`;
+>   la Etapa 8 las llama desde `validar_staging`.
+> - Las columnas del profesional en `bi.v_citas` pasan a la Etapa 8, donde se crean las vistas `bi`.
+> - La E2E encadena lo publicado en memoria (`ejecutar.publicado`): la publicación con compuerta es de la Etapa 8.
+> - `validar_dimension` recibe `marcas_de_tiempo` para conservar `cambio_en`, que la tabla no guarda.
+> - Pruebas extra: `test_vigencias_rotas_se_detectan`.
+
 **Requisitos:** §5, R7.
 
 **Archivos:**
@@ -678,7 +697,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - la vigencia cubre `creada_en_utc` de cada hecho.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - `test_cambio_crea_version_sin_solape` `req("SCD2")`
   - `test_repetir_cambio_no_crea_version` `req("SCD2")`
   - `test_cambio_ajeno_no_crea_version` `req("SCD2")`
@@ -686,14 +705,14 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_hecho_anterior_y_posterior_al_cambio` `req("SCD2")`
   - `test_actualizar_estado_no_mueve_asociacion` `req("SCD2","E2-8")`
   - `test_reasociacion_tardia` `req("SCD2")`
-- [ ] **Paso 2: prueba E2E `test_scd2_e2e.py`**, con marcas de tiempo reales sobre el OLTP:
+- [x] **Paso 2: prueba E2E `test_scd2_e2e.py`**, con marcas de tiempo reales sobre el OLTP:
   1. Crear la cita A y ejecutar el pipeline.
   2. Insertar una especialidad para P.
   3. Crear la cita B y ejecutar el pipeline.
   4. Verificar A→v1, B→v2 y sin solape.
   5. Cancelar A y ejecutar el pipeline: A sigue en v1.
   6. Repetir el cambio: no aparece una v3.
-- [ ] **Paso 3:** implementar. En `scd2.md` documentar el instante elegido y estos límites:
+- [x] **Paso 3:** implementar. En `scd2.md` documentar el instante elegido y estos límites:
   - si hay varias modificaciones entre dos extracciones, colapsan en una versión;
   - `cambio_en` es la última modificación observada;
   - antes de la primera extracción solo existe la versión 1900;
