@@ -3,7 +3,7 @@
 # Carga histórica inicial (E2-4): extrae TODAS las citas hasta un corte consistente, valida el lote, lo transforma
 # en Spark y lo publica en el warehouse.
 # Con el checkpoint en 0 la ventana es (0, corte]; después, cada extracción incremental parte de ese corte.
-# La publicación es la mínima de la Etapa 6 (sin compuerta); la Etapa 8 la reemplaza por el protocolo completo.
+# Publica con el protocolo de la Etapa 8: recuperación previa, validación del staging y compuerta en las vistas bi.
 # Uso: scripts/etapa2/carga-inicial.sh            (falla si ya hubo una carga inicial: use extracción incremental)
 #      scripts/etapa2/carga-inicial.sh incremental (un lote incremental, para probar a mano)
 # =============================================================================
@@ -13,13 +13,17 @@ source scripts/etapa2/lib.sh
 
 modo="${1:-inicial}"
 esperar_sano airflow-scheduler >/dev/null
+paso "Recuperación de una publicación interrumpida, si la hay"
+olap recuperar
 paso "Extracción ($modo)"
 olap extraer --modo "$modo"
 paso "Validación del lote contra su manifiesto y avance del punto de control"
 olap validar-crudo
 paso "Transformación de los lotes pendientes hacia staging (Spark)"
 olap transformar
-paso "Publicación (mínima y temporal: la compuerta llega en la Etapa 8)"
+paso "Validación del staging (Spark)"
+olap validar-staging
+paso "Publicación con compuerta: vistas bi bloqueadas, particiones movidas, verificación y apertura"
 olap publicar
 
 paso "Comprobación en una sesión nueva del Thrift Server"

@@ -268,6 +268,47 @@ class Control:
                 (publicacion_id,),
             ).fetchall()
 
+    def ubicaciones_vigentes(self, tabla: str) -> dict[str, str]:
+        """{partición: ubicación} de lo publicado hoy: la de la última publicación COMPLETADA que tocó cada partición.
+
+        Es lo que el metastore debe tener. La publicación la anota como ubicacion_anterior antes de mover, para poder
+        revertir, y validar_staging la lee para comparar contra lo que había.
+        """
+        with self.conectar() as conexion:
+            filas = conexion.execute(
+                """SELECT DISTINCT ON (pp.particion) pp.particion, pp.ubicacion_nueva
+                     FROM publicacion_particion pp JOIN publicacion p USING (publicacion_id)
+                    WHERE p.estado = 'COMPLETADA' AND pp.tabla = %s
+                    ORDER BY pp.particion, pp.publicacion_id DESC""",
+                (tabla,),
+            ).fetchall()
+        return dict(filas)
+
+    def anotar_anterior(self, publicacion_id: int, tabla: str, particion: str, anterior: str | None) -> None:
+        with self.conectar() as conexion:
+            conexion.execute(
+                """UPDATE publicacion_particion SET ubicacion_anterior = %s, actualizada_en = now()
+                    WHERE publicacion_id = %s AND tabla = %s AND particion = %s""",
+                (anterior, publicacion_id, tabla, particion),
+            )
+
+    def lotes_de(self, publicacion_id: int) -> list[dict[str, Any]]:
+        """Los lotes de la publicación, con su ventana y su corte."""
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute(
+                """SELECT * FROM lote
+                    WHERE lote_id = ANY ((SELECT lotes FROM publicacion WHERE publicacion_id = %s)::bigint[])
+                    ORDER BY lote_id""",
+                (publicacion_id,),
+            ).fetchall()
+
+    def metricas(self, run_id: str) -> list[dict[str, Any]]:
+        """Las métricas de las tareas de una corrida."""
+        with self.conectar() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
+            return cursor.execute(
+                "SELECT * FROM metrica_tarea WHERE run_id = %s ORDER BY inicio, tarea, intento", (run_id,)
+            ).fetchall()
+
     def marcar_lotes_aplicados(self, publicacion_id: int) -> None:
         """Los lotes de la publicación ya están en el warehouse: dejan de estar pendientes."""
         with self.conectar() as conexion:

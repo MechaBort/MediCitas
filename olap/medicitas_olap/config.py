@@ -24,6 +24,7 @@ class Entorno:
     nombre: str
     base_hive: str
     raiz: str
+    base_bi: str = "bi"  # vistas de consumo sobre base_hive, detrás de la compuerta de publicación
 
     @property
     def raw(self) -> str:
@@ -50,11 +51,11 @@ class Entorno:
 
 ENTORNOS: dict[str, Entorno] = {
     "principal": Entorno("principal", "wh", RAIZ_DATOS),
-    "perf": Entorno("perf", "wh_perf", f"{RAIZ_DATOS}/perf"),
+    "perf": Entorno("perf", "wh_perf", f"{RAIZ_DATOS}/perf", "bi_perf"),
 }
 
-# Base de solo vistas: lo único que leen Superset y los indicadores (detrás de la compuerta de publicación).
-BASE_BI = "bi"
+# Base de solo vistas del warehouse principal: lo único que leen Superset y los indicadores (detrás de la compuerta).
+BASE_BI = ENTORNOS["principal"].base_bi
 
 
 def nombre_publicacion(publicacion: int) -> str:

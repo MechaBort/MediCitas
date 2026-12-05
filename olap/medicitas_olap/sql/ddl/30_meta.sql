@@ -16,8 +16,10 @@ PARTITIONED BY (lote)
 COMMENT 'Registros rechazados por la transformación, con su motivo. Nunca entran al hecho'
 LOCATION '${ubicacion}/cuarentena';
 
+-- meta_carga y meta_ejecucion se particionan por publicación: cada publicación agrega su carpeta con sus filas (las
+-- escribe publicacion.verificar_y_abrir con pyarrow) sin reescribir las anteriores. Thrift no puede hacer INSERT:
+-- monta el volumen de solo lectura.
 CREATE TABLE IF NOT EXISTS ${base}.meta_carga (
-    publicacion_id  BIGINT    COMMENT 'Publicación que dejó visibles los datos (ctl.publicacion)',
     lotes           STRING    COMMENT 'Lotes crudos aplicados en la publicación, separados por coma',
     corte_hasta_seq BIGINT    COMMENT 'change_seq del corte: todo cambio hasta este valor ya está en el warehouse',
     corte_en        TIMESTAMP COMMENT 'Momento del corte en el OLTP, en UTC',
@@ -29,8 +31,28 @@ CREATE TABLE IF NOT EXISTS ${base}.meta_carga (
     obsoletos       BIGINT    COMMENT 'Versiones menores que la ya aplicada',
     conflictos      BIGINT    COMMENT 'Misma versión con contenido distinto: el perdedor va a cuarentena',
     cuarentena      BIGINT    COMMENT 'Registros inválidos enviados a cuarentena',
-    inferidos       BIGINT    COMMENT 'Miembros inferidos creados en las dimensiones'
+    inferidos       BIGINT    COMMENT 'Miembros inferidos creados en las dimensiones',
+    publicacion_id  BIGINT    COMMENT 'Partición: publicación que dejó visibles los datos (ctl.publicacion)'
 )
 USING parquet
+PARTITIONED BY (publicacion_id)
 COMMENT 'Una fila por publicación: qué se cargó, hasta qué corte y con qué conteos'
 LOCATION '${ubicacion}/meta_carga';
+
+CREATE TABLE IF NOT EXISTS ${base}.meta_ejecucion (
+    run_id          STRING    COMMENT 'Corrida que hizo la publicación (run_id de Airflow o de la prueba)',
+    tarea           STRING    COMMENT 'Tarea de la corrida: extraer, transformar, publicar, ...',
+    intento         INT       COMMENT 'Intento de la tarea (los reintentos de Airflow suman uno)',
+    inicio          TIMESTAMP COMMENT 'Inicio de la tarea, en UTC',
+    fin             TIMESTAMP COMMENT 'Fin de la tarea, en UTC',
+    duracion_s      DOUBLE    COMMENT 'Duración de la tarea en segundos',
+    leidos          BIGINT    COMMENT 'Registros leídos por la tarea',
+    aplicados       BIGINT    COMMENT 'Registros que la tarea dejó aplicados',
+    cuarentena      BIGINT    COMMENT 'Registros que la tarea envió a cuarentena',
+    estado          STRING    COMMENT 'EXITOSA o FALLIDA',
+    publicacion_id  BIGINT    COMMENT 'Partición: publicación de la corrida (ctl.publicacion)'
+)
+USING parquet
+PARTITIONED BY (publicacion_id)
+COMMENT 'Métricas de las tareas de cada corrida publicada (copia de ctl.metrica_tarea). Alimenta el tablero de operación'
+LOCATION '${ubicacion}/meta_ejecucion';

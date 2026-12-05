@@ -13,22 +13,22 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | E2-3 | Lotes crudos recuperables con manifiesto | 15 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-4 | Carga inicial e incremental con corte definido | 4 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 4/4 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 20 en `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 20/20 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 7 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 8 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 8/8 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 7 en `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 6 en `integracion/test_contrato_oltp.py`, `unit/test_fusion.py`, `unit/test_hechos.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 14/15 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | — | pendiente | — |
 | E2-10 | Aislamiento por clínica y privacidad | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-12 | Optimización medida | — | pendiente | — |
-| CA1 | Instalación limpia y persistencia tras reiniciar | 1 en `integracion/test_catalogo.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA1 | Instalación limpia y persistencia tras reiniciar | 2 en `integracion/test_catalogo.py`, `integracion/test_publicacion.py` | 1/2 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | CA2 | Recorrido real desde la API hasta el warehouse | 2 en `integracion/test_extraccion.py`, `unit/test_hechos.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 2 en `unit/test_fusion.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 19 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 18/19 ❌ | [JUnit](evidencias/junit-olap.xml) |
 | CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 12 en `unit/test_fusion.py`, `unit/test_validacion.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA6 | Conciliación de los indicadores con el conjunto de control | — | pendiente | — |
 | CA7 | Aislamiento entre clínicas en Superset | — | pendiente | — |
 | CA8 | Regresión de la Etapa 1 y medición reproducible | — | pendiente | — |
-| SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 1 en `integracion/test_contrato_oltp.py` | 1/1 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_scd2_e2e.py`, `unit/test_scd2.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
 
 **Requisitos sin prueba todavía:** E2-9, E2-12, CA6, CA7, CA8.
 
@@ -82,6 +82,16 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_extraccion.py::test_incremental_trae_altas_y_cambios` | E2-2, CA2 | ✅ |  |
 | `integracion/test_extraccion.py::test_lote_alterado_se_descarta_y_no_avanza` | E2-3, CA4 | ✅ |  |
 | `integracion/test_extraccion.py::test_microsegundos_preservados` | E2-5, E2-1 | ✅ |  |
+| `integracion/test_publicacion.py::test_bloqueo_persiste_tras_reinicio` | E2-8, CA1, CA4 | ⏭️ | Fase 'cerrar': una caída deja bi bloqueada. Tras reiniciar metastore y Thrift, fase 'verificar': sigue |
+| `integracion/test_publicacion.py::test_falla_en_transformacion_sin_efectos_visibles` | CA4 | ✅ | Si la transformación falla, los lectores siguen viendo lo publicado, sin bloqueo, y el lote sigue pendiente. |
+| `integracion/test_publicacion.py::test_falla_tras_primera_particion_bloquea_consultas` | E2-8, CA4 | ✅ | Una caída a mitad de la publicación deja bi bloqueada; recuperar completa el cambio sin perder citas ajenas. |
+| `integracion/test_publicacion.py::test_limpieza_no_borra_ubicaciones_vigentes` | E2-8 | ✅ | limpiar_versiones borra las versiones viejas que el metastore ya no usa y nunca una vigente. |
+| `integracion/test_publicacion.py::test_lote_vacio_publica_solo_meta` | E2-6, E2-8 | ✅ | Una publicación sin meses afectados no mueve el hecho: solo agrega su fila en meta_carga. |
+| `integracion/test_publicacion.py::test_publicacion_normal_actualiza_y_abre` | E2-8 | ✅ | Publicar mueve cada partición a su versión, verifica, registra meta_carga y deja las vistas abiertas. |
+| `integracion/test_publicacion.py::test_reversion_si_staging_danado` | E2-8, CA4 | ✅ | Si tras la caída falta parte del staging, recuperar vuelve todo a la publicación anterior y abre. |
+| `integracion/test_publicacion.py::test_validacion_rechaza_staging_que_pierde_citas` | E2-8 | ✅ | Si una partición nueva perdió una cita que ya estaba publicada, validar_staging la rechaza sin efectos. |
+| `integracion/test_publicacion.py::test_vista_bloqueada_falla_en_toda_forma_de_consulta` | E2-8 | ✅ | Con la compuerta cerrada falla toda consulta a bi (también con el hecho vacío) y DESCRIBE no cambia. |
+| `integracion/test_scd2_e2e.py::test_scd2_de_punta_a_punta` | SCD2 | ✅ | Cita A → v1; nueva especialidad; cita B → v2; cancelar A no la mueve; repetir el cambio no crea v3. |
 | `integracion/test_transformacion.py::test_carga_inicial_prepara_staging` | E2-4 | ✅ | La carga inicial deja en staging una fila por cita del lote, registra cada partición y cuadra los conteos. |
 | `integracion/test_transformacion.py::test_falla_en_transformacion_sin_efectos` | CA4 | ✅ | Si la transformación falla a mitad de staging, no queda nada escrito, el lote sigue pendiente y se reintenta. |
 | `integracion/test_transformacion.py::test_lote_inyectado_con_malformado_va_a_cuarentena` | E2-5 | ✅ | Un lote inyectado queda LISTO sin mover el checkpoint, y su línea mal formada termina en cuarentena. |
@@ -111,6 +121,14 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `unit/test_manifiesto.py::test_lote_correcto_es_valido` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_manifiesto_atomico_no_deja_parcial` | E2-3, CA4 | ✅ | Si la escritura del manifiesto se corta, no queda un _MANIFIESTO.json a medias que parezca válido. |
 | `unit/test_manifiesto.py::test_sin_manifiesto_no_es_un_lote` | E2-3, CA4 | ✅ |  |
+| `unit/test_scd2.py::test_actualizar_estado_no_mueve_asociacion` | SCD2, E2-8 | ✅ | Cancelar después del cambio la cita creada antes no la mueve de versión: el instante es la creación. |
+| `unit/test_scd2.py::test_cambio_ajeno_no_crea_version` | SCD2 | ✅ | Si cambia otro dato del usuario, cambio_en se mueve pero los atributos tipo 2 no: no hay versión nueva. |
+| `unit/test_scd2.py::test_cambio_crea_version_sin_solape` | SCD2 | ✅ | Un cambio de especialidades cierra la versión actual y abre otra desde cambio_en, sin solape ni hueco. |
+| `unit/test_scd2.py::test_hecho_anterior_y_posterior_al_cambio` | SCD2 | ✅ | La cita creada antes del cambio queda en la versión 1 y la creada después, en la versión 2. |
+| `unit/test_scd2.py::test_reasociacion_tardia` | SCD2 | ✅ | Una cita publicada creada después de un cambio que se observa en un lote posterior pasa a la versión nueva. |
+| `unit/test_scd2.py::test_reconstruccion_desde_todo_el_crudo_igual_a_vigente` | SCD2 | ✅ | Aplicar los lotes de uno en uno o todos en una sola corrida deja las mismas versiones, SK y vigencias. |
+| `unit/test_scd2.py::test_repetir_cambio_no_crea_version` | SCD2 | ✅ | Volver a recibir los mismos atributos (el mismo lote otra vez, o uno nuevo sin cambios) no crea versiones. |
+| `unit/test_scd2.py::test_vigencias_rotas_se_detectan` | SCD2 | ✅ | validar_vigencias rechaza solapes, huecos y profesionales sin exactamente una versión actual. |
 | `unit/test_sin_pandas.py::test_sin_pandas` | E2-5 | ✅ | transformacion/ no importa pandas ni usa toPandas, UDF, RDD o recorridos por fila. |
 | `unit/test_utilidades.py::test_fallas_requieren_permiso_explicito` | CA4 | ✅ | MEDICITAS_FALLA sola no hace nada: también hace falta MEDICITAS_PERMITIR_FALLAS=1. |
 | `unit/test_utilidades.py::test_invariante_de_conteos` | E2-5, E2-6 | ✅ |  |

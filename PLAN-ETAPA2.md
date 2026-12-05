@@ -721,6 +721,26 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 8: Publicación recuperable con compuerta
 
+> **Resultado (hecho, falta el PR).** La transformación deja la publicación en staging (PREPARANDO);
+> `publicacion.validar_staging` revisa lo escrito y la deja PREPARADA; `publicacion.publicar` cierra la compuerta
+> (vistas `bi` bloqueadas con el mismo `DESCRIBE`), mueve cada partición con bitácora, recuenta en una sesión nueva,
+> escribe `meta_carga` y abre. `recuperacion.recuperar` completa (roll-forward) o revierte una publicación cortada.
+> Todo en [`publicacion-recuperacion.md`](docs/etapa2/publicacion-recuperacion.md).
+>
+> **Pruebas:** 9 nuevas de integración contra el metastore y el Thrift reales, todas pasan (la de reinicio con
+> `scripts/etapa2/reinicio-ca1.sh`). Regresión: 107 pasan y 1 se salta (la de
+> reinicio, que pasa aparte con su script) en 21 min 18 s, con `test_catalogo.py` incluido.
+>
+> **Desviaciones:**
+> - Las funciones reciben `control` y `entorno` (y `spark` la validación); cada `Entorno` tiene su `base_bi`.
+> - `columnas_bi` sale de `DESCRIBE QUERY` sobre el SELECT de `sql/bi/`, que vive dentro del paquete.
+> - `meta_carga` y la nueva `meta_ejecucion` se particionan por `publicacion_id` y se escriben con `pyarrow`: Thrift
+>   no puede hacer `INSERT` (volumen de solo lectura). Una pila con el catálogo anterior necesita `limpiar.sh`.
+> - Las validaciones de SK y SCD2 salieron de `ejecutar.aplicar` y viven en `validar_staging`.
+> - Se agregó `test_validacion_rechaza_staging_que_pierde_citas`.
+> - Las pruebas se escribieron antes del código pero no se corrieron en rojo (fallaban al importar).
+> - La invalidación de Superset queda escrita pero sin probar hasta la Etapa 11.
+
 **Requisitos:** E2-8 (publicación), CA4 (publicación), R4.
 
 **Archivos:**
@@ -767,7 +787,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Si `SUPERSET_URL` está vacío no hace nada; ese modo solo se usa en las pruebas unitarias.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas de integración, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas de integración, que deben fallar.**
   - `test_publicacion_normal_actualiza_y_abre` `req("E2-8")`
   - `test_vista_bloqueada_falla_en_toda_forma_de_consulta` `req("E2-8")`: `SELECT *`, `count(*)`, `WHERE clinica_codigo='CR-SJ-001'` y `DISTINCT`, todos vía Thrift, deben fallar con "publicación en curso". Debe ocurrir también con el hecho vacío, y `DESCRIBE` debe ser idéntico en los dos estados.
   - `test_falla_tras_primera_particion_bloquea_consultas` `req("E2-8","CA4")`:
@@ -780,8 +800,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_bloqueo_persiste_tras_reinicio` `req("E2-8","CA1","CA4")`: lo orquesta `reinicio-ca1.sh`.
   - `test_lote_vacio_publica_solo_meta` `req("E2-6","E2-8")` (Review Focus 5)
   - `test_limpieza_no_borra_ubicaciones_vigentes`
-- [ ] **Paso 2:** implementar y reemplazar la publicación mínima de la Etapa 6. Las pruebas deben **PASAR**.
-- [ ] **Paso 3:** documentar el protocolo en `publicacion-recuperacion.md`:
+- [x] **Paso 2:** implementar y reemplazar la publicación mínima de la Etapa 6. Las pruebas deben **PASAR**.
+- [x] **Paso 3:** documentar el protocolo en `publicacion-recuperacion.md`:
   - diagrama de estados de `ctl.publicacion` y de `publicacion_particion`;
   - por qué sobrescribir archivos no es atómico;
   - directorios inmutables y caché de relaciones desactivada;

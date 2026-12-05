@@ -54,7 +54,7 @@ def test_carga_inicial_prepara_staging(spark, control, entorno):
     pub = transformar(spark, control, "prueba", entorno)
 
     publicacion = control.publicacion(pub)
-    assert (publicacion["estado"], publicacion["lotes"]) == ("PREPARADA", [lote_id])
+    assert (publicacion["estado"], publicacion["lotes"]) == ("PREPARANDO", [lote_id])
     staging = Path(entorno.staging) / nombre_publicacion(pub)
     hecho = spark.read.parquet(f"file:{staging}/fact_cita")
     assert hecho.count() == hecho.select("clinica_id", "cita_id").distinct().count() == citas
@@ -83,7 +83,7 @@ def test_falla_en_transformacion_sin_efectos(spark, control, entorno, monkeypatc
 
     monkeypatch.delenv("MEDICITAS_FALLA")
     pub = transformar(spark, control, "prueba", entorno)
-    assert control.publicacion(pub)["estado"] == "PREPARADA"
+    assert control.publicacion(pub)["estado"] == "PREPARANDO"
 
 
 @pytest.mark.req("E2-5")

@@ -25,7 +25,7 @@ from medicitas_olap.ctl import Control
 from medicitas_olap.esquemas import COLUMNA_CORRUPTA, CRUDO, ENTIDADES
 from medicitas_olap.fallas import punto_de_falla
 from medicitas_olap.metricas import Conteos
-from medicitas_olap.transformacion import claves, dimensiones, fusion, hechos, scd2, validacion
+from medicitas_olap.transformacion import dimensiones, fusion, hechos, scd2, validacion
 from medicitas_olap.transformacion.dimensiones import DIMENSIONES, Dimension, alinear
 
 # Entidad del crudo de cada dimensión que viene del OLTP.
@@ -163,16 +163,11 @@ def aplicar(
                                 lote=F.col("_lote_que_desplaza"), **conflicto),
     ])
 
-    # 5. Fecha (rango del hecho completo) y estado; unicidad de las SK y vigencias del profesional.
+    # 5. Fecha (rango del hecho completo) y estado.
     completo = fusion.reemplazar_particiones(previo.fact, fact, particiones)
     finales["dim_fecha"] = dimensiones.dim_fecha(spark, *dimensiones.rango_fechas(completo, ["fecha_atencion", "fecha_creacion"]))
     finales["dim_estado"] = dimensiones.dim_estado(spark)
-    claves.validar_unicidad([
-        (dim.tabla, finales[dim.tabla], dim.sk, [*dim.clave, "vigente_desde"] if dim.scd2 else list(dim.clave))
-        for dim in DIMENSIONES.values()
-    ])
-    scd2.validar_vigencias(finales["dim_profesional"])
-    scd2.validar_asociacion(fact)
+    # La unicidad de las SK y las reglas SCD2 se validan sobre lo escrito, en publicacion.validar_staging (Etapa 8).
 
     # 6. Conteos, en una sola consulta: cada cita leída termina en un solo destino.
     destinos = {
@@ -271,7 +266,8 @@ def escribir_staging(
 def transformar(
     spark: SparkSession, control: Control, run_id: str, entorno: Entorno, lotes: list[int] | None = None
 ) -> int | None:
-    """Transforma los lotes LISTO sin aplicar (o los indicados) y deja la publicación PREPARADA. Devuelve su id.
+    """Transforma los lotes LISTO sin aplicar (o los indicados) y deja la publicación escrita en staging, en
+    PREPARANDO (la valida publicacion.validar_staging). Devuelve su id.
 
     Si algo falla, el staging se borra, la publicación queda FALLIDA y los lotes siguen pendientes: no hay efectos
     visibles y la próxima corrida los vuelve a tomar.
@@ -295,7 +291,7 @@ def transformar(
                 run_id, "transformar", resultado.conteos, inicio, datetime.now(timezone.utc), "EXITOSA",
                 detalle=f"publicación {publicacion}: lotes {lotes}; meses {resultado.particiones}"[:2000],
             )
-            control.estado_publicacion(publicacion, "PREPARADA")
+            # Queda en PREPARANDO: publicacion.validar_staging la revisa y la deja PREPARADA (Etapa 8).
         except Exception as error:
             shutil.rmtree(Path(entorno.staging) / nombre_publicacion(publicacion), ignore_errors=True)
             control.estado_publicacion(publicacion, "FALLIDA")
@@ -304,6 +300,6 @@ def transformar(
             raise
         finally:
             spark.catalog.clearCache()
-    print(f"transformar: publicación {publicacion} PREPARADA; lotes {lotes}; meses {resultado.particiones}; "
+    print(f"transformar: publicación {publicacion} escrita en staging; lotes {lotes}; meses {resultado.particiones}; "
           f"{resultado.conteos}")
     return publicacion

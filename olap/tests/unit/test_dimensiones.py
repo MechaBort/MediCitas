@@ -166,10 +166,11 @@ def test_ddl_declara_las_tablas_del_modelo():
     """El DDL del paquete declara la estrella completa, con la partición de cada tabla."""
     assert catalogo.tablas() == [
         "dim_clinica", "dim_servicio", "dim_profesional", "dim_fecha", "dim_estado",
-        "fact_cita", "cuarentena", "meta_carga",
+        "fact_cita", "cuarentena", "meta_carga", "meta_ejecucion",
     ]
     assert catalogo.particion("fact_cita") == ["mes_atencion"]
     assert catalogo.particion("cuarentena") == ["lote"]
+    assert catalogo.particion("meta_carga") == catalogo.particion("meta_ejecucion") == ["publicacion_id"]
     assert catalogo.particion("dim_clinica") == []
     assert catalogo.columnas("fact_cita")[-1] == ("mes_atencion", "STRING")
 

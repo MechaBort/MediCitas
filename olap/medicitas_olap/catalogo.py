@@ -2,7 +2,7 @@
 
 - Etapa 1: crea las bases.
 - Etapa 5: crea las tablas de la estrella desde el DDL del paquete (sql/ddl/*.sql).
-- Etapa 8: agregará las vistas bi.
+- Etapa 8: crea las vistas bi (sql/bi/*.sql) y arma su definición bloqueada para la compuerta de publicación.
 
 Todo es idempotente: olap-init lo ejecuta en cada "docker compose up".
 
@@ -21,12 +21,13 @@ from pathlib import Path
 from string import Template
 
 from medicitas_olap import thrift
-from medicitas_olap.config import BASE_BI, ENTORNOS, RAIZ_WAREHOUSE, uri
+from medicitas_olap.config import BASE_BI, ENTORNOS, RAIZ_WAREHOUSE, Entorno, uri
 
 BASES: dict[str, str] = {
     ENTORNOS["principal"].base_hive: "Warehouse de MediCitas: hechos y dimensiones en Parquet (interno; consumir por bi)",
     ENTORNOS["perf"].base_hive: "Warehouse aislado para el experimento de rendimiento (datos sintéticos)",
     BASE_BI: "Vistas de consumo para Superset e indicadores, detrás de la compuerta de publicación",
+    ENTORNOS["perf"].base_bi: "Vistas de consumo del warehouse de rendimiento",
 }
 
 _CREATE = re.compile(r"CREATE TABLE IF NOT EXISTS \$\{base\}\.(\w+) \(")
@@ -114,22 +115,97 @@ def sentencia(tabla: str, base: str, dir_base: str) -> str:
 # --- Creación en el metastore (vía Thrift) --------------------------------------------------------------------
 
 
-def crear(entorno: str | None = None) -> None:
-    """Crea las bases y, en cada entorno (los dos si no se indica), las tablas del DDL. Idempotente.
+def crear(entorno: str | Entorno | None = None) -> None:
+    """Crea, en cada entorno (todos si no se indica), sus dos bases, las tablas del DDL y las vistas bi. Idempotente.
 
     La carpeta de cada tabla se crea ANTES del CREATE TABLE: el metastore monta el volumen de solo lectura y no
     puede crearla él mismo. Quien llama corre como el usuario de los jobs (olap-init, Airflow o las pruebas).
+
+    Las vistas se crean solo si no existen: si una caída dejó la compuerta cerrada, el arranque no debe abrirla.
+    Las reemplaza únicamente la publicación (publicacion.verificar_y_abrir), que así también lleva los cambios de
+    sql/bi/ a una vista ya creada.
     """
-    for base, comentario in BASES.items():
-        ubicacion = uri(f"{RAIZ_WAREHOUSE}/{base}.db")
-        thrift.ejecutar(f"CREATE DATABASE IF NOT EXISTS {base} COMMENT '{comentario}' LOCATION '{ubicacion}'")
-        print(f"catalogo: base {base} lista en {ubicacion}")
-    for nombre in [entorno] if entorno else list(ENTORNOS):
-        e = ENTORNOS[nombre]
+    entornos = [_entorno(entorno)] if entorno else list(ENTORNOS.values())
+    for e in entornos:
+        for base in (e.base_hive, e.base_bi):
+            Path(RAIZ_WAREHOUSE, f"{base}.db").mkdir(parents=True, exist_ok=True)  # igual que las tablas
+            ubicacion = uri(f"{RAIZ_WAREHOUSE}/{base}.db")
+            comentario = BASES.get(base, f"Base del entorno {e.nombre}")
+            thrift.ejecutar(f"CREATE DATABASE IF NOT EXISTS {base} COMMENT '{comentario}' LOCATION '{ubicacion}'")
         for tabla in tablas():
             Path(e.dir_base, tabla).mkdir(parents=True, exist_ok=True)
             thrift.ejecutar(sentencia(tabla, e.base_hive, e.dir_base))
-        print(f"catalogo: {len(tablas())} tablas listas en {e.base_hive}: {', '.join(tablas())}")
+        for vista in vistas():
+            thrift.ejecutar(f"CREATE VIEW IF NOT EXISTS {e.base_bi}.{vista} AS {consulta_bi(vista, e)}")
+        print(f"catalogo: {len(tablas())} tablas en {e.base_hive} y {len(vistas())} vistas en {e.base_bi}")
+
+
+def _entorno(entorno: str | Entorno) -> Entorno:
+    return ENTORNOS[entorno] if isinstance(entorno, str) else entorno
+
+
+# --- Vistas bi ------------------------------------------------------------------------------------------------
+# Cada archivo sql/bi/<vista>.sql es solo un SELECT sobre ${wh}. De ahí salen la vista normal y la bloqueada.
+
+
+@cache
+def _consultas_bi() -> dict[str, str]:
+    carpeta = resources.files("medicitas_olap") / "sql" / "bi"
+    archivos = sorted((a for a in carpeta.iterdir() if a.name.endswith(".sql")), key=lambda a: a.name)
+    sin_comentarios = (
+        "\n".join(linea for linea in a.read_text(encoding="utf-8").splitlines() if not linea.lstrip().startswith("--"))
+        for a in archivos
+    )
+    return {a.name.removesuffix(".sql"): texto.strip() for a, texto in zip(archivos, sin_comentarios)}
+
+
+def vistas() -> list[str]:
+    """Las vistas bi, en orden alfabético."""
+    return list(_consultas_bi())
+
+
+def consulta_bi(vista: str, entorno: str | Entorno = "principal") -> str:
+    """El SELECT de una vista bi sobre la base del entorno."""
+    return Template(_consultas_bi()[vista]).substitute(wh=_entorno(entorno).base_hive)
+
+
+def columnas_bi(vista: str, entorno: str | Entorno = "principal") -> list[tuple[str, str]]:
+    """(nombre, tipo) de cada columna de la vista, en orden. Es la única fuente de las columnas de una vista bi.
+
+    Las calcula Spark con DESCRIBE QUERY sobre el SELECT de sql/bi/, así nunca se desalinean con la consulta. Se
+    pregunta por la consulta y no por la vista: con la compuerta cerrada, la vista tiene la definición bloqueada.
+    """
+    return [(nombre, tipo) for nombre, tipo, _ in _describir_consulta(vista, entorno)]
+
+
+def _describir_consulta(vista: str, entorno: str | Entorno) -> list[tuple[str, str, str | None]]:
+    """(nombre, tipo, comentario) de cada columna. El comentario es el de la columna de la tabla de origen."""
+    return [(f[0], f[1], f[2] if len(f) > 2 else None) for f in thrift.consultar(f"DESCRIBE QUERY {consulta_bi(vista, entorno)}")]
+
+
+def vista_bloqueada(vista: str, entorno: str | Entorno, mensaje: str) -> str:
+    """El CREATE OR REPLACE VIEW de la vista bloqueada: mismas columnas, tipos y comentarios, y cualquier consulta falla.
+
+    Cada columna y el filtro dependen de raise_error. El filtro hace fallar count(*), que no lee ninguna columna; las
+    columnas hacen fallar un SELECT aunque el optimizador quitara el filtro. No lee ninguna tabla, así que falla
+    igual con el hecho vacío. Los comentarios se declaran en la lista de columnas porque la vista normal los hereda
+    de las tablas: así DESCRIBE es idéntico en los dos estados y un cliente no ve un esquema distinto.
+    """
+    error = "raise_error('" + mensaje.replace("'", "") + "')"
+    descritas = _describir_consulta(vista, entorno)
+    lista = ",\n    ".join(
+        nombre + (" COMMENT '" + comentario.replace("\\", "\\\\").replace("'", "\\'") + "'" if comentario else "")
+        for nombre, _, comentario in descritas
+    )
+    columnas = ",\n       ".join(f"CAST({error} AS {tipo}) AS {nombre}" for nombre, tipo, _ in descritas)
+    base_bi = _entorno(entorno).base_bi
+    return (f"CREATE OR REPLACE VIEW {base_bi}.{vista} (\n    {lista}\n) AS\n"
+            f"SELECT {columnas}\nFROM (SELECT 1) t WHERE {error} IS NULL")
+
+
+def vista_normal(vista: str, entorno: str | Entorno) -> str:
+    """El CREATE OR REPLACE VIEW de la vista con su consulta de sql/bi/."""
+    return f"CREATE OR REPLACE VIEW {_entorno(entorno).base_bi}.{vista} AS {consulta_bi(vista, entorno)}"
 
 
 @dataclass

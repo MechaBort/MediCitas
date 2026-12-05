@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-05, al cerrar la Etapa 7.
+**Última actualización:** 2026-12-05, al cerrar la Etapa 8.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -18,8 +18,9 @@ Lee en este orden antes de proponer o escribir nada:
    original.
 4. `docs/etapa2/guia-estudio-etapas-0-4.md`: la explicación en lenguaje sencillo de lo construido.
 5. `docs/etapa2/modelo-dimensional.md`: la estrella del warehouse.
-6. `docs/etapa2/transformacion.md`: cómo se valida, se fusiona y se carga cada lote; y `docs/etapa2/scd2.md`: las
-   versiones de `dim_profesional` (Etapa 7).
+6. `docs/etapa2/transformacion.md`: cómo se valida, se fusiona y se carga cada lote; `docs/etapa2/scd2.md`: las
+   versiones de `dim_profesional` (Etapa 7); y `docs/etapa2/publicacion-recuperacion.md`: la compuerta, la
+   publicación por particiones y la recuperación (Etapa 8).
 7. `docs/etapa2/cambios-oltp.md` y `docs/etapa2/extraccion.md`: el contrato del OLTP y la extracción.
 8. El código de `olap/medicitas_olap/` y sus pruebas en `olap/tests/`. Los docstrings explican el porqué de cada
    decisión.
@@ -43,13 +44,26 @@ y `docs/etapa2/ESTADO.md`"*.
 | 5 | Catálogo y modelo dimensional | Emmanuel | Hecha | #9 |
 | 6 | Transformación y carga inicial al warehouse | Emmanuel | Hecha | #10 |
 | 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha (falta el PR) | |
-| 8 | Publicación recuperable con compuerta | Sebastián | **Siguiente** | |
-| 9 | DAG de Airflow | Emmanuel | Pendiente | |
+| 8 | Publicación recuperable con compuerta | Sebastián | Hecha (falta el PR) | |
+| 9 | DAG de Airflow | Emmanuel | **Siguiente** | |
 | 10 | Indicadores y conjunto de control | Emmanuel | Pendiente | |
 | 11 | Superset | Fabricio | Pendiente | |
 | 12 | Rendimiento | Emmanuel | Pendiente | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 8:**
+- **Pruebas pytest:** 107 pasan y 1 se salta, en 21 min 18 s, con la pila aislada `mc-pub` (base, metastore y Thrift;
+  todo `tests/`, incluido `test_catalogo.py`). Son las 99 anteriores y 9 nuevas en `test_publicacion.py`. La que se
+  salta es `test_bloqueo_persiste_tras_reinicio`, que corre aparte.
+- **Reinicio (CA1/CA4):** `COMPOSE_PROJECT_NAME=mc-pub scripts/etapa2/reinicio-ca1.sh`, en verde. Tras reiniciar
+  `hive-metastore` y `spark-thrift`, `bi` sigue bloqueada (también después de `catalogo.crear()`) y `recuperar` da
+  COMPLETADA sin perder citas.
+- **Regenerados:** `matriz-trazabilidad.md`, `evidencias/junit-olap.xml` y `diccionario-warehouse.md`
+  (`meta_carga` particionada y `meta_ejecucion` nueva). Diagrama nuevo: `diagramas/etapa2-publicacion.drawio`.
+- **No se corrió** la carga inicial real con el protocolo nuevo sobre la pila principal: la hará el DAG (Etapa 9).
+  Una pila con el catálogo de la Etapa 7 necesita `scripts/etapa2/limpiar.sh` antes (cambió `meta_carga`).
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
 
 **Verificación al cerrar la Etapa 7:**
 - **Pruebas pytest:** 97/97 en 23 min 45 s, en el proyecto aislado `mc-scd2` (`tests/unit` y `tests/integracion`,
@@ -58,8 +72,7 @@ y `docs/etapa2/ESTADO.md`"*.
 - **E2E:** cita A, nueva especialidad en el OLTP, cita B: A queda en la versión 1900, B en la versión nueva;
   cancelar A no la mueve y repetir el cambio no crea una tercera versión.
 - **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
-- **Pendiente:** regenerar `matriz-trazabilidad.md` y `evidencias/junit-olap.xml` con `scripts/etapa2/pruebas.sh`
-  sobre la pila completa (incluye `test_catalogo.py`).
+- La matriz y `evidencias/junit-olap.xml` se regeneraron al cerrar la Etapa 8.
 
 **Verificación al cerrar la Etapa 6:**
 - **Pruebas pytest:** 90/90 (`scripts/etapa2/pruebas.sh`, 6 min 39 s): las 63 anteriores y 27 nuevas, 24 unitarias y
@@ -113,19 +126,21 @@ corren con `docker compose exec airflow-scheduler python -m medicitas_olap <coma
 
 | Módulo | Para qué sirve | Interfaz pública |
 |---|---|---|
-| `config` | Rutas y bases | `ENTORNOS["principal" \| "perf"]` → `Entorno(nombre, base_hive, raiz)` con `.raw`, `.staging` y `.dir_base`; `.ruta_staging(pub, tabla, particion="")` → `staging/p000017/tabla[/particion]` y `.ruta_publicada(pub, tabla, particion="")` → `<dir_base>/tabla[/particion]/v000017`; `nombre_publicacion(17) -> "p000017"` y `nombre_version(17) -> "v000017"`; `BASE_BI = "bi"`; `uri(ruta)` antepone `file:` |
+| `config` | Rutas y bases | `ENTORNOS["principal" \| "perf"]` → `Entorno(nombre, base_hive, raiz, base_bi="bi")` (perf usa `bi_perf`) con `.raw`, `.staging` y `.dir_base`; `.ruta_staging(pub, tabla, particion="")` → `staging/p000017/tabla[/particion]` y `.ruta_publicada(pub, tabla, particion="")` → `<dir_base>/tabla[/particion]/v000017`; `nombre_publicacion(17) -> "p000017"` y `nombre_version(17) -> "v000017"`; `BASE_BI` (= `"bi"`); `uri(ruta)` antepone `file:` |
 | `sesion` | Sesión Spark de los jobs | `crear_sesion(app) -> SparkSession`: modo local, Hive habilitado y configuración de `olap/conf/spark/` (UTC, sin caché de relaciones) |
 | `thrift` | SQL contra el Spark Thrift Server (PyHive) | `ejecutar(sql, base="default") -> None` para DDL y ALTER; `consultar(sql, base="default") -> list[tuple]`. Cada llamada abre una sesión **nueva** |
-| `catalogo` | Catálogo Hive y lectura del DDL (`sql/ddl/*.sql`, dentro del paquete) | `crear(entorno=None)` crea las bases y las 8 tablas en `wh` y `wh_perf`, idempotente: primero la carpeta, después el DDL por Thrift. `tablas()`, `columnas(tabla) -> [(nombre, TIPO)]` y `particion(tabla)` leen el DDL, sin servicios. `describir(tabla, base) -> Descripcion(columnas, particion, detalle)` lee el metastore. `diccionario(entorno) -> str`. Las vistas `bi` (y `columnas_bi`) llegan en la Etapa 8 |
+| `catalogo` | Catálogo Hive y lectura del DDL (`sql/ddl/*.sql`, dentro del paquete) | `crear(entorno=None)` (nombre o `Entorno`) crea en cada entorno sus dos bases, las 9 tablas y las vistas `bi`, idempotente: primero la carpeta, después el DDL por Thrift; las vistas con `IF NOT EXISTS`, para no abrir una compuerta cerrada al arrancar. `tablas()`, `columnas(tabla) -> [(nombre, TIPO)]` y `particion(tabla)` leen el DDL, sin servicios. `describir(tabla, base) -> Descripcion(columnas, particion, detalle)` lee el metastore. `diccionario(entorno) -> str`. Vistas `bi` (Etapa 8): `vistas()`, `consulta_bi(vista, entorno)` (el SELECT de `sql/bi/<vista>.sql`), `columnas_bi(vista, entorno) -> [(nombre, tipo)]` (por `DESCRIBE QUERY`: la única fuente de sus columnas), `vista_normal(vista, entorno)` y `vista_bloqueada(vista, entorno, mensaje)` (mismo `DESCRIBE`, toda consulta falla) |
 | `transformacion.claves` | Claves sustitutas deterministas | `sk(*cols) -> Column` = `xxhash64(concat_ws('\|', …))`, con un marcador para los nulos; `validar_unicidad_sk(df, sk, clave)` lanza `ColisionSK`; `validar_unicidad([(nombre, df, sk, clave), …])` hace lo mismo con varias tablas en una sola consulta |
 | `transformacion.dimensiones` | Dimensiones (Spark) | `DIMENSIONES["clinica" \| "servicio" \| "profesional"]` → `Dimension(tabla, clave, sk, pendientes, scd2)`; `alinear(df, tabla)` (columnas y tipos del DDL); `construir_scd1(instantanea, previa, clave_natural, sk, expresion=None)` (SCD tipo 1 de clínica y servicio; `expresion` es una SK que no sale solo de la clave, y desde la Etapa 7 nadie la pasa); `miembros_inferidos(claves_faltantes, dim)`; `rango_fechas(df, columnas)`; `dim_fecha(spark, desde, hasta)`; `clave_fecha(fecha) -> yyyymmdd`; `dim_estado(spark)`; `ESTADOS` |
 | `transformacion.validacion` | Validación y cuarentena | `validar_citas(crudas, dims) -> (validas, rechazadas)`: tipa con `try_cast` y pone el primer motivo que falla (tabla en [`transformacion.md`](transformacion.md#3-validación-y-cuarentena)); `validar_dimension(crudas, entidad, tabla, clave, marcas_de_tiempo=()) -> (validas, rechazadas)` (`marcas_de_tiempo`: campos que la tabla no guarda pero hacen falta, obligatorios y TIMESTAMP; profesionales pasa `cambio_en`); `a_cuarentena(...)` deja cualquier rechazo con las columnas de `wh.cuarentena`; clases `INVALIDO` y `CONFLICTO` |
 | `transformacion.hechos` | Normalización al hecho | `normalizar(validas, dim_clinica) -> DataFrame` con las columnas de `fact_cita` (fechas locales por clínica, SK de las dimensiones, banderas de estado, `hash_contenido`); `profesional_sk` sale vacía; `asignar_profesional_sk(hechos, dim_profesional)` la llena con la versión vigente al crear la cita (`vigente_desde ≤ creada_en_utc < vigente_hasta`); `hash_contenido()` |
-| `transformacion.scd2` | SCD tipo 2 de `dim_profesional` (Etapa 7) | `instantaneas(validas)` (una fila por profesional y lote, con `atributos_hash`); `fusionar(previa, instantaneas) -> ResultadoSCD2(dim, nuevas_versiones[profesional_id, vigente_desde])`; `validar_vigencias(dim)` y `validar_asociacion(hechos)` lanzan `VigenciaInvalida`. Detalle en [`scd2.md`](scd2.md) |
+| `transformacion.scd2` | SCD tipo 2 de `dim_profesional` (Etapa 7) | `instantaneas(validas)` (una fila por profesional y lote, con `atributos_hash`); `fusionar(previa, instantaneas) -> ResultadoSCD2(dim, nuevas_versiones[profesional_id, vigente_desde])`; `validar_vigencias(dim)` y `validar_asociacion(hechos)` lanzan `VigenciaInvalida` (desde la Etapa 8 las usa `publicacion.validar_staging`). Detalle en [`scd2.md`](scd2.md) |
 | `transformacion.fusion` | Orden total por `(version, hash_contenido)` | `deduplicar(entrantes) -> Deduplicacion(unicas, duplicados, obsoletos, conflictos)`; `resolver(unicas, existentes) -> Resolucion(ganadoras, sin_cambio, obsoletas, conflictos, desplazadas, particiones)`; `reconstruir_particiones(existentes, ganadoras, particiones)`; `reemplazar_particiones(fact, nuevas, particiones)`; `particiones_reasociadas(existentes, nuevas_versiones) -> [mes]` (meses publicados con citas que una versión nueva del profesional obliga a reasociar) |
-| `transformacion.ejecutar` | La corrida completa | `aplicar(spark, citas_crudas, dims_crudas, previo: Estado) -> Resultado(fact, particiones, dimensiones, cuarentena, conteos)`, sin E/S (las particiones son las de las citas ganadoras más las reasociadas por el SCD2); `transformar(spark, control, run_id, entorno, lotes=None) -> publicacion_id \| None`: lee los lotes pendientes y el estado publicado, escribe `staging/pNNNNNN/` y deja la publicación PREPARADA. `Estado.vacio(spark)` y `Estado.leer(spark, base)`; `publicado(previo, resultado)` (estado después de publicar, para las pruebas) |
+| `transformacion.ejecutar` | La corrida completa | `aplicar(spark, citas_crudas, dims_crudas, previo: Estado) -> Resultado(fact, particiones, dimensiones, cuarentena, conteos)`, sin E/S (las particiones son las de las citas ganadoras más las reasociadas por el SCD2); `transformar(spark, control, run_id, entorno, lotes=None) -> publicacion_id \| None`: lee los lotes pendientes y el estado publicado, escribe `staging/pNNNNNN/` y deja la publicación en PREPARANDO (desde la Etapa 8 no valida SK ni SCD2: lo hace `validar_staging` sobre lo escrito). `Estado.vacio(spark)` y `Estado.leer(spark, base)`; `publicado(previo, resultado)` (estado después de publicar, para las pruebas) |
 | `inyeccion` | Lotes armados a mano | `inyectar_lote(dir_jsonl, control, run_id, raiz_raw, modo="inyeccion") -> lote_id`: copia `<entidad>.jsonl` sin interpretarlo, escribe el manifiesto y deja el lote LISTO sin mover el punto de control. `citas.jsonl` es obligatorio |
-| `publicacion` | Publicación **mínima y temporal** | `publicar_minimo(control, entorno, publicacion=None) -> publicacion_id`: mueve cada carpeta de staging a su versión y cambia la ubicación en el metastore. Sin compuerta ni recuperación: la Etapa 8 la reemplaza |
+| `publicacion` | Publicación con compuerta (Etapa 8) | `validar_staging(spark, control, entorno, pub)` (Spark; PREPARADA, o FALLIDA y lanza `ValidacionFallida`); `publicar(control, entorno, pub=None) -> pub` = `cerrar_compuerta` + `aplicar_particiones` + `verificar_y_abrir`; `limpiar_versiones(entorno, conservar=3) -> [Path]`; además `descartar`, `bloquear_vistas`, `abrir_vistas`, `drenar`, `apuntar`, `recontar` y `registrar_meta`. Puntos de falla `publicacion.tras_primera_particion` y `publicacion.antes_abrir`. Detalle en [`publicacion-recuperacion.md`](publicacion-recuperacion.md) |
+| `recuperacion` | Recuperación (Etapa 8) | `recuperar(control, entorno) -> "NADA" \| "COMPLETADA" \| "REVERTIDA" \| "DESCARTADA"`; `staging_integro(control, entorno, pub)`; `revertir(control, entorno, pub)` |
+| `superset_cache` | Caché de Superset (Etapa 8) | `invalidar() -> int`: login de `svc_etl`, CSRF y `POST /api/v1/cachekey/invalidate` con los datasets de `bi`. Sin `SUPERSET_URL` no hace nada |
 | `ctl` | Base de control (`olap-db`, base `medicitas_ctl`, esquema `ctl`) | `migrar(dsn, esquema)`; clase `Control(dsn, esquema)`, detallada debajo |
 | `bloqueo` | Una sola corrida a la vez | `with exclusion_etl(control):` lanza `EjecucionSolapada` si otra corrida tiene el bloqueo |
 | `fallas` | Fallas inyectadas para las pruebas | `punto_de_falla(nombre)`: falla solo con `MEDICITAS_PERMITIR_FALLAS=1` y `MEDICITAS_FALLA=nombre` |
@@ -146,7 +161,9 @@ Métodos de `Control`:
 - **Publicación (Etapa 6):** `crear_publicacion(run_id, lotes) -> id` (PREPARANDO; lanza `PublicacionEnCurso` si ya
   hay otra abierta), `publicacion(id)`, `publicacion_en_curso()`, `estado_publicacion(id, estado)`,
   `registrar_particion(pub, tabla, particion, anterior, nueva, filas)` (PENDIENTE), `marcar_particion(pub, tabla,
-  particion, estado)`, `particiones(pub)` y `marcar_lotes_aplicados(pub)`.
+  particion, estado)`, `particiones(pub)` y `marcar_lotes_aplicados(pub)`. Etapa 8: `ubicaciones_vigentes(tabla) ->
+  {particion: ubicacion}` (la de la última publicación COMPLETADA), `anotar_anterior(pub, tabla, particion,
+  anterior)`, `lotes_de(pub)` y `metricas(run_id)`.
 - **Métricas:** `registrar_metrica(run_id, tarea, conteos, inicio, fin, estado, intento=1, detalle=None)`.
 
 Las tablas de control son `checkpoint`, `lote`, `publicacion`, `publicacion_particion`, `ejecucion`, `metrica_tarea` y
@@ -155,13 +172,16 @@ Las tablas de control son `checkpoint`, `lote`, `publicacion`, `publicacion_part
 Comandos del CLI (`python -m medicitas_olap ...`): `inicializar` (lo usa `olap-init`), `ctl --migrar`,
 `catalogo --crear`, `diccionario [--entorno]`, `extraer --modo inicial|incremental [--run-id]`,
 `validar-crudo [--lote N] [--run-id]`, `transformar [--entorno] [--lotes 1,2] [--run-id]`,
-`publicar [--entorno] [--publicacion N]`, `inyectar DIRECTORIO [--modo inyeccion|perf] [--entorno] [--run-id]` y
+`validar-staging [--entorno]`, `publicar [--entorno] [--publicacion N]`, `recuperar [--entorno]`,
+`limpiar-versiones [--entorno] [--conservar 3]`, `inyectar DIRECTORIO [--modo inyeccion|perf] [--entorno] [--run-id]` y
 `humo ...`.
 
 El warehouse (Etapa 5) es la estrella de [`modelo-dimensional.md`](modelo-dimensional.md):
 - **las tablas:** `fact_cita`, que está particionada por `mes_atencion`; `dim_clinica`, `dim_servicio`,
-  `dim_profesional`, `dim_fecha` y `dim_estado`; `cuarentena`, particionada por `lote`; y `meta_carga`;
-- **su estado:** desde la Etapa 6 están cargadas con el lote inicial, salvo `meta_carga`, que llena la Etapa 8. Cada
+  `dim_profesional`, `dim_fecha` y `dim_estado`; `cuarentena`, particionada por `lote`; y `meta_carga` y
+  `meta_ejecucion`, particionadas por `publicacion_id` (Etapa 8);
+- **las vistas `bi`** (Etapa 8, `olap/medicitas_olap/sql/bi/`): `v_citas`, `v_ultima_carga` y `v_calidad`;
+- **su estado:** desde la Etapa 6 están cargadas con el lote inicial; `meta_carga` se llena desde la Etapa 8. Cada
   partición y cada dimensión vive en una carpeta de versión, `…/wh.db/fact_cita/mes_atencion=2025-03/v000001`, y el
   metastore apunta a ella.
 
@@ -188,7 +208,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Base `medicitas_ctl_test` para las pruebas | Fixture `control`: un esquema temporal por prueba, que se borra al terminar | No requiere permiso para crear bases |
 | `extraer(run_id, modo)` | `extraer(spark, control, run_id, modo, raiz_raw, oltp_dsn, al_cortar=None)` | Inyectar dependencias permite probarlo con una base y una carpeta temporales |
 | DDL en `olap/sql/ddl/{00_bases,10_dimensiones,20_hechos,30_meta}.sql` | `olap/medicitas_olap/sql/ddl/{10_dimensiones,20_hechos,30_meta}.sql`; las bases siguen en `catalogo.BASES` | La imagen solo instala el paquete (misma razón que las migraciones de `ctl`) |
-| `catalogo.columnas_bi(vista)` en la Etapa 5 | Pasa a la Etapa 8. En la 5 está `catalogo.columnas(tabla)`, que lee el DDL; `columnas_bi` seguirá el mismo patrón | Las vistas `bi` se crean en la Etapa 8 |
+| `catalogo.columnas_bi(vista)` en la Etapa 5 | Llegó en la Etapa 8 y no lee un DDL: le pregunta a Spark (`DESCRIBE QUERY`) qué produce el SELECT de `sql/bi/<vista>.sql` | Las vistas `bi` se crean en la Etapa 8; así sus columnas nunca se desalinean de la consulta |
 | `fact_cita` con `fecha_atencion` y `fecha_creacion` | Además `fecha_atencion_sk` y `fecha_creacion_sk` (yyyymmdd) | Los dos roles de `dim_fecha` se unen por clave |
 | `dim_fecha` y `dim_estado` "con datos" | Se **construyen** con `dimensiones.dim_fecha` y `dim_estado`, pero se escriben en la Etapa 6, junto con las demás dimensiones | Esta etapa no escribe datos: la escritura pasa por staging y publicación |
 | Reproceso por `meses` en la Etapa 6 | Pasa a la Etapa 9, junto con el parámetro del DAG | Decisión del responsable: la Etapa 6 ya era grande, y el reproceso solo tiene sentido con el DAG |
@@ -199,8 +219,15 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | `publicacion_particion.ubicacion_anterior` al preparar | Se registra vacía; `ubicacion_nueva` ya es la ruta final `…/vNNNNNN` | La anota la Etapa 8, que es la que mueve con bitácora |
 | Diagrama del flujo de transformación | No se hizo | Decisión del responsable: no hacía falta para esta etapa |
 | Etapa 7 a cargo de Emmanuel | La hizo Sebastián, sobre el código de Emmanuel (Emmanuel va como coautor del commit) | Decisión del equipo para avanzar |
-| Validaciones SCD2 en `publicacion.validar_staging` | Viven en `scd2.py` (`validar_vigencias`, `validar_asociacion`) y las llama `ejecutar.aplicar` | `validar_staging` es de la Etapa 8, que solo tiene que llamarlas |
-| `bi.v_citas` con `profesional_nombre` (actual) y `especialidades_al_crear` (histórica) en la Etapa 7 | Pasa a la Etapa 8 | Las vistas `bi` se crean en la Etapa 8 |
+| Validaciones SCD2 en `publicacion.validar_staging` | En la Etapa 7 las llamaba `ejecutar.aplicar`; desde la Etapa 8 las llama `validar_staging`, sobre lo escrito, junto con la unicidad de las SK | Valida los archivos que se van a publicar, no el cálculo en memoria; y la transformación quedó más liviana |
+| `bi.v_citas` con `profesional_nombre` (actual) y `especialidades_al_crear` (histórica) en la Etapa 7 | Se hizo en la Etapa 8 | Las vistas `bi` se crean en la Etapa 8 |
+| `validar_staging(pub)`, `cerrar_compuerta(pub)`, … con un solo argumento | Reciben además `control` y `entorno` (y `spark` la validación) | Inyectar dependencias, como en `extraer` y `transformar`: las pruebas usan bases Hive y esquemas de control propios |
+| `transformar` deja la publicación PREPARADA | La deja en PREPARANDO; `validar_staging` la pasa a PREPARADA | El plan dice que la publicación queda PREPARADA "si todo pasa" en `validar_staging` |
+| `wh.meta_carga` sin particiones | `meta_carga` y la nueva `meta_ejecucion` se particionan por `publicacion_id` y se escriben con `pyarrow` | Thrift monta el volumen de solo lectura y no puede hacer `INSERT`; así cada publicación agrega su carpeta sin reescribir las anteriores. **Una pila con el catálogo de la Etapa 7 necesita `scripts/etapa2/limpiar.sh`** (la tabla vieja no se reemplaza con `IF NOT EXISTS`) |
+| `bi` como única base de vistas | Cada `Entorno` tiene su `base_bi`: `bi`, `bi_perf` y una por prueba | Publicar en `wh_perf` no debe cerrar la compuerta de `bi`, y las pruebas no tocan las vistas reales |
+| `sql/bi/*.sql` en `olap/sql/bi/` | `olap/medicitas_olap/sql/bi/`, solo con el SELECT | Viajan dentro del paquete, como el DDL; la vista normal y la bloqueada salen del mismo archivo |
+| `validar_staging` con reglas de conservación "con la misma versión" | Conservación = toda cita publicada en un mes que se reemplaza sigue presente **y no retrocede** de versión | Distinguir "citas del lote" exigiría leer el crudo otra vez; que la versión no baje cubre el mismo riesgo |
+| Prueba de que fallan las pruebas antes de implementar (Etapa 8) | Se escribieron antes del código, pero no se corrieron en rojo | Sin `recuperacion.py` todas fallaban al importar, sin informar nada útil |
 | Prueba E2E del SCD2 "ejecutando el pipeline" | Cada corrida extrae del OLTP real, valida el lote y transforma; lo publicado se encadena en memoria con `ejecutar.publicado` | La publicación con compuerta es de la Etapa 8; lo que prueba la E2E son las fechas reales del OLTP |
 | `scd2.fusionar(previa, instantanea)` con la instantánea más reciente | Recibe una fila por profesional **y lote**, y abre versiones en orden de lote | Si una corrida aplica varios lotes, mirar solo el último perdería cambios intermedios, y reconstruir desde todo el crudo no daría lo mismo |
 
@@ -209,11 +236,9 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Pendiente | Dónde se resuelve |
 |---|---|
 | Reproceso por `meses` (`transformar` con un rango de meses en lugar de lotes) | Etapa 9 |
-| Reemplazar `publicacion.publicar_minimo` por el protocolo con compuerta, bitácora y recuperación, y llenar `meta_carga` | Etapa 8 |
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
-| `bi.v_citas` expone `profesional_id` y `profesional_nombre` de la versión actual (`es_actual`) y `especialidades_al_crear` de la versión del hecho | Etapa 8 |
-| `publicacion.validar_staging` llama `scd2.validar_vigencias` y `scd2.validar_asociacion` sobre lo que va a publicar | Etapa 8 |
-| `catalogo.columnas_bi(vista)` | Etapa 8 |
+| Probar `superset_cache.invalidar()` contra un Superset real, con el usuario `svc_etl` | Etapa 11 |
+| El DAG llama `recuperar` como primera tarea y `limpiar_versiones` como última | Etapa 9 |
 | Tarea `asegurar_catalogo` del DAG, que llama a `catalogo.crear()` | Etapa 9 |
 
 ## Problemas conocidos y cómo se resolvieron
@@ -281,37 +306,33 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 8 (publicación recuperable con compuerta)
+## Próximo paso: Etapa 9 (DAG de Airflow)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** `publicacion.validar_staging`, `cerrar_compuerta`, `aplicar_particiones`, `verificar_y_abrir` y
-  `limpiar_versiones`; `recuperacion.recuperar()`; `superset_cache.invalidar()`; las vistas `bi.*` con
-  `catalogo.columnas_bi`; `wh.meta_carga`; y `docs/etapa2/publicacion-recuperacion.md`.
-- **Dónde se engancha en lo que ya existe:**
-  - `publicacion.publicar_minimo` (Etapa 6) ya usa las rutas definitivas: mueve `staging/p000017/...` a
-    `.../v000017` con `os.rename` y cambia la ubicación en el metastore. La Etapa 8 cambia el **protocolo** alrededor
-    (compuerta, bitácora, recuperación), no las rutas.
-  - `ctl` ya tiene la bitácora por partición: `registrar_particion` (PENDIENTE), `marcar_particion` (MOVIDA,
-    APLICADA) y los estados de la publicación (PREPARANDO, PREPARADA, PUBLICANDO, COMPLETADA, FALLIDA).
-    `ubicacion_anterior` se registra vacía: la anota la Etapa 8 al mover.
-  - `validar_staging` debe llamar `claves.validar_unicidad`, `scd2.validar_vigencias` y `scd2.validar_asociacion`,
-    que ya existen.
-  - `bi.v_citas` debe exponer las dos vistas del profesional (ver [`scd2.md`](scd2.md)): `profesional_id` y
-    `profesional_nombre` de la versión actual (`es_actual`) y `especialidades_al_crear` de la versión a la que
-    apunta el hecho (`profesional_sk`).
-  - `scripts/etapa2/carga-inicial.sh` llama `olap publicar`: hay que apuntarlo al protocolo nuevo.
-- **Qué todavía no existe:** el DAG (Etapa 9) y Superset con datasets (Etapa 11). `superset_cache.invalidar()` no hace
-  nada si `SUPERSET_URL` está vacío.
-- **Para probar:** la compuerta y la recuperación necesitan la pila completa (Thrift, metastore y la base de control).
-  Correr las pruebas en un proyecto aislado (`docker compose -p <nombre> ...`) y bajarlo con `down -v` al terminar.
-- **Nombre de la rama:** `etapa2/08-publicacion`. La responsabilidad es de Sebastián.
+- **Qué produce:** `olap/dags/medicitas_etl.py`, `scripts/etapa2/ejecutar-dag.sh`, `docs/etapa2/dag.md` y las pruebas
+  `test_dag_estructura.py` (unitaria) y `test_dag.py` (integración, por la API REST v2 de Airflow).
+- **Qué ya existe para cada tarea:**
+  - `recuperar_publicacion`: `recuperacion.recuperar(control, entorno)` (o `python -m medicitas_olap recuperar`).
+  - `asegurar_catalogo`: `catalogo.crear()`. Crea las vistas con `IF NOT EXISTS`, así que no abre una compuerta
+    cerrada.
+  - `extraer`, `validar_lote_crudo` y `transformar`: los comandos del CLI, con `--run-id`.
+  - `validar_staging`: `python -m medicitas_olap validar-staging` (Spark). Si no hay publicación en PREPARANDO,
+    termina sin hacer nada.
+  - `cerrar_compuerta`, `aplicar_particiones` y `verificar_y_abrir`: funciones de `publicacion` que reciben
+    `(control, entorno, pub)`. La publicación en curso sale de `control.publicacion_en_curso()`; no hace falta XCom.
+    `publicacion.publicar` hace las tres juntas, con el bloqueo `exclusion_etl`.
+  - `limpiar_versiones`: `publicacion.limpiar_versiones(entorno, conservar=3)`.
+  - La falla para la demostración: `MEDICITAS_FALLA=publicacion.tras_primera_particion` deja la compuerta cerrada,
+    y la corrida siguiente la recupera (`recuperar` da COMPLETADA).
+- **Reproceso por meses:** sigue pendiente desde la Etapa 6 (`transformar` solo acepta lotes).
+- **Nombre de la rama:** `etapa2/09-dag`. La responsabilidad es de Emmanuel.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 8). Sigue exactamente el protocolo: crea
-> la rama `etapa2/08-publicacion` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 9). Sigue exactamente el protocolo: crea
+> la rama `etapa2/09-dag` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
 > `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el bloque *Resultado* del plan,
 > y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe
 > siempre en español.
