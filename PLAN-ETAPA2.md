@@ -21,13 +21,12 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5, #6, #9, #10, #11, #12, #13 y #14), Etapa 11 commiteada en `etapa2/11-superset` y Etapa 12 completada en
-> `etapa2/12-rendimiento` (pendiente commit/PR). De la Etapa 10 falta la revisión de los esperados por un segundo
-> integrante (R5). Siguiente: Etapa 13 (responsable: Fabricio). Antes de continuar, leer
-> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
-> plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
-> ya hecho, manda `ESTADO.md` (y el código).
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main`, Etapas 11–12
+> commiteadas en `etapa2/11-superset` y `etapa2/12-rendimiento`, y Etapa 13 completada en `etapa2/13-aceptacion`
+> (pendiente commit/PR). De la Etapa 10 falta la revisión de los esperados por un segundo integrante (R5). Siguiente:
+> Etapa 14 (responsable: Todos). Antes de continuar, leer [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo
+> construido de verdad, las desviaciones respecto a este plan, los pendientes heredados y las convenciones del equipo.
+> Cuando este plan y `ESTADO.md` no coincidan sobre algo ya hecho, manda `ESTADO.md` (y el código).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
@@ -1099,10 +1098,18 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 13: Suite de aceptación CA1–CA8, regresión y evidencias
 
+> **Resultado (hecho en `etapa2/13-aceptacion`, pendiente commit/PR).** Se implementaron `test_recorrido_api.py` (3/3
+> en verde: CA2 real vía gateway + Keycloak), `test_privacidad.py` (2/2 en verde: E2-10 sin PII en esquemas, crudo ni
+> logs de Airflow), `scripts/etapa2/test_red_superset.sh`, `scripts/etapa2/recursos.sh`, `scripts/etapa2/probar.sh` y
+> `docs/etapa2/pruebas.md`. Se amplió `reinicio-ca1.sh` con reinicio y verificación de Superset (en verde) y se corrió
+> la regresión aislada de la Etapa 1 (`regresion-etapa1.sh`, **167/167 en verde**). Queda pendiente correr
+> `scripts/etapa2/pruebas.sh` completo (~45 min) para regenerar `matriz-trazabilidad.md` con las 155 pruebas totales y
+> probar `probar.sh` en la máquina de otro integrante.
+
 **Requisitos:** CA1–CA8, R5, y la evidencia de R1–R4.
 
 **Pasos:**
-- [ ] **Paso 1: `test_recorrido_api.py`.** Usa `requests` contra el gateway y tokens de Keycloak por password grant, como `tests/integration/helpers.js`.
+- [x] **Paso 1: `test_recorrido_api.py`.** Usa `requests` contra el gateway y tokens de Keycloak por password grant, como `tests/integration/helpers.js`.
   - `test_crear_y_cancelar_desde_api_llega_al_warehouse` `req("CA2","E2-1","E2-2")`:
     1. Como `recepcion.sanjose` (contraseña `medicitas`), crear una cita futura en un día libre, con la idea de `freeDay` de `tests/integration/db.js`.
     2. Cancelarla.
@@ -1110,21 +1117,21 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
     4. El hecho queda `cancelada` con versión 2.
   - `test_desenlace_desde_api` `req("CA2")`: se prepara una cita pasada con `mc_owner`, porque la API no permite reservar en el pasado; luego `POST /appointments/:id/outcome`.
   - `test_reprogramacion_desde_api_concilia_identidades` `req("CA2","E2-8")`
-- [ ] **Paso 2: `test_privacidad.py`** `req("E2-10")`:
+- [x] **Paso 2: `test_privacidad.py`** `req("E2-10")`:
   - los esquemas del crudo y del catálogo no tienen columnas prohibidas;
   - una muestra de identificaciones y nombres de pacientes del seed no aparece en el crudo, en el warehouse ni en los logs de Airflow (`grep` sobre el volumen de logs).
-- [ ] **Paso 3: `test_red_superset.sh`** `req("E2-10")`, desde el host. Dentro de `superset`, `docker compose exec superset getent hosts db` falla, y lo mismo con `hive-metastore` y `olap-db`. `spark-thrift` sí resuelve.
-- [ ] **Paso 4: `reinicio-ca1.sh`** `req("CA1")`:
+- [x] **Paso 3: `test_red_superset.sh`** `req("E2-10")`, desde el host. Dentro de `superset`, `docker compose exec superset getent hosts db` falla, y lo mismo con `hive-metastore` y `olap-db`. `spark-thrift` sí resuelve.
+- [x] **Paso 4: `reinicio-ca1.sh`** `req("CA1")`:
   1. Guardar los conteos actuales.
   2. `docker compose restart spark-thrift hive-metastore superset`.
   3. `pytest -m post_reinicio`: las tablas son consultables por nombre en una sesión nueva, los conteos son iguales y el tablero existe con sus 4 gráficos.
   4. Incluye la variante con la compuerta cerrada (Etapa 8).
-- [ ] **Paso 5: `regresion-etapa1.sh`** `req("CA8")`:
+- [x] **Paso 5: `regresion-etapa1.sh`** `req("CA8")`:
   1. Levantar un **proyecto aislado**: `docker compose -p mc-ca8` con `DB_PORT=55432 KEYCLOAK_PORT=58080 APP_PORT=53000`, solo con los servicios OLTP (incluye la migración de la Etapa 2, porque `06` está en `db/sql`).
   2. Ejecutar la suite completa con `--profile test run --rm tests`, y además, de forma explícita, `appointments`, `appointment-reschedule`, `auth` y `tenant-isolation`.
   3. `down -v`.
   4. Guardar la salida en `docs/etapa2/evidencias/regresion-etapa1.txt`.
-- [ ] **Paso 6: `probar.sh`, el comando único del evaluador:**
+- [x] **Paso 6: `probar.sh`, el comando único del evaluador:**
   1. `down -v` y `up --build -d`, esperando a que todo esté sano.
   2. Pruebas unitarias.
   3. `control.sh`.
@@ -1134,7 +1141,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   7. `matriz.py --write`.
   8. Exportar a `docs/etapa2/evidencias/`: JUnit, `ctl.ejecucion` y `ctl.metrica_tarea` en Markdown, logs relevantes y `recursos.sh` (`docker stats`).
 - [ ] **Paso 7:** ejecutar `probar.sh` desde cero **en la máquina de otro integrante**, para comprobar la reproducibilidad (R9), y corregir lo que falle.
-- [ ] **Paso 8:** escribir `pruebas.md` con una ficha por prueba: requisitos, preparación, resultado esperado y obtenido. Las fichas se generan desde los docstrings. Revisar que la matriz no deje ningún E2, CA o SCD2 sin cubrir.
+- [x] **Paso 8:** escribir `pruebas.md` con una ficha por prueba: requisitos, preparación, resultado esperado y obtenido. Las fichas se generan desde los docstrings. Revisar que la matriz no deje ningún E2, CA o SCD2 sin cubrir.
 - [ ] **Paso 9:** commit `test(olap): suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias`.
 
 ## Etapa 14: Documentación final, diagrama, video, declaración de IA y entrega

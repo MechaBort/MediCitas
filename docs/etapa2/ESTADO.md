@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-06, al completar la Etapa 12 (Datos de rendimiento y optimización medida) en la rama `etapa2/12-rendimiento`.
+**Última actualización:** 2026-12-06, al completar la Etapa 13 (Suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias) en la rama `etapa2/13-aceptacion`.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -49,9 +49,17 @@ y `docs/etapa2/ESTADO.md`"*.
 | 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
 | 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
 | 11 | Superset | Fabricio | Hecha (en `etapa2/11-superset`, pendiente PR) | |
-| 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha (en `etapa2/12-rendimiento`, pendiente commit/PR) | |
-| 13 | Suite de aceptación | Fabricio | **Siguiente** | |
-| 14 | Documentación, video y entrega | Todos | Pendiente | |
+| 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha (en `etapa2/12-rendimiento`, pendiente PR) | |
+| 13 | Suite de aceptación | Fabricio | Hecha (en `etapa2/13-aceptacion`, pendiente commit/PR) | |
+| 14 | Documentación, video y entrega | Todos | **Siguiente** | |
+
+**Verificación al cerrar la Etapa 13:**
+- **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
+- **Privacidad (E2-10):** `tests/integracion/test_privacidad.py` 2/2 en verde (sin columnas prohibidas ni identificaciones de pacientes en crudo, warehouse ni logs de Airflow) y `scripts/etapa2/test_red_superset.sh` en verde (`superset` no resuelve `db`, `hive-metastore` ni `olap-db`; sí resuelve `spark-thrift`).
+- **Reinicio (CA1/CA4):** `scripts/etapa2/reinicio-ca1.sh` en verde tras reiniciar `hive-metastore`, `spark-thrift` y `superset` (el bloqueo sobrevive, `recuperar` completa la publicación y Superset conserva su configuración y RLS).
+- **Regresión aislada de la Etapa 1 (CA8):** `scripts/etapa2/regresion-etapa1.sh` en proyecto aislado `mc-ca8`: **167/167 pasan, 0 fallan, 0 saltadas** (`docs/etapa2/evidencias/regresion-etapa1.txt`).
+- **Evidencias y comando único:** creados `scripts/etapa2/probar.sh`, `scripts/etapa2/recursos.sh`, `docs/etapa2/pruebas.md` y exportadas `evidencias/{recursos.txt,regresion-etapa1.txt,ctl-ejecuciones.txt,ctl-metricas.txt}`.
+- **Pendiente antes de entrega final:** correr `scripts/etapa2/pruebas.sh` completo (sin filtros, ~45 min) para regenerar `matriz-trazabilidad.md` y `junit-olap.xml` incluyendo las 17 pruebas nuevas de las Etapas 11–13 (155 pruebas en total).
 
 **Verificación al cerrar la Etapa 12:**
 - **Pruebas unitarias (`test_generador.py`):** 2/2 pasan en 11.44 s (`test_generador_determinista` y `test_variantes_equivalentes`).
@@ -369,17 +377,17 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 13 (Suite de aceptación CA1–CA8, regresión y evidencias)
+## Próximo paso: Etapa 14 (Documentación final, diagrama, video, declaración de IA y entrega)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** `olap/tests/integracion/test_aceptacion_ca2.py` (CA2 real a través de la API HTTP con token de Keycloak: crear, cancelar y reprogramar una cita → ejecutar DAG → verificar `bi.v_citas` y conciliación de `cita_origen_id`), `scripts/etapa2/probar.sh` (orquestador completo de CA1–CA8 + regresión Etapa 1 + `reinicio-ca1.sh` + `recursos.sh`), `docs/etapa2/pruebas.md` y la regeneración completa de `docs/etapa2/matriz-trazabilidad.md` y `docs/etapa2/evidencias/junit-olap.xml`.
-- **Nombre de la rama:** `etapa2/13-aceptacion`. La responsabilidad es de Fabricio.
+- **Qué produce:** actualización del `README.md` raíz con sección "Etapa 2", revisión de cobertura de `docs/etapa2/` contra §7.2, sección "Etapa 2" en `Uso_de_IA.md`, guion del video de hasta 10 minutos (`docs/etapa2/guion-video.md`), actualización de `LINK_VIDEO.md` y revisión final de `diagramas/etapa2-arquitectura.drawio`.
+- **Nombre de la rama:** `etapa2/14-entrega`. Responsabilidad: Todos.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 13). Sigue exactamente el protocolo: crea
-> la rama `etapa2/13-aceptacion`, escribe primero las pruebas y velas fallar, implementa, corre la suite completa y
-> actualiza la documentación, `ESTADO.md` y el bloque *Resultado* del plan. No hagas commits ni pushes. Escribe
-> siempre en español.
+> `PLAN-ETAPA2.md` (Etapa 14). Crea la rama `etapa2/14-entrega`, completa la documentación final (`README.md`,
+> `Uso_de_IA.md`, `docs/etapa2/guion-video.md` y revisión de §7.2), actualiza `ESTADO.md` y el bloque *Resultado* del
+> plan, y detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe siempre en
+> español.

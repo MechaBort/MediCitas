@@ -13,6 +13,17 @@ set -Eeuo pipefail
 cd "$(dirname "$0")/../.."
 source scripts/etapa2/lib.sh
 
+if [[ "${1:-}" == "--rapido" ]]; then
+    CLINICAS="${CLINICAS:-3}"
+    PROFESIONALES="${PROFESIONALES:-4}"
+    MESES="${MESES:-12}"
+    CITAS_DIA="${CITAS_DIA:-4}"
+    DIAS_MES="${DIAS_MES:-10}"
+    REPETICIONES="${REPETICIONES:-3}"
+    DESDE="${DESDE:-2023-04}"
+    HASTA="${HASTA:-2023-06}"
+fi
+
 SEMILLA="${SEMILLA:-42}"
 CLINICAS="${CLINICAS:-5}"
 PROFESIONALES="${PROFESIONALES:-12}"

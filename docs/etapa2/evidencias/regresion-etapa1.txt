@@ -1,0 +1,472 @@
+ Image mc-ca8-clinical Building 
+ Image mc-ca8-agenda Building 
+ Image mc-ca8-admin Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.54kB done
+#1 DONE 0.0s
+
+#2 [clinical internal] load build definition from Dockerfile
+#2 transferring dockerfile: 854B 0.0s done
+#2 DONE 0.0s
+
+#3 [agenda internal] load build definition from Dockerfile
+#3 transferring dockerfile: 840B 0.0s done
+#3 DONE 0.0s
+
+#4 [admin internal] load build definition from Dockerfile
+#4 transferring dockerfile: 833B 0.0s done
+#4 DONE 0.0s
+
+#5 [admin internal] load metadata for docker.io/library/node:24-alpine
+#5 DONE 0.8s
+
+#6 [agenda internal] load .dockerignore
+#6 transferring context: 352B done
+#6 DONE 0.0s
+
+#7 [clinical 1/9] FROM docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
+#7 resolve docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 0.0s done
+#7 DONE 0.0s
+
+#8 [clinical internal] load build context
+#8 transferring context: 92.63kB 0.1s done
+#8 DONE 0.1s
+
+#9 [admin internal] load build context
+#9 transferring context: 100.47kB 0.1s done
+#9 DONE 0.2s
+
+#10 [agenda internal] load build context
+#10 transferring context: 140.50kB 0.2s done
+#10 DONE 0.2s
+
+#11 [clinical 6/9] RUN npm ci --omit=dev --workspace services/clinical
+#11 CACHED
+
+#12 [clinical 3/9] COPY package.json package-lock.json ./
+#12 CACHED
+
+#13 [clinical 5/9] COPY services/clinical/package.json services/clinical/
+#13 CACHED
+
+#14 [clinical 4/9] COPY packages/common/package.json packages/common/
+#14 CACHED
+
+#15 [clinical 8/9] COPY services/clinical/src services/clinical/src
+#15 CACHED
+
+#16 [clinical 7/9] COPY packages/common/src packages/common/src
+#16 CACHED
+
+#17 [clinical 9/9] WORKDIR /app/services/clinical
+#17 CACHED
+
+#18 [admin 4/9] COPY packages/common/package.json packages/common/
+#18 CACHED
+
+#19 [admin 6/9] RUN npm ci --omit=dev --workspace services/admin
+#19 CACHED
+
+#20 [admin 5/9] COPY services/admin/package.json services/admin/
+#20 CACHED
+
+#21 [admin 3/9] COPY package.json package-lock.json ./
+#21 CACHED
+
+#22 [admin 8/9] COPY services/admin/src services/admin/src
+#22 CACHED
+
+#23 [admin 7/9] COPY packages/common/src packages/common/src
+#23 CACHED
+
+#24 [admin 9/9] WORKDIR /app/services/admin
+#24 CACHED
+
+#25 [agenda 5/9] COPY services/agenda/package.json services/agenda/
+#25 CACHED
+
+#26 [agenda 4/9] COPY packages/common/package.json packages/common/
+#26 CACHED
+
+#27 [agenda 3/9] COPY package.json package-lock.json ./
+#27 CACHED
+
+#28 [agenda 2/9] WORKDIR /app
+#28 CACHED
+
+#29 [agenda 8/9] COPY services/agenda/src services/agenda/src
+#29 CACHED
+
+#30 [agenda 6/9] RUN npm ci --omit=dev --workspace services/agenda
+#30 CACHED
+
+#31 [agenda 7/9] COPY packages/common/src packages/common/src
+#31 CACHED
+
+#32 [agenda 9/9] WORKDIR /app/services/agenda
+#32 CACHED
+
+#33 [admin] exporting to image
+#33 exporting layers done
+#33 exporting manifest sha256:f1d9952dd704d98fb85ec0cf269e2d48dbd83aa6fbddd2ff0a646e3312598da1 0.0s done
+#33 exporting config sha256:661324f0fadb138f39a9215c608ef8224650b7c5b4df12770f6b8b74aed01cd5
+#33 exporting config sha256:661324f0fadb138f39a9215c608ef8224650b7c5b4df12770f6b8b74aed01cd5 0.0s done
+#33 exporting attestation manifest sha256:5e2bea911798fea49bec26ff1a5def2c79fd9beea07b18fdaf6a0bfd6ea4a8ca
+#33 exporting attestation manifest sha256:5e2bea911798fea49bec26ff1a5def2c79fd9beea07b18fdaf6a0bfd6ea4a8ca 0.0s done
+#33 exporting manifest list sha256:351ed334c2a163ccbb3ca778acfa4d801cf32b796f115b59753fdcf90cdc3f0f
+#33 ...
+
+#34 [clinical] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:8d41f7be9cda226aa73db761031650a5331956c9d27bc0002cedf76cd0772ee3 0.0s done
+#34 exporting config sha256:4ec3260e0173fb9fde23577e116365463e5dade246ee78e833539366ce68f55b 0.0s done
+#34 exporting attestation manifest sha256:9da186426554944a0826090982d9e892a8e7a9400f7d8707a33ca4b8e7c3ea70 0.0s done
+#34 exporting manifest list sha256:4f40bbedf45d3465e649c95a7a8ceb1abd6d67ec197aae8cc0f3b71e7a1e751d 0.1s done
+#34 naming to docker.io/library/mc-ca8-clinical:latest 0.0s done
+#34 unpacking to docker.io/library/mc-ca8-clinical:latest 0.0s done
+#34 DONE 0.4s
+
+#33 [admin] exporting to image
+#33 exporting manifest list sha256:351ed334c2a163ccbb3ca778acfa4d801cf32b796f115b59753fdcf90cdc3f0f 0.2s done
+#33 naming to docker.io/library/mc-ca8-admin:latest 0.0s done
+#33 unpacking to docker.io/library/mc-ca8-admin:latest 0.0s done
+#33 DONE 0.4s
+
+#35 [agenda] exporting to image
+#35 exporting layers done
+#35 exporting manifest sha256:efa01f2cb1be5daf88deb475c0f9a05918c41acd6406602ec42a45d1df36e118 0.0s done
+#35 exporting config sha256:ae74d82e716e513979f2b1700cbd40269abb39bbc31cb3d0389645bbc298e6a0 0.0s done
+#35 exporting attestation manifest sha256:26e52b833252bb9adfa4fa6cb255018d57daf9862531dfaf6ee752ab868d063d 0.0s done
+#35 exporting manifest list sha256:503e73003c7c3c5a5e661f23071a580ac13e2953dc85acc4f1259ab8e1f9455e 0.2s done
+#35 naming to docker.io/library/mc-ca8-agenda:latest done
+#35 unpacking to docker.io/library/mc-ca8-agenda:latest 0.0s done
+#35 DONE 0.4s
+
+#36 [clinical] resolving provenance for metadata file
+#36 DONE 0.1s
+
+#37 [admin] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#38 [agenda] resolving provenance for metadata file
+#38 DONE 0.1s
+ Image mc-ca8-admin Built 
+ Image mc-ca8-agenda Built 
+ Image mc-ca8-clinical Built 
+ Volume mc-ca8_db-data Creating 
+ Network mc-ca8_default Creating 
+ Network mc-ca8_default Creating 
+ Volume mc-ca8_db-data Creating 
+ Volume mc-ca8_db-data Created 
+ Volume mc-ca8_db-data Created 
+ Network mc-ca8_default Created 
+ Network mc-ca8_default Created 
+ Container mc-ca8-db-1 Creating 
+ Container mc-ca8-redis-1 Creating 
+ Container mc-ca8-db-1 Created 
+ Container mc-ca8-keycloak-1 Creating 
+ Container mc-ca8-redis-1 Created 
+ Container mc-ca8-keycloak-1 Created 
+ Container mc-ca8-agenda-1 Creating 
+ Container mc-ca8-clinical-1 Creating 
+ Container mc-ca8-admin-1 Creating 
+ Container mc-ca8-agenda-1 Created 
+ Container mc-ca8-clinical-1 Created 
+ Container mc-ca8-admin-1 Created 
+ Container mc-ca8-gateway-1 Creating 
+ Container mc-ca8-gateway-1 Created 
+ Container mc-ca8-db-1 Starting 
+ Container mc-ca8-redis-1 Starting 
+ Container mc-ca8-db-1 Started 
+ Container mc-ca8-db-1 Waiting 
+ Container mc-ca8-redis-1 Started 
+ Container mc-ca8-redis-1 Waiting 
+ Container mc-ca8-redis-1 Healthy 
+ Container mc-ca8-db-1 Healthy 
+ Container mc-ca8-keycloak-1 Starting 
+ Container mc-ca8-keycloak-1 Started 
+ Container mc-ca8-keycloak-1 Waiting 
+ Container mc-ca8-keycloak-1 Healthy 
+ Container mc-ca8-admin-1 Starting 
+ Container mc-ca8-agenda-1 Starting 
+ Container mc-ca8-clinical-1 Starting 
+ Container mc-ca8-admin-1 Started 
+ Container mc-ca8-admin-1 Waiting 
+ Container mc-ca8-agenda-1 Started 
+ Container mc-ca8-agenda-1 Waiting 
+ Container mc-ca8-clinical-1 Started 
+ Container mc-ca8-clinical-1 Waiting 
+ Container mc-ca8-admin-1 Healthy 
+ Container mc-ca8-agenda-1 Healthy 
+ Container mc-ca8-clinical-1 Healthy 
+ Container mc-ca8-gateway-1 Starting 
+ Container mc-ca8-gateway-1 Started 
+ Image mc-ca8-tests Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.96kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 862B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-alpine
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 352B done
+#4 DONE 0.0s
+
+#5 [ 1/11] FROM docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
+#5 resolve docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 280.36kB 0.1s done
+#6 DONE 0.1s
+
+#7 [ 3/11] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [ 4/11] COPY packages/common/package.json packages/common/
+#8 CACHED
+
+#9 [ 2/11] WORKDIR /app
+#9 CACHED
+
+#10 [ 5/11] COPY services/admin/package.json services/admin/
+#10 CACHED
+
+#11 [ 6/11] COPY services/agenda/package.json services/agenda/
+#11 DONE 0.1s
+
+#12 [ 7/11] COPY services/clinical/package.json services/clinical/
+#12 DONE 0.0s
+
+#13 [ 8/11] RUN npm ci --omit=dev
+#13 3.825 
+#13 3.825 added 92 packages, and audited 97 packages in 3s
+#13 3.825 
+#13 3.825 32 packages are looking for funding
+#13 3.825   run `npm fund` for details
+#13 3.827 
+#13 3.827 found 0 vulnerabilities
+#13 3.830 npm notice
+#13 3.830 npm notice New major version of npm available! 11.21.3 -> 12.2.3
+#13 3.830 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#13 3.830 npm notice To update run: npm install -g npm@12.2.3
+#13 3.830 npm notice
+#13 DONE 4.0s
+
+#14 [ 9/11] COPY packages packages
+#14 DONE 0.1s
+
+#15 [10/11] COPY services services
+#15 DONE 0.0s
+
+#16 [11/11] COPY tests tests
+#16 DONE 0.0s
+
+#17 exporting to image
+#17 exporting layers
+#17 exporting layers 0.8s done
+#17 exporting manifest sha256:dea48d65f2adc42aaf931de2fd444bc2c8e410c343a5d37e8e09edb070f9f8fd 0.0s done
+#17 exporting config sha256:dfa9fca701d98c8b23c4169fa5a97a8524ca29b6d67bcc0280d450744849d2a0 0.0s done
+#17 exporting attestation manifest sha256:28e6fe88c42c4bbe7b336872eb3127d46b6674da8498eccf99f1f7be1a38501f 0.0s done
+#17 exporting manifest list sha256:b1dfdde11b4330df6f65e3aae09093bb583ad5337115ac8eba314e8b402d1884 0.0s done
+#17 naming to docker.io/library/mc-ca8-tests:latest done
+#17 unpacking to docker.io/library/mc-ca8-tests:latest
+#17 unpacking to docker.io/library/mc-ca8-tests:latest 1.4s done
+#17 DONE 2.3s
+
+#18 resolving provenance for metadata file
+#18 DONE 0.0s
+ Image mc-ca8-tests Built 
+ Container mc-ca8-gateway-1 Waiting 
+ Container mc-ca8-gateway-1 Healthy 
+ Container mc-ca8-tests-run-b835d2043d99 Creating 
+ Container mc-ca8-tests-run-b835d2043d99 Created 
+
+> medicitas@0.1.0 test
+> node --test --test-reporter=spec "packages/*/test/**/*.test.js" "services/*/test/**/*.test.js" "tests/**/*.test.js"
+
+✔ withTransaction rechaza un rol fuera de la lista antes de tocar la base (1.86752ms)
+✔ I3: MC001 (fuera del horario o dentro de un bloqueo) → 400 (3.410236ms)
+✔ RF13: MC002 (cambiar una cita en estado final) → 409 (0.515405ms)
+✔ RF12: MC003 (desenlace antes de la hora de inicio) → 409 (0.491805ms)
+✔ I3: MC006 (borrar un bloque de horario con citas) → 409 (0.268703ms)
+✔ I4, I6: MC004 y MC005 son inalcanzables desde la API → 500 (0.298803ms)
+✔ I1, I2: el 23P01 se distingue por la restricción que falló (0.90951ms)
+✔ Una restricción EXCLUDE desconocida responde el 23P01 genérico (2.131323ms)
+✔ Códigos estándar de Postgres: 23505 → 409, 23514 → 400, 42501 → 403 (0.390504ms)
+✔ Un error desconocido responde 500 sin filtrar su mensaje interno (0.478406ms)
+✔ Base no disponible (failover, arranque, conexión caída) → 503 sin filtrar el mensaje interno (0.849009ms)
+✔ Los errores de datos y los desconocidos no se confunden con "base no disponible" (0.317703ms)
+✔ Un código heredado de Object.prototype ("constructor") no encuentra nada en las tablas (1.553216ms)
+✔ Un error de Express con status 4xx conserva su status y su mensaje (0.245003ms)
+✔ HttpError responde su status, su mensaje y sus detalles (0.326303ms)
+✔ I5: parse rechaza con 400 un campo que el esquema no espera (por ejemplo, clinicId) (23.742554ms)
+✔ parse devuelve los datos ya limpios (13.647946ms)
+✔ RF7: un hueco exacto se corta en espacios seguidos de la duración del servicio (6.475469ms)
+✔ RF7: lo que sobra al final de un hueco no alcanza para un espacio (0.822809ms)
+✔ RF7: cada hueco se corta desde su propio inicio (0.366704ms)
+✔ RF7, RF9: un espacio que ya empezó, o empieza justo ahora, no se devuelve (0.358504ms)
+✔ RF7: los huecos pueden venir como texto ISO 8601 (así los guardará la caché) (2.087622ms)
+✔ RF20: la agenda de un profesional lista sus citas del día en orden, con estado y nombres, también las canceladas (1883.116553ms)
+✔ RF20: la agenda de toda la clínica incluye a todos sus profesionales, ordenada por hora (187.77071ms)
+✔ RF20, I5: una cita de otra clínica el mismo día no aparece, y un profesional de otra clínica responde 404 (129.461786ms)
+✔ RF20, RF17: el profesional solo consulta su propia agenda: sin professionalId recibe la suya, y con la de otro profesional 403 (392.239598ms)
+✔ RF20, RF17: recepción y el profesional consultan la agenda (200); la plataforma 403 y sin token 401 (294.266349ms)
+✔ RF20, I5: los parámetros se validan: sin fecha, fecha imposible, profesional no numérico o con clinicId responden 400 (92.212387ms)
+✔ RF21, RF10, RF11, RF12: cuenta por estado las citas de un profesional en un rango de fechas (557.297465ms)
+✔ RF21: el conteo de toda la clínica trae los cinco estados e incluye los de cada profesional (214.8572ms)
+✔ RF21: el rango se valida: al revés, de más de 366 días o sin fin responde 400; 366 días exactos, 200 (144.133943ms)
+✔ RF21, RF17, I5: solo el administrador de la clínica cuenta citas, y un profesional de otra clínica responde 404 (63.206177ms)
+✔ RF10, I4, I7: recepción reprograma una cita; la original queda reprogramada y su espacio, libre (1835.18864ms)
+✔ RF10, I1, I2: la nueva hora puede cruzarse con la original, porque la original deja su espacio primero (118.131264ms)
+✔ RF10, I1: si el nuevo espacio está ocupado responde 409, y el ROLLBACK deja la original reservada (157.502185ms)
+✔ RF10, I3: una hora nueva fuera del horario, o en el pasado, responde 400 y la original sigue reservada (112.959709ms)
+✔ RF10, RF13: una cita ya reprogramada o cancelada no se puede reprogramar (409) (318.65761ms)
+✔ RF10, I1: dos recepcionistas reprograman la misma cita a la vez, a horas distintas: una sola gana (5 rondas) (611.710546ms)
+✔ RF10: reprogramaciones cruzadas a la vez (A al espacio de B, B al de A): sin 500, sin citas perdidas ni duplicadas (3 rondas) (3387.07005ms)
+✔ RF10: se puede reprogramar con otro profesional que atiende el mismo servicio (41.145341ms)
+✔ RF10, I5: una cita de otra clínica, o un profesional de otra clínica, responde 404 y nada cambia (64.544091ms)
+✔ RF10, RF17, I4: un profesional no puede reprogramar (403), y el cuerpo se valida (400) (72.109972ms)
+✔ RF11, I7: recepción cancela una cita con su motivo, y el espacio queda libre para otra reserva (1843.473428ms)
+✔ RF11: cancelar exige un motivo (95.181119ms)
+✔ RF12: registrar como atendida una cita que ya empezó (135.102346ms)
+✔ RF12, RF17: el profesional también registra el desenlace, por ejemplo una ausencia (57.466715ms)
+✔ RF12: el desenlace antes de la hora de inicio responde 409 y la cita no cambia (97.19144ms)
+✔ RF12: el desenlace solo puede ser atendida o ausente (192.999265ms)
+✔ RF13: una cita cancelada no admite cambios: ni otra cancelación ni un desenlace (409) (187.304704ms)
+✔ RF13: una cita atendida no admite cambios: ni cancelarla ni cambiar su desenlace (409) (151.900826ms)
+✔ RF11, RF17: un profesional no puede cancelar citas (403) (97.887247ms)
+✔ RF11, RF12, I5: una cita de otra clínica responde 404, igual que una inexistente, y no cambia (199.95144ms)
+✔ RF11: un id de cita que no es un número responde 400 (34.995574ms)
+✔ RF9, I4: recepción reserva una cita; el fin lo calcula la base con la duración del servicio (1695.00324ms)
+✔ RF9, I4: el cliente no puede mandar el fin de la cita (69.324542ms)
+✔ RF9, I1: dos citas seguidas del mismo profesional se conceden (los periodos [inicio, fin) no se cruzan) (114.469525ms)
+✔ RF9, I1: pregunta rectora: dos recepcionistas por el último espacio, exactamente una reserva (5 rondas) (322.597752ms)
+✔ RF9, I1: diez clientes simultáneos por el último espacio: uno solo gana (216.544217ms)
+✔ RF9, I2: un paciente no puede tener dos citas a la misma hora, aunque sea con otro profesional (137.910576ms)
+✔ RF9, I3: una cita fuera del horario del profesional, o que se sale de él, responde 400 (146.383866ms)
+✔ RF9, RF6, I3: una cita dentro de un bloqueo del profesional responde 400 (77.53923ms)
+✔ RF9: una cita que empieza en el pasado responde 400 (39.555923ms)
+✔ RF4, RF9: un servicio que el profesional no atiende responde 400 (53.725575ms)
+✔ RF9, I5: un paciente, un profesional o un servicio de otra clínica responde 404 (112.896109ms)
+✔ RF9, RF17: sin token responde 401, y un profesional no puede reservar (403) (205.056094ms)
+✔ RF9, I5: el body se valida: sin inicio, inicio sin zona horaria o un clinicId responden 400 (64.286088ms)
+✔ RF19, RF18: el administrador ve las lecturas recientes de su clínica, de la más nueva a la más antigua (1954.539518ms)
+✔ RF19: el filtro por usuario solo trae lo que hizo ese usuario (29.682718ms)
+✔ RF19: el filtro por paciente solo trae lo que se hizo sobre ese paciente (63.085175ms)
+✔ RF19: el rango de fechas incluye el día de hoy en la hora de la clínica, y un rango antiguo sale vacío (55.059789ms)
+✔ RF19: la paginación con limit y beforeId recorre la bitácora sin repetir ni saltar entradas (168.1576ms)
+✔ RF19, RF17: solo el administrador de la clínica consulta la bitácora (26.759286ms)
+✔ RF19, I5: el administrador de otra clínica no ve nada de esta, ni filtrando por sus pacientes o usuarios (54.245481ms)
+✔ RF19, I5: los parámetros se validan y un clinicId se rechaza con 400 (102.974902ms)
+✔ I6: ningún rol de la aplicación tiene UPDATE, DELETE ni TRUNCATE sobre audit_logs, y los triggers rechazan cambios con MC005 (2640.361557ms)
+✔ Módulo §9, I6: GET /audit/verify confirma que la cadena de huellas SHA-256 nace íntegra en cada clínica (290.046304ms)
+✔ Módulo §9: inserciones concurrentes en la misma clínica serializan con pg_advisory_xact_lock sin bifurcar la cadena (396.701746ms)
+✔ Módulo §9, I6, I5: si mc_owner desactiva el trigger y altera un registro, GET /audit/verify señala exactamente ese log_id sin afectar a otras clínicas (162.433138ms)
+✔ Módulo §9, I6: si mc_owner desactiva el trigger y borra un eslabón intermedio, GET /audit/verify detecta la ruptura en el registro siguiente (122.744814ms)
+✔ Módulo §9, RF17, I5: GET /audit/verify exige el permiso audit.read (401/403) y rechaza query params desconocidos (400) (83.780796ms)
+✔ RF17: sin token, las rutas protegidas de los tres servicios responden 401 (104.64892ms)
+✔ RF17: un token con la firma alterada responde 401 (1033.293658ms)
+✔ RF17: con un token válido del rol adecuado responde 200 con la identidad resuelta (165.745874ms)
+✔ RF17: con un token válido pero sin el permiso responde 403 (136.674463ms)
+✔ RF17: un token válido cuyo sub no está registrado en MediCitas responde 403 (147.536579ms)
+✔ RF2, RF17: un usuario dado de baja en la base responde 403 aunque Keycloak le dé token (146.515568ms)
+✔ RF17: un token de plataforma recibe 403 en agenda y clinical, que no atienden ese rol (131.645309ms)
+✔ RF17: un usuario válido de la clínica pasa la identidad en agenda y clinical (185.190182ms)
+✔ RF7, I8: la primera consulta se calcula en la base (miss) y la segunda sale de la caché (hit), igual (1763.053968ms)
+✔ RF7, RF9, I8: reservar un espacio devuelto invalida la copia: la siguiente consulta es miss y ya no lo muestra (207.155517ms)
+✔ RF7, RF11, RF10, I7, I8: cancelar y reprogramar invalidan la copia, y la siguiente consulta refleja el cambio (548.560771ms)
+✔ RF7, RF8, I8: RF7 y RF8 comparten las copias de cada profesional y día (367.362932ms)
+✔ RF7: un día con horario de 08:00 a 12:00 devuelve espacios seguidos, del largo del servicio (1545.716243ms)
+✔ RF5, RF7: una jornada partida no da espacios en el corte, y dos bloques seguidos se unen (102.001292ms)
+✔ RF6, RF7: un bloqueo quita los espacios que toca (67.915526ms)
+✔ RF7: un día sin horario, o con horario pero ya pasado, no tiene espacios (111.889697ms)
+✔ RF7, RF9, I8: un espacio devuelto se reserva (201), y la siguiente consulta ya no lo muestra (144.86815ms)
+✔ RF7, RF11, I7: cancelar una cita devuelve su espacio a la siguiente consulta (290.951214ms)
+✔ RF7, RF10, I7: reprogramar libera el espacio viejo y ocupa el nuevo (227.12043ms)
+✔ RF7, I5: un profesional o un servicio de otra clínica responde 404, igual que uno inexistente (113.445614ms)
+✔ RF4, RF7: un servicio que el profesional no atiende responde 400 (44.964581ms)
+✔ RF7, RF8, RF17: sin token responde 401, la plataforma 403, y el profesional sí consulta (200) (374.343206ms)
+✔ RF7, I5: los parámetros se validan: sin fecha, fecha imposible, sin servicio o con clinicId responden 400 (177.634401ms)
+✔ RF8: solo aparecen los profesionales con espacio, y cada día coincide con RF7 (174.166364ms)
+✔ RF8, I5: el rango se valida: al revés o de más de 31 días responde 400; de otra clínica, 404 (195.847596ms)
+✔ RF15, RF18: el profesional que atendió la cita escribe su nota, la lee y la corrige; cada acceso deja una fila en la bitácora (1798.564948ms)
+✔ RF18: la bitácora registra quién, sobre cuál paciente y cuándo, pero nunca el texto de la nota (131.106803ms)
+✔ RF15, RF17: recepción y el administrador de la clínica no escriben ni leen notas (403) (150.745213ms)
+✔ RF15, I5: otro profesional de la misma clínica no escribe, no lee ni corrige la nota de una cita ajena (404) (253.413512ms)
+✔ RF15, I5: un profesional de otra clínica recibe 404, igual que con una cita o una nota que no existe (269.08098ms)
+✔ RF15: una cita que no está atendida responde 409 y no crea la nota (146.464768ms)
+✔ RF15: una segunda nota para la misma cita responde 409, y la primera no cambia (194.414781ms)
+✔ RF15, I5: el cuerpo y los parámetros se validan: sin texto, texto vacío, ids inválidos o con clinicId responden 400 (220.319758ms)
+✔ RF18, I6: la cadena de huellas de la bitácora sigue íntegra después de escribir, leer y corregir notas (257.414655ms)
+✔ RF1: la plataforma da de alta una clínica, y su administrador inicia sesión en ella (2204.524993ms)
+✔ RF1: un código de clínica repetido responde 409 (575.014353ms)
+✔ RF1: una zona horaria que no es un nombre IANA responde 400 (121.784103ms)
+✔ RF1: un usuario que ya existe en Keycloak responde 409 y no deja la clínica creada (619.192027ms)
+✔ RF1: dos altas simultáneas con el mismo código: una se concede y la otra no deja usuario en Keycloak (1036.775196ms)
+✔ RF1, RF17: solo la plataforma da de alta clínicas (244.282215ms)
+✔ RF1: un body con un campo que la ruta no espera responde 400 (20.49822ms)
+✔ Gateway: /health, /me, /clinics, /users, /users/1, /services, /professionals llegan a admin (132.185914ms)
+✔ Gateway: /schedules, /blockades, /availability, /appointments, /appointments/1, /agenda, /reports llegan a agenda (62.58997ms)
+✔ Gateway: /patients, /patients/1, /clinical-notes, /audit llegan a clinical (34.922374ms)
+✔ Gateway: un prefijo desconocido responde 404 en JSON, desde el propio gateway (9.131298ms)
+✔ Gateway: /health responde 200 con la base arriba (7.45228ms)
+✔ RF14, RF18: recepción registra un paciente con contactos, lo consulta y cada acceso a contactos queda en audit_logs (889.265017ms)
+✔ RF14, RF18: actualizar datos y contactos de un paciente aplica baja lógica a los contactos retirados y audita los cambios (128.86988ms)
+✔ RF14: una identificación repetida en la misma clínica responde 409, pero se permite en otra clínica (107.189147ms)
+✔ RF14, RF17: un profesional consulta pacientes pero recibe 403 al intentar crearlos o actualizarlos, y fecha futura responde 400 (57.94672ms)
+✔ RF14, I5: un paciente de otra clínica responde 404 al consultar o editar, y no se acepta clinicId en el cuerpo (40.22893ms)
+✔ RF16, RF17: consultar el historial de citas de un paciente devuelve sus citas en todos los estados y en orden cronológico (171.886039ms)
+✔ RF16, I5: consultar el historial de un paciente de otra clínica responde 404 y parámetros inválidos responden 400 (76.003714ms)
+✔ RF5, RF7, I8: definir jornada partida por la API habilita los espacios de disponibilidad en hora local (1101.522889ms)
+✔ RF5: dos bloques de horario que se solapan para el mismo profesional responden 409 y hora inválida responde 400 (65.134497ms)
+✔ RF5, I3, I8: modificar o borrar un bloque con citas reservadas falla con 409 (MC006), y sin citas reservadas funciona (216.354716ms)
+✔ RF6, I3, RF7, I8: un bloqueo sobre una cita ya reservada no la cancela, la lista en conflicts y retira disponibilidad (203.401277ms)
+✔ RF5, RF6, RF17: un profesional con schedules.manage_own gestiona su propia agenda pero recibe 403 sobre otro profesional, y recepción recibe 403 al escribir (151.291119ms)
+✔ RF5, RF6, RF17: un profesional con schedules.manage_own solo lee su propio horario y sus propios bloqueos (267.290861ms)
+✔ RF5, RF6, I5: horarios y bloqueos de otra clínica responden 404 y no aceptan clinicId en el cuerpo (63.338878ms)
+✔ RF3: alta y consulta de un servicio con nombre, duración en minutos y especialidad requerida (618.286817ms)
+✔ RF3: actualización de nombre, duración, especialidad y baja lógica de un servicio (93.137597ms)
+✔ RF3: duración no positiva o especialidad inexistente se rechazan (53.009467ms)
+✔ RF4: alta de un profesional con su especialidad y servicios habilitados; inicia sesión en su clínica (491.406459ms)
+✔ RF4: asociar y actualizar los servicios habilitados y las especialidades de un profesional (577.094176ms)
+✔ RF3, RF4: no se puede asociar un servicio a un profesional que no tiene la especialidad requerida (369.07735ms)
+✔ RF4: baja lógica de un profesional revoca su acceso en la API y en Keycloak (445.71087ms)
+✔ RF3, RF4, RF17: recepción y profesionales no gestionan el catálogo de servicios ni los profesionales (150.925716ms)
+✔ I5: los listados de /services y /professionals solo devuelven registros de la clínica del token (254.16552ms)
+✔ I5: un servicio o profesional de otra clínica responde 404, igual que uno inexistente, y no se modifica (482.451264ms)
+✔ I5: un clinicId enviado en el body de /services o /professionals se rechaza con 400 (23.034546ms)
+✔ I5, RF2: los listados y detalles de usuarios de San José, Cartago y Bogotá están estrictamente aislados entre sí (966.965549ms)
+✔ I5, RF7, RF8: consultar disponibilidad con profesionales o servicios de otra clínica responde 404 sin revelar su existencia (67.018317ms)
+✔ I5, RF9, RF10, RF11, RF12: ninguna combinación de recursos entre clínicas permite reservar, reprogramar, cancelar ni registrar desenlace (140.866108ms)
+✔ I5: inyectar clinicId o clinic_id en el body o en los query params se rechaza con 400 (96.257131ms)
+✔ I5: las llaves foráneas compuestas (clinic_id, ...) en PostgreSQL rechazan con 23503 cualquier referencia entre clínicas distintas (39.766926ms)
+✔ RF2: alta de un usuario de recepción, que inicia sesión con su rol en la clínica de quien lo creó (828.878471ms)
+✔ RF2: cambio de rol: el token viejo deja de servir y el nuevo trae el rol nuevo (704.359638ms)
+✔ RF2: baja lógica: el usuario ya no obtiene token y el que tenía deja de servir (450.913726ms)
+✔ RF2: un administrador no puede darse de baja ni cambiarse el rol a sí mismo (13.473745ms)
+✔ RF2: el rol de un profesional no se cambia por /users (19.70411ms)
+✔ RF2: el alta no acepta los roles professional ni platform_admin (29.314913ms)
+✔ RF2, RF17: recepción no gestiona usuarios (106.586141ms)
+✔ I5: el listado de usuarios solo trae los de la clínica del token (13.98615ms)
+✔ I5: un usuario de otra clínica responde 404, igual que uno inexistente, y no se modifica (124.28203ms)
+✔ I5: un clinicId en el body se rechaza con 400 (218.784541ms)
+✔ RF2: un id de usuario que no es un número responde 400 (6.266267ms)
+ℹ tests 167
+ℹ suites 0
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7160.363731
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -376,8 +376,12 @@ services:
       SUPERSET_CLINICA_PASSWORD: ${SUPERSET_CLINICA_PASSWORD:?Falta SUPERSET_CLINICA_PASSWORD en .env}
       SUPERSET_ETL_USUARIO: svc_etl
       SUPERSET_ETL_PASSWORD: ${SUPERSET_SVC_ETL_PASSWORD:?Falta SUPERSET_SVC_ETL_PASSWORD en .env}
+      # Pruebas CA2 contra la API HTTP real con tokens de Keycloak (Etapa 13).
+      API_URL: http://gateway:3000
+      KEYCLOAK_URL: http://keycloak:8080
     volumes:
       - olap-data:/data/medicitas
+      - airflow-logs:/opt/airflow/logs:ro
       - ./db/sql:/opt/medicitas/sql:ro
     networks: [default, olap, bi]
     depends_on:
