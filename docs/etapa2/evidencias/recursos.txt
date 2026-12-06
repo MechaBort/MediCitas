@@ -1,39 +1,39 @@
-fecha_utc: 2026-12-06T13:09:00Z
+fecha_utc: 2026-12-06T17:29:33Z
 
 === docker compose ps ===
-NAME                                IMAGE                                                                     COMMAND                  SERVICE                 CREATED          STATUS                    PORTS
-medicitas-admin-1                   medicitas-admin                                                           "docker-entrypoint.s…"   admin                   8 hours ago      Up 8 hours (healthy)      3000/tcp
-medicitas-agenda-1                  medicitas-agenda                                                          "docker-entrypoint.s…"   agenda                  8 hours ago      Up 8 hours (healthy)      3000/tcp
-medicitas-airflow-apiserver-1       sha256:ff64293a2b73b2c1b79b257dc1dddb954d62d4cb3549acd5b3c3bb42b25830da   "/usr/bin/dumb-init …"   airflow-apiserver       8 hours ago      Up 8 hours (healthy)      127.0.0.1:8081->8080/tcp
-medicitas-airflow-dag-processor-1   sha256:ff64293a2b73b2c1b79b257dc1dddb954d62d4cb3549acd5b3c3bb42b25830da   "/usr/bin/dumb-init …"   airflow-dag-processor   8 hours ago      Up 8 hours (healthy)      8080/tcp
-medicitas-airflow-scheduler-1       medicitas/olap-airflow:local                                              "/usr/bin/dumb-init …"   airflow-scheduler       22 minutes ago   Up 22 minutes (healthy)   8080/tcp
-medicitas-clinical-1                medicitas-clinical                                                        "docker-entrypoint.s…"   clinical                8 hours ago      Up 8 hours (healthy)      3000/tcp
-medicitas-db-1                      postgres:18-alpine                                                        "docker-entrypoint.s…"   db                      8 hours ago      Up 8 hours (healthy)      127.0.0.1:5432->5432/tcp
-medicitas-gateway-1                 nginx:1.28-alpine                                                         "/docker-entrypoint.…"   gateway                 8 hours ago      Up 8 hours (healthy)      127.0.0.1:3000->3000/tcp
-medicitas-hive-metastore-1          sha256:b8cd74b9cf8dbd2480cc95843a09fa4a9f7e3e24075920bbda59b9ab7c9e81e2   "/opt/medicitas/entr…"   hive-metastore          8 hours ago      Up 8 hours (healthy)      9083/tcp, 10000/tcp, 10002/tcp
-medicitas-keycloak-1                quay.io/keycloak/keycloak:26.7                                            "/opt/keycloak/bin/k…"   keycloak                8 hours ago      Up 8 hours (healthy)      127.0.0.1:8080->8080/tcp
-medicitas-olap-db-1                 postgres:18-alpine                                                        "docker-entrypoint.s…"   olap-db                 8 hours ago      Up 8 hours (healthy)      5432/tcp
-medicitas-redis-1                   redis:8.2-alpine                                                          "docker-entrypoint.s…"   redis                   8 hours ago      Up 8 hours (healthy)      6379/tcp
-medicitas-spark-thrift-1            sha256:1e1b060eaba891d904d70ede957d611dcd28365c014bd47a15d403bc28b48feb   "/opt/entrypoint.sh …"   spark-thrift            8 hours ago      Up 8 hours (healthy)      
-medicitas-superset-1                medicitas/olap-superset:local                                             "/app/docker/entrypo…"   superset                7 hours ago      Up 7 hours (healthy)      127.0.0.1:8088->8088/tcp
-medicitas-superset-cache-1          redis:8.2-alpine                                                          "docker-entrypoint.s…"   superset-cache          8 hours ago      Up 8 hours (healthy)      6379/tcp
-medicitas-superset-db-1             postgres:18-alpine                                                        "docker-entrypoint.s…"   superset-db             8 hours ago      Up 8 hours (healthy)      5432/tcp
+NAME                               IMAGE                                 COMMAND                  SERVICE                 CREATED             STATUS                       PORTS
+mc-final-admin-1                   mc-final-admin                        "docker-entrypoint.s…"   admin                   About an hour ago   Up About an hour (healthy)   3000/tcp
+mc-final-agenda-1                  mc-final-agenda                       "docker-entrypoint.s…"   agenda                  About an hour ago   Up About an hour (healthy)   3000/tcp
+mc-final-airflow-apiserver-1       medicitas/olap-airflow:local          "/usr/bin/dumb-init …"   airflow-apiserver       About an hour ago   Up About an hour (healthy)   127.0.0.1:8081->8080/tcp
+mc-final-airflow-dag-processor-1   medicitas/olap-airflow:local          "/usr/bin/dumb-init …"   airflow-dag-processor   About an hour ago   Up About an hour (healthy)   8080/tcp
+mc-final-airflow-scheduler-1       medicitas/olap-airflow:local          "/usr/bin/dumb-init …"   airflow-scheduler       About an hour ago   Up About an hour (healthy)   8080/tcp
+mc-final-clinical-1                mc-final-clinical                     "docker-entrypoint.s…"   clinical                About an hour ago   Up About an hour (healthy)   3000/tcp
+mc-final-db-1                      postgres:18-alpine                    "docker-entrypoint.s…"   db                      About an hour ago   Up About an hour (healthy)   127.0.0.1:5432->5432/tcp
+mc-final-gateway-1                 nginx:1.28-alpine                     "/docker-entrypoint.…"   gateway                 About an hour ago   Up About an hour (healthy)   80/tcp, 127.0.0.1:3000->3000/tcp
+mc-final-hive-metastore-1          medicitas/olap-hive-metastore:local   "/opt/medicitas/entr…"   hive-metastore          About an hour ago   Up 5 minutes (healthy)       9083/tcp, 10000/tcp, 10002/tcp
+mc-final-keycloak-1                quay.io/keycloak/keycloak:26.7        "/opt/keycloak/bin/k…"   keycloak                About an hour ago   Up About an hour (healthy)   8443/tcp, 127.0.0.1:8080->8080/tcp, 9000/tcp
+mc-final-olap-db-1                 postgres:18-alpine                    "docker-entrypoint.s…"   olap-db                 About an hour ago   Up About an hour (healthy)   5432/tcp
+mc-final-redis-1                   redis:8.2-alpine                      "docker-entrypoint.s…"   redis                   About an hour ago   Up About an hour (healthy)   6379/tcp
+mc-final-spark-thrift-1            medicitas/olap-spark-thrift:local     "/opt/entrypoint.sh …"   spark-thrift            About an hour ago   Up 4 minutes (healthy)       
+mc-final-superset-1                medicitas/olap-superset:local         "/app/docker/entrypo…"   superset                About an hour ago   Up 4 minutes (healthy)       127.0.0.1:8088->8088/tcp
+mc-final-superset-cache-1          redis:8.2-alpine                      "docker-entrypoint.s…"   superset-cache          About an hour ago   Up About an hour (healthy)   6379/tcp
+mc-final-superset-db-1             postgres:18-alpine                    "docker-entrypoint.s…"   superset-db             About an hour ago   Up About an hour (healthy)   5432/tcp
 
 === docker stats --no-stream ===
-NAME                                CPU %     MEM USAGE / LIMIT     MEM %
-medicitas-airflow-scheduler-1       2.38%     566.2MiB / 4GiB       13.82%
-medicitas-superset-1                0.03%     362.9MiB / 1.5GiB     23.62%
-medicitas-airflow-apiserver-1       0.11%     238.7MiB / 7.653GiB   3.05%
-medicitas-airflow-dag-processor-1   1.01%     229.2MiB / 7.653GiB   2.93%
-medicitas-gateway-1                 0.00%     7.148MiB / 7.653GiB   0.09%
-medicitas-admin-1                   0.00%     54.32MiB / 7.653GiB   0.69%
-medicitas-clinical-1                0.00%     48.19MiB / 7.653GiB   0.61%
-medicitas-agenda-1                  0.00%     40.55MiB / 7.653GiB   0.52%
-medicitas-spark-thrift-1            0.15%     963MiB / 2GiB         47.02%
-medicitas-hive-metastore-1          0.11%     244.3MiB / 1GiB       23.86%
-medicitas-keycloak-1                0.13%     510.4MiB / 7.653GiB   6.51%
-medicitas-superset-db-1             3.14%     27.8MiB / 7.653GiB    0.35%
-medicitas-superset-cache-1          0.38%     7.547MiB / 7.653GiB   0.10%
-medicitas-db-1                      3.22%     51.8MiB / 7.653GiB    0.66%
-medicitas-redis-1                   0.38%     11.25MiB / 7.653GiB   0.14%
-medicitas-olap-db-1                 4.79%     120.8MiB / 7.653GiB   1.54%
+NAME                               CPU %     MEM USAGE / LIMIT     MEM %
+mc-final-superset-1                0.03%     406.3MiB / 1.5GiB     26.45%
+mc-final-airflow-apiserver-1       0.07%     330.8MiB / 15.39GiB   2.10%
+mc-final-airflow-scheduler-1       1.66%     511.4MiB / 4GiB       12.48%
+mc-final-airflow-dag-processor-1   0.52%     213.1MiB / 15.39GiB   1.35%
+mc-final-gateway-1                 0.00%     7.895MiB / 15.39GiB   0.05%
+mc-final-agenda-1                  0.00%     42.85MiB / 15.39GiB   0.27%
+mc-final-admin-1                   0.00%     30.27MiB / 15.39GiB   0.19%
+mc-final-clinical-1                0.00%     33.5MiB / 15.39GiB    0.21%
+mc-final-spark-thrift-1            0.09%     913.2MiB / 2GiB       44.59%
+mc-final-keycloak-1                0.04%     799.9MiB / 15.39GiB   5.07%
+mc-final-hive-metastore-1          0.05%     373.5MiB / 1GiB       36.48%
+mc-final-db-1                      5.08%     64.68MiB / 15.39GiB   0.41%
+mc-final-redis-1                   4.90%     5.465MiB / 15.39GiB   0.03%
+mc-final-olap-db-1                 5.83%     144MiB / 15.39GiB     0.91%
+mc-final-superset-cache-1          0.37%     5.504MiB / 15.39GiB   0.03%
+mc-final-superset-db-1             0.00%     43.91MiB / 15.39GiB   0.28%

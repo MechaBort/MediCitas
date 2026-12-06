@@ -1,4 +1,4 @@
-﻿== Physical Plan ==
+== Physical Plan ==
 AdaptiveSparkPlan (31)
 +- Sort (30)
    +- Exchange (29)

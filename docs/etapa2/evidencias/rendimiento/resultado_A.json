@@ -1,4 +1,4 @@
-﻿{
+{
   "variante": "A",
   "sql": "SELECT mes_atencion, estado, count(*) AS citas\nFROM bi_perf.v_citas\nWHERE clinica_codigo = 'PERF-01'\n  AND fecha_atencion BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\nGROUP BY mes_atencion, estado\nORDER BY mes_atencion, estado",
   "calentamiento": 1,

@@ -11,7 +11,8 @@
 # 4. Inyección del lote que resuelve la dimensión, y el DAG en modo incremental.
 # Detalle y esperados: docs/etapa2/datos-control.md. Necesita la pila completa con Airflow.
 # Una corrida programada (cada 2 horas) que caiga entre el reinicio y la fase 1 haría la carga antes; la fase 1
-# fallaría con "ya hubo una carga inicial". Basta con volver a correr el script.
+# fallaría con "ya hubo una carga inicial". Basta con volver a correr el script. Si cae justo al inyectar un lote, la
+# inyección espera a que termine (ver inyectar).
 # =============================================================================
 set -Eeuo pipefail
 cd "$(dirname "$0")/../.."
@@ -21,6 +22,21 @@ DATOS=olap/datos/control
 DESTINO=/tmp/medicitas-control   # dentro del scheduler: desde ahí se inyectan los lotes
 oltp() { docker compose exec -T db psql -q -U mc_owner -d medicitas -v ON_ERROR_STOP=1 -f - < "$1"; }
 dag() { scripts/etapa2/ejecutar-dag.sh "$1" >/dev/null && ok "DAG $1" || falla "el DAG $1 terminó en failed"; }
+# El candado del ETL no espera, a propósito (bloqueo.py): si una corrida programada del DAG lo tiene, inyectar falla con
+# EjecucionSolapada. Aquí quien llama sí puede esperar: deja que termine esa corrida y lo vuelve a intentar. Cualquier
+# otro error sale de inmediato.
+inyectar() {
+    local intento salida
+    for intento in 1 2 3; do
+        scripts/etapa2/ejecutar-dag.sh --activar >/dev/null   # espera las corridas en curso
+        if salida=$(olap inyectar "$1" 2>&1); then printf '%s\n' "$salida"; return 0; fi
+        grep -q EjecucionSolapada <<<"$salida" || { printf '%s\n' "$salida" >&2; return 1; }
+        printf '    el ETL estaba ocupado por otra corrida (intento %s); se espera y se reintenta\n' "$intento"
+        sleep 30
+    done
+    printf '%s\n' "$salida" >&2
+    return 1
+}
 
 esperar_sano db airflow-apiserver airflow-scheduler airflow-dag-processor spark-thrift >/dev/null
 # El DAG activo y sin corridas ANTES de reiniciar: si no, la corrida programada que Airflow crea al despausarlo
@@ -42,12 +58,12 @@ oltp "$DATOS/fase2.sql"
 dag '{"modo": "incremental"}'
 
 paso "3. Lote de anomalías y lote con una dimensión tardía"
-olap inyectar "$DESTINO/lote-anomalias"
-olap inyectar "$DESTINO/lote-dimension-tardia"
+inyectar "$DESTINO/lote-anomalias"
+inyectar "$DESTINO/lote-dimension-tardia"
 dag '{"modo": "incremental"}'
 
 paso "4. Lote que resuelve la dimensión tardía"
-olap inyectar "$DESTINO/lote-dimension-resuelta"
+inyectar "$DESTINO/lote-dimension-resuelta"
 dag '{"modo": "incremental"}'
 
 paso "Citas de control en bi.v_citas"

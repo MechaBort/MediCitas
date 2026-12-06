@@ -1,7 +1,8 @@
-"""Etapa 11: conciliación de los 4 gráficos de Superset, invalidación de caché y compuerta cerrada (E2-8, E2-9, CA6).
+"""Etapa 11: conciliación de los gráficos de Superset, invalidación de caché y compuerta cerrada (E2-8, E2-9, CA6).
 
 Verifica que:
-  - los cuatro gráficos del tablero indicadores-citas devuelven los valores esperados del conjunto de control;
+  - los cuatro gráficos del tablero indicadores-citas y sus dos tablas de desglose (por profesional y por servicio),
+    consultados con su configuración guardada, devuelven los valores esperados del conjunto de control;
   - tras modificar una cita en el OLTP y correr el DAG, Superset refleja el cambio sin force y sin caché obsoleta;
   - con la compuerta bi cerrada, Superset devuelve error (sin cachearlo) y al abrirla vuelve con datos frescos;
   - superset_cache.invalidar() funciona contra el Superset real usando la cuenta de servicio svc_etl.
@@ -51,9 +52,19 @@ def test_invalidacion_cache_con_svc_etl():
     assert invalidados >= 3, f"Se esperaban al menos 3 datasets de bi invalidados, fueron {invalidados}"
 
 
-@pytest.mark.req("CA6")
-def test_cuatro_graficos_coinciden_con_control(admin):
-    """Los cuatro gráficos de indicadores-citas coinciden con esperados.yaml usando cuentas restringidas de clínica."""
+MESES_CONTROL = ["2025-01", "2025-02", "2025-03"]
+FILTRO_PERIODO = [{"col": "mes_atencion", "op": "IN", "val": MESES_CONTROL}]
+# Columnas por estado de las tablas de desglose (métricas ad hoc SUM(es_<estado>)), como las rotula el gráfico.
+COLUMNAS_ESTADO = {
+    "Reservadas": "reservada",
+    "Atendidas": "atendida",
+    "Ausentes": "ausente",
+    "Canceladas": "cancelada",
+    "Reprogramadas": "reprogramada",
+}
+
+
+def _control_cargado() -> None:
     try:
         cargado = thrift.consultar("SELECT count(*) FROM bi.v_citas WHERE clinica_codigo = 'CTRL-A'")[0][0]
     except Exception as error:
@@ -61,66 +72,97 @@ def test_cuatro_graficos_coinciden_con_control(admin):
     if not cargado:
         pytest.skip("El conjunto de control no está cargado: correr scripts/etapa2/control.sh")
 
+
+def _graficos(admin, nombres: set[str]) -> dict[str, dict]:
+    """{nombre: params guardados} de los gráficos de indicadores-citas; falla si falta alguno."""
+    por_nombre = {c["slice_name"]: c["id"] for c in sa.buscar_charts_de_dashboard(admin, "indicadores-citas")}
+    assert nombres <= set(por_nombre), f"Faltan gráficos en indicadores-citas: {nombres - set(por_nombre)}"
+    return {nombre: sa.parametros_grafico(admin, por_nombre[nombre]) for nombre in nombres}
+
+
+def _filas(resp) -> list[dict]:
+    assert resp.status_code == 200, resp.text
+    return resp.json()["result"][0]["data"]
+
+
+def _igual(obtenido, esperado, contexto) -> None:
+    valor = _numero(esperado)
+    if valor is None:
+        assert obtenido is None, (*contexto, obtenido)
+    else:
+        assert obtenido == pytest.approx(valor, abs=1e-6), (*contexto, obtenido, valor)
+
+
+@pytest.mark.req("CA6", "E2-9")
+def test_cuatro_graficos_coinciden_con_control(admin):
+    """Cada uno de los cuatro gráficos de indicadores-citas, consultado con SU configuración guardada (eje, agrupación y
+    métrica) y con la cuenta restringida de cada clínica de control, da los valores de esperados.yaml."""
+    _control_cargado()
     esperados = yaml.safe_load(DATOS_CONTROL.read_text(encoding="utf-8"))
     ds_citas = sa.buscar_dataset_id(admin, "v_citas")
-
-    charts = sa.buscar_charts_de_dashboard(admin, "indicadores-citas")
-    nombres = {c["slice_name"] for c in charts}
-    esperados_nombres = {
-        "Citas por estado y periodo",
-        "Tasa de ausentismo",
-        "Tasa de cancelación",
-        "Anticipación promedio de reservas",
-        "Última actualización (corte)",
-    }
-    assert esperados_nombres.issubset(nombres), f"Faltan gráficos en indicadores-citas: {esperados_nombres - nombres}"
-
-    filtro_periodo = [
-        {"col": "mes_atencion", "op": "IN", "val": ["2025-01", "2025-02", "2025-03"]},
-    ]
+    graficos = _graficos(
+        admin,
+        {"Citas por estado y periodo", "Tasa de ausentismo", "Tasa de cancelación", "Anticipación promedio de reservas"},
+    )
+    assert "Última actualización (corte)" in {c["slice_name"] for c in sa.buscar_charts_de_dashboard(admin, "indicadores-citas")}
 
     for clinica, usuario in USUARIOS_CONTROL.items():
         sesion = sa.sesion_clinica(usuario)
         datos_esperados = esperados[clinica]
 
-        # a) Citas por estado y periodo
-        r_estados = sa.consultar_datos(
-            sesion,
-            ds_citas,
-            columns=["mes_atencion", "estado"],
-            metrics=["citas"],
-            filters=filtro_periodo,
-            force=True,
-        )
-        assert r_estados.status_code == 200, (clinica, r_estados.text)
+        # a) Citas por estado y periodo: eje mes_atencion, serie por estado, métrica citas
+        params = graficos["Citas por estado y periodo"]
+        metrica = params["metrics"][0]
         por_mes_estado: dict[str, dict[str, int]] = {}
-        for fila in r_estados.json()["result"][0]["data"]:
-            por_mes_estado.setdefault(fila["mes_atencion"], {})[fila["estado"]] = int(fila["citas"])
-        assert por_mes_estado == {mes: d["total"]["estados"] for mes, d in datos_esperados.items()}
+        for fila in _filas(sa.consultar_grafico(sesion, ds_citas, params, FILTRO_PERIODO)):
+            por_mes_estado.setdefault(fila["mes_atencion"], {})[fila["estado"]] = int(fila[metrica])
+        assert por_mes_estado == {mes: d["total"]["estados"] for mes, d in datos_esperados.items()}, clinica
 
-        # b), c), d) Tasas y anticipación usando las métricas guardadas del dataset
-        for clave_yaml, metrica in (
-            ("ausentismo", "tasa_ausentismo"),
-            ("cancelacion", "tasa_cancelacion"),
-            ("anticipacion", "anticipacion_promedio_horas"),
+        # b), c), d) una serie por mes con la métrica que el gráfico tiene guardada
+        for nombre, clave in (
+            ("Tasa de ausentismo", "ausentismo"),
+            ("Tasa de cancelación", "cancelacion"),
+            ("Anticipación promedio de reservas", "anticipacion"),
         ):
-            r_ind = sa.consultar_datos(
-                sesion,
-                ds_citas,
-                columns=["mes_atencion"],
-                metrics=[metrica],
-                filters=filtro_periodo,
-                force=True,
-            )
-            assert r_ind.status_code == 200, (clinica, metrica, r_ind.text)
-            obtenido = {f["mes_atencion"]: f[metrica] for f in r_ind.json()["result"][0]["data"]}
-            assert set(obtenido) == set(datos_esperados), (clinica, metrica, obtenido)
+            params = graficos[nombre]
+            metrica = params["metrics"][0]
+            obtenido = {f["mes_atencion"]: f[metrica] for f in _filas(sa.consultar_grafico(sesion, ds_citas, params, FILTRO_PERIODO))}
+            assert set(obtenido) == set(datos_esperados), (clinica, nombre, obtenido)
             for mes, d in datos_esperados.items():
-                esp = _numero(d["total"][clave_yaml])
-                if esp is None:
-                    assert obtenido[mes] is None, (clinica, metrica, mes, obtenido[mes])
-                else:
-                    assert obtenido[mes] == pytest.approx(esp, abs=1e-6), (clinica, metrica, mes)
+                _igual(obtenido[mes], d["total"][clave], (clinica, nombre, mes))
+
+
+@pytest.mark.req("CA6", "E2-9")
+def test_desgloses_por_profesional_y_servicio_coinciden_con_control(admin):
+    """Las tablas de desglose del tablero (por profesional y por servicio), con su configuración guardada y la cuenta de
+    cada clínica de control, dan por mes y grupo los estados y los tres indicadores de esperados.yaml."""
+    _control_cargado()
+    esperados = yaml.safe_load(DATOS_CONTROL.read_text(encoding="utf-8"))
+    ds_citas = sa.buscar_dataset_id(admin, "v_citas")
+    graficos = _graficos(admin, {"Indicadores por profesional", "Indicadores por servicio"})
+
+    for nombre, desglose, columna_id in (
+        ("Indicadores por profesional", "profesional", "profesional_id"),
+        ("Indicadores por servicio", "servicio", "servicio_id"),
+    ):
+        params = graficos[nombre]
+        assert columna_id in params["groupby"] and "mes_atencion" in params["groupby"], (nombre, params["groupby"])
+        for clinica, usuario in USUARIOS_CONTROL.items():
+            filas = _filas(sa.consultar_grafico(sa.sesion_clinica(usuario), ds_citas, params, FILTRO_PERIODO))
+            obtenido = {(f["mes_atencion"], int(f[columna_id])): f for f in filas}
+            esperado = {
+                (mes, int(grupo)): valores
+                for mes, d in esperados[clinica].items()
+                for grupo, valores in d[desglose].items()
+            }
+            assert set(obtenido) == set(esperado), (nombre, clinica, sorted(obtenido), sorted(esperado))
+            for clave, valores in esperado.items():
+                fila = obtenido[clave]
+                estados = {estado: int(fila[col]) for col, estado in COLUMNAS_ESTADO.items() if fila[col]}
+                assert estados == valores["estados"], (nombre, clinica, clave, estados)
+                _igual(fila["tasa_ausentismo"], valores["ausentismo"], (nombre, clinica, clave, "ausentismo"))
+                _igual(fila["tasa_cancelacion"], valores["cancelacion"], (nombre, clinica, clave, "cancelacion"))
+                _igual(fila["anticipacion_promedio_horas"], valores["anticipacion"], (nombre, clinica, clave, "anticipacion"))
 
 
 @pytest.mark.req("E2-8", "E2-9")

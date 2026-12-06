@@ -1,4 +1,4 @@
-﻿variante,corrida,es_calentamiento,tiempo_s,filas_resultado,num_files,files_size_bytes,particiones_leidas,hash_resultado
+variante,corrida,es_calentamiento,tiempo_s,filas_resultado,num_files,files_size_bytes,particiones_leidas,hash_resultado
 A,1,true,5.7457,12,36,35696405,36,e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544
 A,2,false,1.5325,12,36,35696405,36,e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544
 A,3,false,1.4154,12,36,35696405,36,e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544

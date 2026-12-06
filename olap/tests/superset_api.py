@@ -6,6 +6,7 @@ las pruebas se saltan con el motivo a la vista, igual que tests/airflow.py con A
 
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
@@ -83,6 +84,23 @@ def buscar_charts_de_dashboard(admin: requests.Session, slug: str) -> list[dict[
     resp = admin.get(f"{URL}/api/v1/dashboard/{slug}/charts", timeout=20)
     resp.raise_for_status()
     return resp.json()["result"]
+
+
+def parametros_grafico(admin: requests.Session, chart_id: int) -> dict[str, Any]:
+    """La configuración guardada de un gráfico (sus params: eje, agrupación, métricas), tal como la importó init.sh."""
+    resp = admin.get(f"{URL}/api/v1/chart/{chart_id}", timeout=20)
+    resp.raise_for_status()
+    return json.loads(resp.json()["result"]["params"])
+
+
+def consultar_grafico(
+    sesion: requests.Session, dataset_id: int, params: dict[str, Any], filters: list[dict[str, Any]] | None = None
+) -> requests.Response:
+    """Consulta los datos con la agrupación y las métricas que el gráfico tiene guardadas (no con unas armadas por la
+    prueba): así se comprueba el gráfico como está configurado. El eje x de las series de tiempo va primero."""
+    columnas = [params["x_axis"]] if params.get("x_axis") else []
+    columnas += [c for c in params.get("groupby", []) if c not in columnas]
+    return consultar_datos(sesion, dataset_id, columns=columnas, metrics=params["metrics"], filters=filters, force=True)
 
 
 def consultar_datos(

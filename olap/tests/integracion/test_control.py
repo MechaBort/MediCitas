@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import psycopg
 import pytest
 
-from medicitas_olap import ctl
+from medicitas_olap import config, ctl, publicacion
 from medicitas_olap.bloqueo import EjecucionSolapada, exclusion_etl
 from medicitas_olap.fallas import FallaInyectada
 from medicitas_olap.metricas import Conteos, ConteosInconsistentes
@@ -192,3 +192,56 @@ def test_ejecucion_se_cierra_segun_el_ultimo_intento(control, monkeypatch):
 @pytest.mark.req("E2-11")
 def test_migraciones_idempotentes(control):
     assert ctl.migrar(CTL_DSN, control.esquema) == []
+
+
+# --- Ubicaciones vigentes por entorno ---------------------------------------------------------------------------
+
+
+def _publicacion_completada(control: ctl.Control, entorno: config.Entorno, particiones) -> int:
+    pub = control.crear_publicacion(f"prueba-{entorno.nombre}", [])
+    for tabla, particion in particiones:
+        control.registrar_particion(pub, tabla, particion, None, entorno.ruta_publicada(pub, tabla, particion), 1)
+    control.estado_publicacion(pub, "COMPLETADA")
+    return pub
+
+
+@pytest.mark.req("E2-8", "CA4")
+def test_ubicacion_vigente_no_la_tapa_otro_entorno(control):
+    """ctl es uno solo para wh y wh_perf: una publicación de perf más reciente en la misma partición (las dimensiones
+    usan '' en los dos) no le quita a wh su ubicación vigente, que es la que se anota para poder revertir."""
+    principal, perf = config.ENTORNOS["principal"], config.ENTORNOS["perf"]
+    particiones = [("fact_cita", "2025-01"), ("dim_clinica", "")]
+    pub_wh = _publicacion_completada(control, principal, particiones)
+    pub_perf = _publicacion_completada(control, perf, particiones)  # más reciente: la que DISTINCT ON veía primero
+
+    for tabla, particion in particiones:
+        assert publicacion.ubicacion_vigente(control, principal, tabla, particion) == principal.ruta_publicada(
+            pub_wh, tabla, particion
+        )
+        assert publicacion.ubicacion_vigente(control, perf, tabla, particion) == perf.ruta_publicada(
+            pub_perf, tabla, particion
+        )
+
+
+@pytest.mark.req("E2-12", "CA8")
+def test_olvidar_perf_no_toca_el_principal(control):
+    """Reiniciar perf antes de generar (rendimiento.sh) borra de ctl solo sus lotes y sus publicaciones: los lotes y la
+    ubicación vigente del warehouse principal siguen. Sin el reinicio, una corrida con otros parámetros (la rápida de
+    probar.sh) dejaba profesionales en otra clínica, y la siguiente mandaba a cuarentena las citas de esos profesionales."""
+    principal, perf = config.ENTORNOS["principal"], config.ENTORNOS["perf"]
+    particiones = [("fact_cita", "2025-01"), ("dim_clinica", "")]
+    pub_wh = _publicacion_completada(control, principal, particiones)
+    pub_perf = _publicacion_completada(control, perf, particiones)
+    lote_wh, _ = control.crear_lote("inyeccion", "prueba")
+    lote_perf, _ = control.crear_lote("perf", "prueba")
+
+    olvidados = control.olvidar_entorno(f"{perf.dir_base}/", ("perf",))
+
+    assert olvidados == {"lotes": [lote_perf], "publicaciones": [pub_perf]}
+    assert control.lote(lote_perf) is None and control.publicacion(pub_perf) is None
+    assert control.lote(lote_wh) is not None
+    for tabla, particion in particiones:
+        assert control.ubicaciones_vigentes(tabla, f"{perf.dir_base}/") == {}
+        assert publicacion.ubicacion_vigente(control, principal, tabla, particion) == principal.ruta_publicada(
+            pub_wh, tabla, particion
+        )

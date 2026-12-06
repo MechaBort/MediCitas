@@ -1,11 +1,18 @@
-"""Matriz requisito–prueba–evidencia de la Etapa 2, generada desde los resultados de pytest (nunca a mano).
+"""Matriz requisito–prueba–evidencia de la Etapa 2, generada desde los resultados de las pruebas (nunca a mano).
 
-Entrada: el JSON que escribe tests/conftest.py (variable MEDICITAS_RESULTADOS) con cada prueba, sus códigos
-@pytest.mark.req(...) y su resultado. Salida: tabla Markdown entre las marcas <!-- matriz:inicio --> y
-<!-- matriz:fin --> del documento indicado. Solo usa la biblioteca estándar: corre también en el host.
+Entradas:
+  - el JSON que escribe tests/conftest.py (variable MEDICITAS_RESULTADOS) con cada prueba de pytest, sus códigos
+    @pytest.mark.req(...) y su resultado;
+  - opcional (--scripts), el JSON que escribe scripts/etapa2/probar.sh con las verificaciones en shell (reinicio,
+    red de Superset, regresión de la Etapa 1, experimento). Cada una trae además "evidencia": su registro.
+Salida: tabla Markdown entre las marcas <!-- matriz:inicio --> y <!-- matriz:fin --> del documento indicado. Solo usa
+la biblioteca estándar: corre también en el host.
 
-Uso: python3 olap/tests/herramientas/matriz.py resultados.json --write docs/etapa2/matriz-trazabilidad.md \
-        --evidencia evidencias/junit-olap.xml
+Una prueba saltada no cuenta como falla, pero tampoco como evidencia: un requisito con todas sus pruebas saltadas
+nunca queda en verde.
+
+Uso: python3 olap/tests/herramientas/matriz.py resultados.json [--scripts resultados-scripts.json] \
+        --write docs/etapa2/matriz-trazabilidad.md --evidencia evidencias/junit-olap.xml
 """
 
 from __future__ import annotations
@@ -39,6 +46,22 @@ REQUISITOS: dict[str, str] = {
     "SCD2": "Dimensión profesional SCD tipo 2 (módulo de grupos de tres)",
 }
 SIMBOLO = {"passed": "✅", "failed": "❌", "skipped": "⏭️", "no ejecutada": "—"}
+SIN_EJECUTAR = ("skipped", "no ejecutada")
+
+
+def resumen(casos: list[dict]) -> str:
+    """'pasan/ejecutadas ✅' (más '· k ⏭️' si alguna se saltó), ❌ si alguna falló, o solo ⏭️ si ninguna corrió."""
+    pasan = sum(1 for c in casos if c["resultado"] == "passed")
+    saltadas = sum(1 for c in casos if c["resultado"] in SIN_EJECUTAR)
+    ejecutadas = len(casos) - saltadas
+    if ejecutadas == 0:
+        return f"{saltadas} ⏭️ sin ejecutar"
+    texto = f"{pasan}/{ejecutadas} {'✅' if pasan == ejecutadas else '❌'}"
+    return f"{texto} · {saltadas} ⏭️" if saltadas else texto
+
+
+def _archivo(prueba: str) -> str:
+    return prueba.split("::")[0].removeprefix("tests/")
 
 
 def generar(pruebas: list[dict], evidencia: str) -> str:
@@ -54,11 +77,15 @@ def generar(pruebas: list[dict], evidencia: str) -> str:
     for codigo, descripcion in REQUISITOS.items():
         casos = por_requisito.get(codigo, [])
         if casos:
-            pasan = sum(1 for c in casos if c["resultado"] == "passed")
-            resultado = f"{pasan}/{len(casos)} {'✅' if pasan == len(casos) else '❌'}"
-            archivos = sorted({c["prueba"].split("::")[0].removeprefix("tests/") for c in casos})
+            archivos = sorted({_archivo(c["prueba"]) for c in casos})
             prueba_txt = f"{len(casos)} en " + ", ".join(f"`{a}`" for a in archivos)
-            evid = f"[JUnit]({evidencia})"
+            enlaces = [f"[JUnit]({evidencia})"] if any("evidencia" not in c for c in casos) else []
+            enlaces += [
+                f"[{Path(c['evidencia']).name}]({c['evidencia']})"
+                for c in sorted(casos, key=lambda c: c["prueba"])
+                if "evidencia" in c
+            ]
+            resultado, evid = resumen(casos), " · ".join(enlaces)
         else:
             resultado, prueba_txt, evid = "pendiente", "—", "—"
         lineas.append(f"| {codigo} | {descripcion} | {prueba_txt} | {resultado} | {evid} |")
@@ -90,10 +117,14 @@ def escribir(destino: Path, bloque: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("resultados", type=Path)
+    parser.add_argument("--scripts", type=Path, help="JSON de probar.sh con las verificaciones en shell")
     parser.add_argument("--write", type=Path, help="Documento con las marcas matriz:inicio/fin a reemplazar")
     parser.add_argument("--evidencia", default="evidencias/junit-olap.xml", help="Ruta del reporte JUnit (relativa al documento)")
     args = parser.parse_args()
-    bloque = generar(json.loads(args.resultados.read_text(encoding="utf-8")), args.evidencia)
+    pruebas = json.loads(args.resultados.read_text(encoding="utf-8"))
+    if args.scripts:
+        pruebas += json.loads(args.scripts.read_text(encoding="utf-8"))
+    bloque = generar(pruebas, args.evidencia)
     if args.write:
         escribir(args.write, bloque)
         print(f"matriz escrita en {args.write}")

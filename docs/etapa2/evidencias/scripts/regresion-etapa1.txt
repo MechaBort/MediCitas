@@ -1,0 +1,10 @@
+
+==> Suite de la Etapa 1 en el proyecto aislado mc-ca8 (levanta solo el OLTP)
+    ℹ tests 167
+    ℹ pass 167
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 0
+    OK Regresión de la Etapa 1 en verde (salida en docs/etapa2/evidencias/regresion-etapa1.txt)
+
+==> Borrando el proyecto aislado mc-ca8

@@ -1,0 +1,9 @@
+fecha_utc: 2026-12-06T18:17:17Z
+nproc: 8
+--- memoria ---
+MemTotal:       16140560 kB
+MemFree:         3270332 kB
+MemAvailable:    7563300 kB
+SwapTotal:      24217220 kB
+--- spark ---
+pyspark: 3.5.7

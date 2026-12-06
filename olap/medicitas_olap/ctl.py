@@ -268,21 +268,50 @@ class Control:
                 (publicacion_id,),
             ).fetchall()
 
-    def ubicaciones_vigentes(self, tabla: str) -> dict[str, str]:
+    def ubicaciones_vigentes(self, tabla: str, prefijo: str) -> dict[str, str]:
         """{partición: ubicación} de lo publicado hoy: la de la última publicación COMPLETADA que tocó cada partición.
 
         Es lo que el metastore debe tener. La publicación la anota como ubicacion_anterior antes de mover, para poder
         revertir, y validar_staging la lee para comparar contra lo que había.
+
+        `prefijo` es la carpeta de la base del entorno (`…/wh.db/`). ctl es uno solo para wh y wh_perf y las
+        particiones se llaman igual en los dos (las dimensiones usan ''), así que el filtro va ANTES del DISTINCT ON:
+        filtrar después dejaba a un entorno sin su ubicación cuando el otro había publicado la misma partición más
+        tarde.
         """
         with self.conectar() as conexion:
             filas = conexion.execute(
                 """SELECT DISTINCT ON (pp.particion) pp.particion, pp.ubicacion_nueva
                      FROM publicacion_particion pp JOIN publicacion p USING (publicacion_id)
-                    WHERE p.estado = 'COMPLETADA' AND pp.tabla = %s
+                    WHERE p.estado = 'COMPLETADA' AND pp.tabla = %s AND starts_with(pp.ubicacion_nueva, %s)
                     ORDER BY pp.particion, pp.publicacion_id DESC""",
-                (tabla,),
+                (tabla, prefijo),
             ).fetchall()
         return dict(filas)
+
+    def olvidar_entorno(self, prefijo: str, modos: tuple[str, ...]) -> dict[str, list[int]]:
+        """Borra de ctl los lotes de esos modos y las publicaciones de un entorno (las que llevan esos lotes o escriben
+        bajo `prefijo`, la carpeta de su base). Lo usa reinicio.reiniciar_perf: ctl es uno solo para wh y wh_perf, y
+        vaciarlo entero (como hace el reinicio principal) borraría también el estado del warehouse principal.
+
+        Devuelve {"lotes": [...], "publicaciones": [...]} con los ids borrados.
+        """
+        with self.conectar() as conexion:
+            lotes = [f[0] for f in conexion.execute(
+                "SELECT lote_id FROM lote WHERE modo = ANY (%s::text[]) ORDER BY lote_id", (list(modos),)
+            ).fetchall()]
+            publicaciones = [f[0] for f in conexion.execute(
+                """SELECT publicacion_id FROM publicacion p
+                    WHERE p.lotes && %s::bigint[]
+                       OR EXISTS (SELECT 1 FROM publicacion_particion pp
+                                   WHERE pp.publicacion_id = p.publicacion_id AND starts_with(pp.ubicacion_nueva, %s))
+                    ORDER BY publicacion_id""",
+                (lotes, prefijo),
+            ).fetchall()]
+            conexion.execute("DELETE FROM publicacion_particion WHERE publicacion_id = ANY (%s)", (publicaciones,))
+            conexion.execute("DELETE FROM publicacion WHERE publicacion_id = ANY (%s)", (publicaciones,))
+            conexion.execute("DELETE FROM lote WHERE lote_id = ANY (%s)", (lotes,))
+        return {"lotes": lotes, "publicaciones": publicaciones}
 
     def anotar_anterior(self, publicacion_id: int, tabla: str, particion: str, anterior: str | None) -> None:
         with self.conectar() as conexion:

@@ -1,0 +1,176 @@
+{
+  "resultados_equivalentes": true,
+  "hash_resultado": "e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544",
+  "A": {
+    "variante": "A",
+    "sql": "SELECT mes_atencion, estado, count(*) AS citas\nFROM bi_perf.v_citas\nWHERE clinica_codigo = 'PERF-01'\n  AND fecha_atencion BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\nGROUP BY mes_atencion, estado\nORDER BY mes_atencion, estado",
+    "calentamiento": 1,
+    "repeticiones": 5,
+    "tiempos_s": [
+      1.528,
+      1.2548,
+      1.0266,
+      0.9986,
+      0.8907
+    ],
+    "media_s": 1.1398,
+    "desviacion_s": 0.2543,
+    "min_s": 0.8907,
+    "max_s": 1.528,
+    "hash_resultado": "e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544",
+    "filas_resultado": [
+      [
+        "2024-01",
+        "atendida",
+        1204
+      ],
+      [
+        "2024-01",
+        "ausente",
+        377
+      ],
+      [
+        "2024-01",
+        "cancelada",
+        412
+      ],
+      [
+        "2024-01",
+        "reservada",
+        407
+      ],
+      [
+        "2024-02",
+        "atendida",
+        1169
+      ],
+      [
+        "2024-02",
+        "ausente",
+        403
+      ],
+      [
+        "2024-02",
+        "cancelada",
+        415
+      ],
+      [
+        "2024-02",
+        "reservada",
+        413
+      ],
+      [
+        "2024-03",
+        "atendida",
+        1186
+      ],
+      [
+        "2024-03",
+        "ausente",
+        415
+      ],
+      [
+        "2024-03",
+        "cancelada",
+        404
+      ],
+      [
+        "2024-03",
+        "reservada",
+        395
+      ]
+    ],
+    "scan": {
+      "num_files": 36,
+      "files_size_bytes": 35696405,
+      "particiones_leidas": 36
+    }
+  },
+  "B": {
+    "variante": "B",
+    "sql": "SELECT mes_atencion, estado, count(*) AS citas\nFROM bi_perf.v_citas\nWHERE clinica_codigo = 'PERF-01'\n  AND fecha_atencion BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n  AND mes_atencion BETWEEN '2024-01' AND '2024-03'\nGROUP BY mes_atencion, estado\nORDER BY mes_atencion, estado",
+    "calentamiento": 1,
+    "repeticiones": 5,
+    "tiempos_s": [
+      1.1097,
+      1.0216,
+      1.0479,
+      0.9569,
+      0.7105
+    ],
+    "media_s": 0.9693,
+    "desviacion_s": 0.1547,
+    "min_s": 0.7105,
+    "max_s": 1.1097,
+    "hash_resultado": "e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544",
+    "filas_resultado": [
+      [
+        "2024-01",
+        "atendida",
+        1204
+      ],
+      [
+        "2024-01",
+        "ausente",
+        377
+      ],
+      [
+        "2024-01",
+        "cancelada",
+        412
+      ],
+      [
+        "2024-01",
+        "reservada",
+        407
+      ],
+      [
+        "2024-02",
+        "atendida",
+        1169
+      ],
+      [
+        "2024-02",
+        "ausente",
+        403
+      ],
+      [
+        "2024-02",
+        "cancelada",
+        415
+      ],
+      [
+        "2024-02",
+        "reservada",
+        413
+      ],
+      [
+        "2024-03",
+        "atendida",
+        1186
+      ],
+      [
+        "2024-03",
+        "ausente",
+        415
+      ],
+      [
+        "2024-03",
+        "cancelada",
+        404
+      ],
+      [
+        "2024-03",
+        "reservada",
+        395
+      ]
+    ],
+    "scan": {
+      "num_files": 3,
+      "files_size_bytes": 2954962,
+      "particiones_leidas": 3
+    }
+  },
+  "speedup": 1.18,
+  "reduccion_tiempo_pct": 14.96
+}

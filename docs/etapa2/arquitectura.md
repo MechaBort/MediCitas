@@ -1,20 +1,22 @@
 # Arquitectura de la capa analítica (Etapa 2)
 
-> Estado: infraestructura (Etapa 1), contrato del OLTP (Etapa 2), base de control (Etapa 3) y extracción por lotes
-> (Etapa 4) construidos. La transformación, el warehouse, la publicación, el DAG y los tableros se completan en las
-> Etapas 5–11. Los diagramas están en draw.io: la fuente editable es
+> Estado: todo construido, de la infraestructura (Etapa 1) a los tableros (Etapa 11) y la suite de aceptación
+> (Etapa 13). Los diagramas están en draw.io: la fuente editable es
 > [`diagramas/etapa2-arquitectura.drawio`](../../diagramas/etapa2-arquitectura.drawio) y las imágenes se regeneran con
 > `diagramas/exportar.sh`.
 
 ## Arquitectura lógica
 
-Qué hace cada pieza y por dónde pasan los datos, sin contenedores ni puertos. Las cajas y líneas continuas ya están
-construidas; las punteadas son pendientes y llevan la etapa del plan que las construye. Los números dan el orden del
-recorrido.
+Qué hace cada pieza y por dónde pasan los datos, sin contenedores ni puertos. El color dice la capa (datos, paso del
+ETL, catálogo y motor SQL, orquestación y tableros). Las líneas continuas son el flujo de datos, numerado en el orden
+del recorrido, y las punteadas finas son de control: Airflow orquesta y los pasos escriben su estado en `ctl`.
 
 ![Arquitectura lógica de la Etapa 2](../../diagramas/png/etapa2-arquitectura-logica.png)
 
-El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md) y [`extraccion.md`](extraccion.md).
+El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md), [`extraccion.md`](extraccion.md),
+[`transformacion.md`](transformacion.md), [`scd2.md`](scd2.md),
+[`publicacion-recuperacion.md`](publicacion-recuperacion.md), [`dag.md`](dag.md), [`indicadores.md`](indicadores.md) y
+[`seguridad.md`](seguridad.md).
 
 ## Arquitectura física (Docker Compose)
 

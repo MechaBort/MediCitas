@@ -56,7 +56,7 @@ Sobre este mismo sistema se construye una capa analítica por lotes: **Airflow 3
 | [docs/guia-de-estudio.md](docs/guia-de-estudio.md) | La guía de estudio de la Etapa 1, con experimentos y preguntas de autoevaluación |
 | [requests/medicitas.http](requests/medicitas.http) | La colección de peticiones, que recorre todas las rutas en orden |
 | [Uso_de_IA.md](Uso_de_IA.md) | La declaración de uso de inteligencia artificial |
-| [LINK_VIDEO.md](LINK_VIDEO.md) | El enlace al video de la Etapa 1 |
+| [LINK_VIDEO.md](LINK_VIDEO.md) | Los enlaces a los videos de la Etapa 1 y de la Etapa 2 |
 | [CLAUDE.md](CLAUDE.md) | El contexto y las reglas del proyecto para los asistentes de IA (Claude Code) |
 
 ## Cómo levantar el proyecto

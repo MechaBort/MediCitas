@@ -1,0 +1,8 @@
+
+==> Comprobando aislamiento de red desde el contenedor superset
+    OK superset está sano
+    OK superset NO resuelve db
+    OK superset NO resuelve hive-metastore
+    OK superset NO resuelve olap-db
+    OK superset SÍ resuelve spark-thrift
+    OK Aislamiento de red de Superset verificado (E2-10)

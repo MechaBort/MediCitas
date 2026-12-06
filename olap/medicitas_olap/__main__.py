@@ -72,8 +72,10 @@ def _argumentos(argv: list[str]) -> argparse.Namespace:
     rastrear.add_argument("--entorno", choices=["principal", "perf"], default="principal")
 
     reiniciar = sub.add_parser(
-        "reiniciar", help="Borra wh, bi, el crudo, el staging y ctl del entorno principal (no el OLTP); recrea el catálogo"
+        "reiniciar", help="Borra wh, bi, el crudo, el staging y ctl del entorno (no el OLTP); recrea el catálogo. Con "
+        "--entorno perf, de ctl borra solo lo de perf"
     )
+    reiniciar.add_argument("--entorno", choices=["principal", "perf"], default="principal")
     reiniciar.add_argument("--confirmar", action="store_true", required=True, help="Obligatorio: borra datos")
 
     humo = sub.add_parser("humo", help="Prueba de humo de la pila (scripts/etapa2/humo.sh)")
@@ -195,9 +197,9 @@ def main(argv: list[str] | None = None) -> int:
         rastreo.imprimir(args.clinica, args.cita, rastreo.rastrear(args.clinica, args.cita, args.entorno))
     if args.comando == "reiniciar":
         from medicitas_olap.ctl import Control
-        from medicitas_olap.reinicio import reiniciar
+        from medicitas_olap.reinicio import reiniciar, reiniciar_perf
 
-        reiniciar(Control())
+        (reiniciar_perf if args.entorno == "perf" else reiniciar)(Control())
     if args.comando == "humo":
         from medicitas_olap import humo
 
