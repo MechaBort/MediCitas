@@ -1,0 +1,61 @@
+slice_name: Indicadores por servicio
+description: 'Desglose por servicio de los cuatro indicadores, por mes local de atención: a) citas por estado
+  (una columna por estado; reprogramada aparte, nunca como cancelada), b) tasa de ausentismo, c) tasa de cancelación
+  y d) anticipación promedio en horas. Vacío o "N/A" = sin datos (denominador 0), nunca 0.'
+certified_by: MediCitas OLAP
+certification_details: Mismas fórmulas que olap/medicitas_olap/sql/indicadores/ con desglose=servicio (E2-9).
+viz_type: table
+params:
+  viz_type: table
+  query_mode: aggregate
+  groupby:
+  - mes_atencion
+  - servicio_id
+  - servicio_nombre
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(es_reservada)
+    label: Reservadas
+    hasCustomLabel: true
+    optionName: metric_servicio_reservadas
+  - expressionType: SQL
+    sqlExpression: SUM(es_atendida)
+    label: Atendidas
+    hasCustomLabel: true
+    optionName: metric_servicio_atendidas
+  - expressionType: SQL
+    sqlExpression: SUM(es_ausente)
+    label: Ausentes
+    hasCustomLabel: true
+    optionName: metric_servicio_ausentes
+  - expressionType: SQL
+    sqlExpression: SUM(es_cancelada)
+    label: Canceladas
+    hasCustomLabel: true
+    optionName: metric_servicio_canceladas
+  - expressionType: SQL
+    sqlExpression: SUM(es_reprogramada)
+    label: Reprogramadas
+    hasCustomLabel: true
+    optionName: metric_servicio_reprogramadas
+  - tasa_ausentismo
+  - tasa_cancelacion
+  - anticipacion_promedio_horas
+  adhoc_filters: []
+  order_by_cols: []
+  row_limit: 10000
+  server_pagination: false
+  include_search: true
+  show_cell_bars: false
+  column_config:
+    tasa_ausentismo:
+      d3NumberFormat: .1%
+    tasa_cancelacion:
+      d3NumberFormat: .1%
+    anticipacion_promedio_horas:
+      d3NumberFormat: ',.1f'
+query_context: null
+cache_timeout: null
+uuid: 33333333-3333-4333-8333-333333333309
+version: 1.0.0
+dataset_uuid: 22222222-2222-4222-8222-222222222201

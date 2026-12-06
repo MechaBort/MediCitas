@@ -41,3 +41,22 @@ consulta_thrift() {
     # stdin cerrado: con -e, beeline seguiría esperando comandos de la entrada estándar.
     # Sin TTY, beeline imprime su prompt ("0: jdbc:hive2://...> ") en la misma línea del resultado: se quita.
 }
+
+# matriz_trazabilidad <resultados-pytest.json> [resultados-scripts.json]: regenera docs/etapa2/matriz-trazabilidad.md.
+# Los JSON se dan como nombres dentro de docs/etapa2/evidencias/. Sin python3 en la máquina (Windows con Git Bash),
+# corre la misma herramienta dentro de olap-tests.
+matriz_trazabilidad() {
+    local pytest_json=$1 scripts_json=${2:-}
+    if python3 -c 'import sys' >/dev/null 2>&1; then
+        python3 olap/tests/herramientas/matriz.py "docs/etapa2/evidencias/$pytest_json" \
+            ${scripts_json:+--scripts "docs/etapa2/evidencias/$scripts_json"} \
+            --write docs/etapa2/matriz-trazabilidad.md --evidencia evidencias/junit-olap.xml
+    else
+        local docs
+        docs="$(cd docs/etapa2 && (pwd -W 2>/dev/null || pwd))"
+        docker compose --profile test run --rm --no-deps -v "$docs:/docs" --entrypoint python olap-tests \
+            tests/herramientas/matriz.py "/docs/evidencias/$pytest_json" \
+            ${scripts_json:+--scripts "/docs/evidencias/$scripts_json"} \
+            --write /docs/matriz-trazabilidad.md --evidencia evidencias/junit-olap.xml
+    fi
+}

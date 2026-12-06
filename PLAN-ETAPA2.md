@@ -641,7 +641,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_sin_pandas` `req("E2-5")`: análisis estático de `transformacion/`.
 - [x] **Paso 2: implementar.** La carga inicial es el caso en que no existe `fact_cita` previa.
 - [x] **Paso 3: integración.** Ejecutar `carga-inicial.sh`, luego `transformar` y una publicación **mínima temporal** (`SET LOCATION` directo; se reemplaza en la Etapa 8). El `count(*)` vía Thrift debe ser igual al número de citas del OLTP.
-- [ ] **Paso 4:** commit `feat(olap): transformación PySpark con validación, cuarentena, deduplicación por versión y carga inicial`.
+- [x] **Paso 4:** commit `feat(olap): transformación PySpark con validación, cuarentena, deduplicación por versión y carga inicial`.
 
 ---
 
@@ -716,7 +716,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `cambio_en` es la última modificación observada;
   - antes de la primera extracción solo existe la versión 1900;
   - las citas del seed creadas antes del alta del profesional caen en la versión inicial.
-- [ ] **Paso 4:** commit `feat(olap): dimensión profesional SCD2 con vigencias, claves deterministas y reasociación`.
+- [x] **Paso 4:** commit `feat(olap): dimensión profesional SCD2 con vigencias, claves deterministas y reasociación`.
 
 ## Etapa 8: Publicación recuperable con compuerta
 
@@ -808,7 +808,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - política de roll-forward o reversión;
   - la alternativa descartada;
   - la retención de versiones.
-- [ ] **Paso 4:** commit `feat(olap): publicación por particiones con compuerta, bitácora y recuperación`.
+- [x] **Paso 4:** commit `feat(olap): publicación por particiones con compuerta, bitácora y recuperación`.
 
 ## Etapa 9: DAG de Airflow
 
@@ -878,7 +878,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - [x] **Paso 2: implementar.** `ejecutar-dag.sh [conf-json]` dispara el DAG y espera su estado.
 - [x] **Paso 3: evidencia de ejecución programada.** Despausar el DAG durante una ventana del cron y guardar `airflow dags list-runs` con una corrida `scheduled__` en `docs/etapa2/evidencias/dag-programado.txt`.
 - [x] **Paso 4:** documentar `dag.md`: tareas, dependencias, parámetros, reintentos, concurrencia, reproceso, logs y métricas, y la demostración de falla.
-- [ ] **Paso 5:** commit `feat(olap): DAG medicitas_etl con parámetros, reintentos, ramas, vigilante y métricas`.
+- [x] **Paso 5:** commit `feat(olap): DAG medicitas_etl con parámetros, reintentos, ramas, vigilante y métricas`.
 
 ## Etapa 10: Indicadores en Spark SQL y conjunto de control
 
@@ -963,17 +963,20 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - qué representa cada indicador y su fórmula;
   - limitaciones: no es tiempo real, el periodo es la fecha local de atención programada y no hay ocupación de agenda;
   - tratamiento de los nulos.
-- [ ] **Paso 5:** commit `feat(olap): indicadores Spark SQL, conjunto de control, conciliación y rastreo de citas`.
+- [x] **Paso 5:** commit `feat(olap): indicadores Spark SQL, conjunto de control, conciliación y rastreo de citas`.
 
 ## Etapa 11: Superset (dashboard, caché, roles y RLS automatizados)
 
-> **Resultado (hecho en `etapa2/11-superset`, pendiente commit/PR).** Assets YAML versionados en `olap/superset/assets/`
+> **Resultado (hecho, PR #16).** Assets YAML versionados en `olap/superset/assets/`
 > (Spark SQL, `v_citas`, `v_ultima_carga`, `v_calidad`, 7 gráficos y 2 tableros: `indicadores-citas` y `operacion-etl`),
 > `olap/superset/clinicas.yaml` (seed + `CTRL-A/B/C`) y `olap/superset/bootstrap_seguridad.py`. Se unificó
 > `DATA_CACHE_CONFIG = {**CACHE_CONFIG}` en `superset_config.py` porque en Superset 6.1 `/api/v1/cachekey/invalidate`
 > borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`. 10/10 pruebas de integración
 > nuevas en verde (`test_superset_aislamiento.py` y `test_superset_dashboard.py`), incluyendo `superset_cache.invalidar()`
 > con `svc_etl`. Pendiente opcional: capturas de apoyo visual en `docs/etapa2/evidencias/superset/`.
+> **Corrección en la revisión de la entrega:** profesional y servicio eran solo filtros nativos; ahora el tablero
+> tiene además las tablas **Indicadores por profesional** e **Indicadores por servicio** (9 gráficos en total), y
+> `test_superset_dashboard.py` concilia cada gráfico con su configuración guardada, desgloses incluidos.
 
 **Requisitos:** E2-9 (dashboard), E2-10, E2-11 (automatización), CA6 (visual), CA7, R4, R5.
 
@@ -1001,7 +1004,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Métricas guardadas con las fórmulas de la Etapa 10 y `cache_timeout` por dataset.
 - **Tablero `indicadores-citas`:**
   - 4 gráficos con título y unidades (`%` y horas), más la tabla "Última actualización (corte)".
-  - Filtros nativos: clínica, rango de `fecha_atencion` y desglose.
+  - Filtros nativos: clínica, rango de `fecha_atencion` y desglose. (Hecho: filtros de clínica, periodo, profesional y
+    servicio, más dos tablas que agrupan por profesional y por servicio.)
 - **Tablero `operacion-etl`:** reservado al rol Admin bajo RBAC. Muestra cuarentena por motivo, publicaciones y métricas.
 - **`bootstrap_seguridad.py`** (contexto Flask, idempotente, reejecutable):
   - `Clinica_Lector`: `can_read` sobre Dashboard y Chart, `can_explore_json`, `can_dashboard` y `datasource_access` **solo** sobre `v_citas` y `v_ultima_carga`. Sin `sql_lab`, `can_write`, `database_access`, `can_csv`, `can_samples` ni drill-to-detail.
@@ -1042,7 +1046,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - datos sintéticos y ausencia de PII;
   - por qué Thrift no tiene autenticación (aislado por red y nunca expuesto a usuarios finales);
   - invalidación y expiración de caché.
-- [ ] **Paso 6:** commit `feat(superset): tablero de indicadores, roles por clínica, RLS y caché automatizados`.
+- [x] **Paso 6:** commit `feat(superset): tablero de indicadores, roles por clínica, RLS y caché automatizados`.
 
 **Fin de la semana 2:** el recorrido funciona de extremo a extremo: API → OLTP → DAG → warehouse → Superset.
 
@@ -1052,12 +1056,16 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 12: Datos de rendimiento y optimización medida
 
-> **Resultado (hecho en `etapa2/12-rendimiento`, pendiente commit/PR).** Se implementaron `olap/generador/generar.py`,
+> **Resultado (hecho, PR #16).** Se implementaron `olap/generador/generar.py`,
 > `olap/bench/experimento.py`, `scripts/etapa2/rendimiento.sh`, `olap/tests/unit/test_generador.py` (2/2 en verde) y
 > `docs/etapa2/rendimiento.md`. Además se corrigió `publicacion.py` (`_vigentes_entorno`) para aislar `wh_perf` de `wh`
 > en `ctl`. Con 432 500 citas en 36 particiones (35 MiB Parquet), la poda por `mes_atencion` redujo los archivos leídos
 > de 36 a 3 (91.7 % menos bytes) y el tiempo medio de `1.2955 s` (±`0.2065 s`) a `0.8036 s` (±`0.1322 s`), speedup
 > **1.61×**, con equivalencia verificada por SHA-256 (`equivalentes=True`).
+> **Corrección en la revisión de la entrega:** el filtro de `_vigentes_entorno` se aplicaba después del
+> `DISTINCT ON` de `ctl.ubicaciones_vigentes`, y una publicación de `wh_perf` tapaba la ubicación vigente de `wh` en
+> las particiones con el mismo nombre. El filtro pasó al SQL (`test_ubicacion_vigente_no_la_tapa_otro_entorno`).
+> Además, `--rapido` ya no pisa las evidencias del informe y `ORDEN=BA` invierte el orden de las variantes.
 
 **Requisitos:** E2-12, §4 (conjunto generado), CA8 (experimento reproducible), R6.
 
@@ -1093,17 +1101,19 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - el efecto de la caché del SO y del calentamiento (por qué se descarta la primera ejecución);
   - la dispersión;
   - limitaciones: una sola máquina, Spark local y que el tablero filtra por `fecha_atencion` sin poda, explicando por qué no se usó un dataset virtual.
-- [ ] **Paso 4:** commit `perf(olap): generador con semilla y experimento de poda de particiones`.
+- [x] **Paso 4:** commit `perf(olap): generador con semilla y experimento de poda de particiones`.
 
 ## Etapa 13: Suite de aceptación CA1–CA8, regresión y evidencias
 
-> **Resultado (hecho en `etapa2/13-aceptacion`, pendiente commit/PR).** Se implementaron `test_recorrido_api.py` (3/3
+> **Resultado (hecho, PR #16).** Se implementaron `test_recorrido_api.py` (3/3
 > en verde: CA2 real vía gateway + Keycloak), `test_privacidad.py` (2/2 en verde: E2-10 sin PII en esquemas, crudo ni
 > logs de Airflow), `scripts/etapa2/test_red_superset.sh`, `scripts/etapa2/recursos.sh`, `scripts/etapa2/probar.sh` y
 > `docs/etapa2/pruebas.md`. Se amplió `reinicio-ca1.sh` con reinicio y verificación de Superset (en verde) y se corrió
-> la regresión aislada de la Etapa 1 (`regresion-etapa1.sh`, **167/167 en verde**). Queda pendiente correr
-> `scripts/etapa2/pruebas.sh` completo (~45 min) para regenerar `matriz-trazabilidad.md` con las 155 pruebas totales y
-> probar `probar.sh` en la máquina de otro integrante.
+> la regresión aislada de la Etapa 1 (`regresion-etapa1.sh`, **167/167 en verde**).
+> **Corrección en la revisión de la entrega:** `probar.sh` registra cada verificación en shell (requisitos, resultado
+> y registro en `evidencias/scripts/`), sigue aunque un paso falle y regenera la matriz con pytest y los scripts; la
+> matriz muestra las pruebas saltadas (⏭️) en vez de contarlas como aprobadas. La corrida completa está en
+> `docs/etapa2/ESTADO.md`.
 
 **Requisitos:** CA1–CA8, R5, y la evidencia de R1–R4.
 
@@ -1139,20 +1149,24 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   6. `rendimiento.sh --rapido`.
   7. `matriz.py --write`.
   8. Exportar a `docs/etapa2/evidencias/`: JUnit, `ctl.ejecucion` y `ctl.metrica_tarea` en Markdown, logs relevantes y `recursos.sh` (`docker stats`).
-- [ ] **Paso 7:** ejecutar `probar.sh` desde cero **en la máquina de otro integrante**, para comprobar la reproducibilidad (R9), y corregir lo que falle.
+- [x] **Paso 7:** ejecutar `probar.sh` desde cero **en la máquina de otro integrante**, para comprobar la reproducibilidad (R9), y corregir lo que falle.
+  Hecho el 2026-12-06 en la máquina de Sebastián (`probar.sh --limpio`, en verde). Antes hubo que corregir el permiso
+  de ejecución de cinco scripts y un choque de `control.sh` con la corrida programada del DAG (ver `ESTADO.md`).
 - [x] **Paso 8:** escribir `pruebas.md` con una ficha por prueba: requisitos, preparación, resultado esperado y obtenido. Las fichas se generan desde los docstrings. Revisar que la matriz no deje ningún E2, CA o SCD2 sin cubrir.
-- [ ] **Paso 9:** commit `test(olap): suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias`.
+- [x] **Paso 9:** commit `test(olap): suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias`.
 
 ## Etapa 14: Documentación final, diagrama, video, declaración de IA y entrega
 
-> **Resultado (hecho en `etapa2/14-entrega`, pendiente commit/PR y pasos manuales del grupo).** Se actualizaron
-> `README.md`, `Uso_de_IA.md`, `docs/etapa2/README.md`, `docs/etapa2/ESTADO.md` y se redactó `docs/etapa2/guion-video.md`.
-> Pendientes manuales del equipo: grabar el video y actualizar `LINK_VIDEO.md`, firma de revisión en `datos-control.md`
-> (R5), corrida completa de `scripts/etapa2/pruebas.sh` en `main` y empaquetado final para TecDigital.
+> **Resultado (hecho, PR #16, salvo los pasos manuales del grupo).** Se actualizaron `README.md`, `Uso_de_IA.md`,
+> `docs/etapa2/README.md` y `docs/etapa2/ESTADO.md`. En la revisión de la entrega se escribió
+> `docs/etapa2/guion-video.md` (no había llegado en el PR), se actualizó el diagrama de arquitectura (seguía con
+> las Etapas 5–11 como pendientes), se corrigió la declaración de IA y se corrió `probar.sh --limpio` completo.
+> Pendientes del grupo: grabar el video y enlazarlo en `LINK_VIDEO.md`, firmar la revisión R5 de
+> `datos-control.md`, practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital.
 
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 
-- [x] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
+- [x] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid. (Las páginas se pusieron al día con las Etapas 5–13 en la revisión de la entrega.)
 - [x] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
   - requisitos de la máquina (RAM medida y núcleos);
   - `cp .env.example .env && docker compose up --build -d`;
@@ -1174,7 +1188,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - la matriz;
   - el informe de rendimiento.
 - [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [x] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden:
+- [ ] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden (el guion está listo; falta grabar):
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.
@@ -1189,7 +1203,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - mostrar el avance del checkpoint en `ctl`;
   - responder qué pasa si se cae la publicación y dónde se evita un duplicado.
 - [ ] **Paso 7: entrega.** Sin `node_modules`, `.venv`, `.env` ni volúmenes, y con `git status` limpio. Luego `git tag -a etapa2 -m "Entrega Etapa 2"`, push y `git archive --format=zip etapa2`.
-- [ ] **Paso 8:** commit `docs(etapa2): documentación, diagrama, guion del video y declaración de IA`.
+- [x] **Paso 8:** commit `docs(etapa2): documentación, diagrama, guion del video y declaración de IA` (se hizo como `docs(etapa2): README final, declaración de IA y cierre de entrega`; las correcciones de la revisión van en un commit aparte).
 
 ---
 

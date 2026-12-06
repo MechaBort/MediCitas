@@ -4,7 +4,8 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-06, al completar la Etapa 14 (Documentación final, guion de video y declaración de IA) en la rama `etapa2/14-entrega`.
+**Última actualización:** 2026-12-06, con las correcciones que salieron de revisar la entrega de las Etapas 11 a 14
+(rama `etapa2/14-correcciones`).
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -48,19 +49,73 @@ y `docs/etapa2/ESTADO.md`"*.
 | 8 | Publicación recuperable con compuerta | Sebastián | Hecha | #12 |
 | 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
 | 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
-| 11 | Superset | Fabricio | Hecha (en `etapa2/11-superset`, pendiente PR) | |
-| 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha (en `etapa2/12-rendimiento`, pendiente PR) | |
-| 13 | Suite de aceptación | Fabricio | Hecha (en `etapa2/13-aceptacion`, pendiente PR) | |
-| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha (en `etapa2/14-entrega`, pendiente commit/PR, video y revisión R5) | |
+| 11 | Superset | Fabricio | Hecha | #16 |
+| 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha | #16 |
+| 13 | Suite de aceptación | Fabricio | Hecha | #16 |
+| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha, salvo el video, la revisión R5 y el tag | #16 |
+| — | Correcciones de la revisión de la entrega | Sebastián | Integradas en `main` (rama `etapa2/14-correcciones`) | |
+
+**Verificación de las correcciones de la revisión (2026-12-06, rama `etapa2/14-correcciones`):**
+
+Al revisar el PR #16 contra el plan se encontraron fallas y huecos. Cada corrección de código empezó con una prueba en
+rojo:
+
+- **`wh_perf` tapaba la ubicación vigente de `wh`.** `ctl.ubicaciones_vigentes` elegía con `DISTINCT ON (particion)` la
+  publicación más reciente de cada partición, y `_vigentes_entorno` filtraba por entorno *después*. Las particiones con
+  el mismo nombre en los dos entornos (`dim_clinica`, por ejemplo) quedaban con la ubicación de `wh_perf`, y `wh`
+  perdía la suya. Prueba nueva `test_ubicacion_vigente_no_la_tapa_otro_entorno`: en rojo (`None`) y en verde con el
+  filtro dentro del SQL (`starts_with(ubicacion_nueva, prefijo)`, antes del `DISTINCT ON`).
+- **Profesional y servicio eran solo filtros del tablero, no desgloses.** Se agregaron las tablas *Indicadores por
+  profesional* e *Indicadores por servicio* y la prueba `test_desgloses_por_profesional_y_servicio_coinciden_con_control`.
+  La conciliación de los gráficos ya no arma su propia consulta: usa la configuración guardada de cada gráfico.
+- **`test_privacidad.py` no podía fallar en una parte:** un `except Exception: pass` se tragaba el `AssertionError`.
+  Además, buscaba bytes en Parquet comprimido (nunca habría encontrado nada). Ahora lee los valores de texto con
+  pyarrow, busca identificaciones, contactos y notas clínicas reales, y exige que existan Parquet y logs.
+- **La matriz contaba las pruebas saltadas como aprobadas y no incluía los scripts.** `matriz.py` muestra ⏭️ y acepta
+  `--scripts`; `probar.sh` registra cada verificación en shell (requisitos, resultado y registro en
+  `evidencias/scripts/`) y sigue aunque un paso falle. 4 pruebas unitarias nuevas en `test_matriz.py`.
+- **`rendimiento.sh --rapido` pisaba las evidencias del informe.** Ahora escribe en `evidencias/tmp/`, y `ORDEN=BA`
+  invierte el orden de las variantes para controlar el efecto de la caché.
+- **El comando único del evaluador no arrancaba en Linux ni macOS:** `probar.sh`, `recursos.sh`, `rendimiento.sh`,
+  `test_red_superset.sh` y `diagramas/exportar.sh` estaban en git sin permiso de ejecución (modo 100644, porque se
+  crearon en Windows), y `scripts/etapa2/probar.sh` daba `Permission denied`. Ahora son 100755.
+- **`control.sh` fallaba si la corrida programada del DAG** (cada 2 horas) tenía el candado al inyectar un lote: pasó
+  en esta revisión. Ahora espera a que termine y reintenta, solo ante `EjecucionSolapada`.
+- **Documentación:** `guion-video.md` (no había llegado en el PR), diagrama de arquitectura (seguía con las Etapas 5–11
+  como pendientes), declaración de IA (decía que la IA nunca hizo commits, y en las Etapas 7–10 los hizo a pedido de
+  Sebastián), `LINK_VIDEO.md`, el índice, los bloques del plan y la sección del tablero en `indicadores.md`.
+- **Corrida completa desde cero** (`COMPOSE_PROJECT_NAME=mc-final scripts/etapa2/probar.sh --limpio`, en la máquina de
+  Sebastián, distinta de la de Fabricio, que escribió el script): en verde de punta a punta, en 67 min.
+  `control.sh` dejó 26/26 citas de control; pytest: **161 pasaron, 1 saltada y 0 fallaron** (62 unitarias y 100 de
+  integración; la saltada es `test_bloqueo_persiste_tras_reinicio`, que corre `reinicio-ca1.sh` por fases);
+  `test_red_superset.sh`, `reinicio-ca1.sh` (3 fases), la regresión de la Etapa 1 (**167/167**) y
+  `rendimiento.sh --rapido` (mismo hash en A y B), todos en verde. La matriz regenerada muestra los 20 requisitos en
+  verde, con ⏭️ en E2-8, CA1 y CA4 por la prueba que corre aparte, y enlaza los registros de `evidencias/scripts/`.
+  `ctl-ejecuciones.txt` y `ctl-metricas.txt` quedaron en UTF-8. Después se corrigió el reinicio de perf, con una prueba
+  nueva, y se repitieron `control.sh` y `pruebas.sh`: **162 pasaron, 1 saltada y 0 fallaron**. El JUnit y la matriz son de
+  esa repetición; `probar.sh` completo no se volvió a correr. Detalle en [`pruebas.md`](pruebas.md).
+- **`rendimiento.sh` medía sobre datos mezclados si antes había corrido el modo rápido:** el entorno perf no se
+  limpiaba, y los profesionales de la corrida rápida (3 clínicas × 4) quedaban en `dim_profesional` con otra clínica.
+  En la corrida completa siguiente, 58 061 citas fueron a cuarentena por `CLINICA_INCONSISTENTE` y PERF-01 mostraba un
+  tercio de sus citas. Como A y B leen los mismos datos, el hash coincidía igual. Ahora el script reinicia perf antes de
+  generar, sin tocar el principal (prueba nueva en `test_control.py`).
+- **Experimento de rendimiento en una segunda máquina,** en los dos órdenes: con perf reiniciado, los datos y el resultado
+  coinciden exactamente con los de Fabricio (432 500 citas, 0 en cuarentena, hash `e8e9a5b17d62…`, 36 archivos contra
+  3 y 91.7 % menos bytes). En tiempo, B ganó 1.18× en el orden AB y 1.71× en el BA (1.42× con las 10 corridas de cada
+  una); las distribuciones se solapan y la dispersión es del mismo orden que la diferencia. Sección 6 de
+  [`rendimiento.md`](rendimiento.md); evidencias en `evidencias/rendimiento/maquina2-AB/` y `maquina2-BA/`.
+
+**Pendientes del equipo antes de entregar en TecDigital:**
+1. Firmar la revisión independiente de `docs/etapa2/datos-control.md` (R5): un integrante que no calculó los esperados
+   rehace las cuentas.
+2. Grabar el video (10 minutos como máximo) con `docs/etapa2/guion-video.md` y poner el enlace en `LINK_VIDEO.md`.
+3. Practicar la defensa (plan, Etapa 14, paso 6; la lista está al final del guion).
+4. Crear el tag `etapa2` y subir el paquete (`git archive`, sin `node_modules`, `.venv`, `.env` ni volúmenes).
 
 **Verificación al cerrar la Etapa 14:**
 - **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2), `docs/etapa2/guion-video.md` (guion ≤ 10 min) y `docs/etapa2/README.md`.
-- **Pendientes manuales del equipo antes de entregar en TecDigital:**
-  1. Integrar los PR de las ramas `etapa2/11-superset` → `etapa2/12-rendimiento` → `etapa2/13-aceptacion` → `etapa2/14-entrega` hacia `main` (`-R Sebas0718/MediCitas-OLAP`).
-  2. Correr `scripts/etapa2/pruebas.sh` completo (~45 min) en `main` para regenerar `matriz-trazabilidad.md` y `junit-olap.xml` con las 155 pruebas juntas (y que otro integrante pruebe `probar.sh`).
-  3. Firmar la revisión independiente de `docs/etapa2/datos-control.md` por un segundo integrante (R5).
-  4. Grabar el video (≤ 10 min) siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md` con el enlace de la Etapa 2.
-  5. Crear el tag de entrega (por ejemplo `etapa2`) y subir el paquete a TecDigital (sin `node_modules`, `.venv`, `.env` ni volúmenes).
+- Los pasos 1 (integrar las ramas, PR #16) y 2 (corrida completa) se hicieron en la revisión; los demás siguen
+  arriba, en *Pendientes del equipo*. `guion-video.md` no llegó en el PR: se escribió en la revisión.
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
@@ -68,12 +123,12 @@ y `docs/etapa2/ESTADO.md`"*.
 - **Reinicio (CA1/CA4):** `scripts/etapa2/reinicio-ca1.sh` en verde tras reiniciar `hive-metastore`, `spark-thrift` y `superset` (el bloqueo sobrevive, `recuperar` completa la publicación y Superset conserva su configuración y RLS).
 - **Regresión aislada de la Etapa 1 (CA8):** `scripts/etapa2/regresion-etapa1.sh` en proyecto aislado `mc-ca8`: **167/167 pasan, 0 fallan, 0 saltadas** (`docs/etapa2/evidencias/regresion-etapa1.txt`).
 - **Evidencias y comando único:** creados `scripts/etapa2/probar.sh`, `scripts/etapa2/recursos.sh`, `docs/etapa2/pruebas.md` y exportadas `evidencias/{recursos.txt,regresion-etapa1.txt,ctl-ejecuciones.txt,ctl-metricas.txt}`.
-- **Pendiente antes de entrega final:** correr `scripts/etapa2/pruebas.sh` completo (sin filtros, ~45 min) para regenerar `matriz-trazabilidad.md` y `junit-olap.xml` incluyendo las 17 pruebas nuevas de las Etapas 11–13 (155 pruebas en total).
+- **Corrida completa:** se hizo en la revisión de la entrega (arriba).
 
 **Verificación al cerrar la Etapa 12:**
 - **Pruebas unitarias (`test_generador.py`):** 2/2 pasan en 11.44 s (`test_generador_determinista` y `test_variantes_equivalentes`).
 - **Carga y experimento reproducible (`scripts/etapa2/rendimiento.sh`):** 432 500 citas únicas en 36 particiones mensuales de `wh_perf.fact_cita` (35 MiB Parquet). Variante A (sin poda): 36 archivos / 35.7 MB, media `1.2955 s` (±`0.2065 s`). Variante B (con poda por `mes_atencion`): 3 archivos / 2.95 MB (**91.7 % menos bytes**), media `0.8036 s` (±`0.1322 s`), **speedup 1.61×** (**37.97 % menos tiempo**), con `hash_A == hash_B` (`resultados_equivalentes: true`).
-- **Corrección en `publicacion.py`:** `_vigentes_entorno()` filtra `control.ubicaciones_vigentes()` por `entorno.dir_base` para aislar completamente `wh_perf` de `wh` en `validar_staging` y `ubicacion_vigente`.
+- **Corrección en `publicacion.py`:** `_vigentes_entorno()` filtra `control.ubicaciones_vigentes()` por `entorno.dir_base` para aislar `wh_perf` de `wh` en `validar_staging` y `ubicacion_vigente`. *No bastaba:* filtraba después del `DISTINCT ON`; se corrigió en la revisión de la entrega (arriba).
 - **Evidencias guardadas:** `docs/etapa2/evidencias/rendimiento/{entorno.txt,volumen.txt,mediciones.csv,plan_A.txt,plan_B.txt,resultado_A.json,resultado_B.json,resumen.json}`.
 - **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
 
@@ -236,7 +291,7 @@ Comandos del CLI (`python -m medicitas_olap ...`): `inicializar` (lo usa `olap-i
 `validar-crudo [--lote N] [--run-id]`, `transformar [--entorno] [--lotes 1,2] [--meses 2025-01,…] [--run-id]`,
 `validar-staging [--entorno] [--run-id]`, `publicar [--entorno] [--publicacion N]`, `recuperar [--entorno]`,
 `limpiar-versiones [--entorno] [--conservar 3]`, `inyectar DIRECTORIO [--modo inyeccion|perf] [--entorno] [--run-id]`,
-`rastrear --clinica CODIGO --cita ID [--entorno]` y `reiniciar --confirmar` (Etapa 10) y `humo ...`.
+`rastrear --clinica CODIGO --cita ID [--entorno]` y `reiniciar --confirmar [--entorno perf]` (Etapa 10; `--entorno perf` en la revisión de la entrega) y `humo ...`.
 
 Indicadores (Etapa 10): `indicadores.calcular(nombre, clinica_codigo, desde, hasta, desglose="ninguno",
 entorno="principal") -> list[dict]`, con `nombre` en `indicadores.NOMBRES` (`estados`, `ausentismo`, `cancelacion`,
@@ -310,6 +365,8 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | `MEDICITAS_PERMITIR_FALLAS=1` en Airflow | Llega desde la variable del mismo nombre al levantar; por defecto 0 | La demostración de fallas no queda encendida en la pila normal |
 | `DATA_CACHE_CONFIG` en Redis DB `/1` y prefijo `superset_datos_` (Etapa 1) | Comparte DB `/0` y prefijo `superset_` con `CACHE_CONFIG` (Etapa 11) | En Superset 6.1, `POST /api/v1/cachekey/invalidate` borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`; si divergen, la invalidación no borra los datos cacheados |
 | `clinicas.yaml` solo con las 3 clínicas del seed | Incluye también `CTRL-A`, `CTRL-B` y `CTRL-C` (`analista.ctrl_*`) | Permite verificar CA6 y CA7 sobre el conjunto de control con cuentas restringidas de clínica |
+| Tablero con un filtro nativo de desglose (Etapa 11) | Filtros de clínica, periodo, profesional y servicio, y dos tablas que agrupan por profesional y por servicio | Un filtro recorta filas pero no desglosa; las tablas muestran los cuatro indicadores por cada profesional o servicio (corrección de la revisión) |
+| `pruebas.md` con una ficha por prueba generada desde los docstrings (Etapa 13) | Un resumen por criterio de aceptación; la ficha de cada prueba, con su docstring y su resultado, es la matriz generada | La matriz ya sale de los docstrings y del resultado de la última corrida; repetirla a mano se desactualiza |
 | `ETL_Cache` solo con `can_invalidate` | Incluye `can_read` en `SecurityRestApi` y `Dataset`, y `datasource_access` en los 3 datasets de `bi` | `GET /api/v1/dataset/` solo lista datasets visibles; RLS Base `1 = 0` y ausencia de `can_explore_json` impiden leer filas |
 
 ## Pendientes heredados (no hechos en su etapa)
@@ -317,8 +374,8 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Pendiente | Dónde se resuelve |
 |---|---|
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
-| Capturas visuales de Superset en `docs/etapa2/evidencias/superset/` (apoyo visual de la Etapa 11) | Antes de la entrega (Etapa 14) |
-| Revisión independiente de los esperados del conjunto de control (R5): un integrante que no los calculó rehace las cuentas de la sección 4 de `datos-control.md` desde la tabla de la sección 3 y firma al final | Cualquier integrante, antes de la Etapa 13 (la suite de aceptación usa esos esperados) |
+| Capturas visuales de Superset en `docs/etapa2/evidencias/superset/` (apoyo visual de la Etapa 11; el plan dice que no reemplazan las pruebas) | Opcional, antes de la entrega |
+| Revisión independiente de los esperados del conjunto de control (R5): un integrante que no los calculó rehace las cuentas de la sección 4 de `datos-control.md` desde la tabla de la sección 3 y firma al final | Cualquier integrante que no los calculó, antes de entregar (la suite de aceptación usa esos esperados) |
 
 ## Problemas conocidos y cómo se resolvieron
 
@@ -343,6 +400,16 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | `F.col(...)` a nivel de módulo falla al importar (`SparkContext._active_spark_context is not None`) | Construir las columnas dentro de funciones (`fusion._version()`, `fusion._hash()`) |
 | Spark local tiene ~0.5 s de latencia por job: la suite unitaria de la Etapa 6 tarda minutos | El fixture `spark` usa 1 partición de shuffle, sin AQE ni *codegen*. Optimizar más queda pendiente |
 | La suite completa se volvía cada vez más lenta y, pasada la media hora, una prueba cualquiera fallaba con `SparkOutOfMemoryError` (las mismas pruebas pasaban solas). Causa: las pruebas llaman `aplicar`, que deja tablas en caché (en producción las libera `transformar`), y `publicado` congela estados con `localCheckpoint`, que Spark solo suelta cuando Java recolecta basura, cada 30 min por defecto. Además, Spark guarda el plan de las últimas 1000 consultas aunque la UI esté apagada. Todo eso se acumulaba en la sesión compartida de 1 GB, y al final el recolector de basura de Java ocupaba el 97 % de la CPU (2026-12-05) | En `olap/tests/conftest.py`: el fixture automático `_liberar_memoria_spark` hace `clearCache()`, `gc.collect()` y `System.gc()` después de cada prueba que usa Spark, y la sesión de pruebas usa 2 GB e historial corto (`spark.sql.ui.retainedExecutions=20`). La suite pasó de no terminar en una hora a 23 min 45 s. Además, no correr la suite con otros programas pesados abiertos: con la CPU ocupada cada `aplicar` pasó de ~25 s a ~90 s |
+
+| `wh_perf` tapaba la ubicación vigente de `wh`: el filtro por entorno iba después del `DISTINCT ON (particion)` de `ctl.ubicaciones_vigentes`, y la publicación más reciente de otro entorno ganaba (revisión de la entrega) | Filtrar dentro del SQL, antes del `DISTINCT ON`. En general: un `DISTINCT ON` elige primero y un filtro posterior ya no recupera lo descartado |
+| `ctl-ejecuciones.txt` y `ctl-metricas.txt` quedaron en UTF-16 con CRLF y las evidencias de rendimiento con BOM: se generaron con redirecciones de PowerShell en Windows | `probar.sh` exporta `ctl` con `psql` desde bash; al BOM de rendimiento se le quitó sin cambiar el contenido. En Windows, correr los scripts desde Git Bash |
+| `rendimiento.sh --rapido` escribía en `evidencias/rendimiento/` y reemplazaba los números del informe por los de una corrida de prueba | El modo rápido escribe en `evidencias/tmp/rendimiento-rapido/` (o en `EVIDENCIAS=…`) |
+| Un `except Exception: pass` alrededor de un `assert` hace que la prueba nunca falle: también atrapa el `AssertionError` | Poner en el `try` solo la llamada que puede fallar por el entorno y saltar (`pytest.skip`) con el motivo |
+| La corrida programada del DAG (cron `0 */2 * * *`) tomó el candado justo cuando `control.sh` inyectaba un lote, y la inyección falló con `EjecucionSolapada` (revisión de la entrega) | El candado sigue sin esperar, por diseño. `control.sh` espera las corridas en curso y reintenta solo ante ese error |
+| Un script creado en Windows llega a git sin permiso de ejecución (modo 100644) y en Linux da `Permission denied` | Revisar con `git ls-files -s scripts/` que los scripts sean 100755; en Windows, `git update-index --chmod=+x <script>` antes del commit |
+| El experimento de rendimiento midió sobre un tercio de los datos: `wh_perf` conservaba los profesionales de la corrida rápida de `probar.sh` (otros parámetros, mismos ids) y la regla `CLINICA_INCONSISTENTE` mandó a cuarentena 58 061 citas. A y B daban el mismo hash, así que nada avisaba | `rendimiento.sh` reinicia el entorno perf antes de generar (`olap reiniciar --entorno perf --confirmar`); de ctl borra solo los lotes `perf` y las publicaciones de `wh_perf` (`Control.olvidar_entorno`, prueba `test_olvidar_perf_no_toca_el_principal`) |
+| Un `.env` viejo no tiene las variables nuevas (`SUPERSET_CLINICA_PASSWORD`, `SUPERSET_SVC_ETL_PASSWORD`) y Compose no arranca | Comparar con `.env.example` después de cada `git pull` |
+| `diagramas/exportar.sh` deja las PNG con dueño root (el contenedor de draw.io corre como root) | Devolverles el dueño con el mismo contenedor: `docker run --rm --entrypoint chown -v "$PWD/diagramas/png:/d" rlespinasse/drawio-desktop-headless:v1.79.0 "$(id -u):$(id -g)" /d/<archivo>.png` |
 
 ## Convenciones del equipo
 
@@ -386,17 +453,16 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 14 (Documentación final, diagrama, video, declaración de IA y entrega)
+## Próximo paso: la entrega
 
-Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
-
-- **Qué produce:** actualización del `README.md` raíz con sección "Etapa 2", revisión de cobertura de `docs/etapa2/` contra §7.2, sección "Etapa 2" en `Uso_de_IA.md`, guion del video de hasta 10 minutos (`docs/etapa2/guion-video.md`), actualización de `LINK_VIDEO.md` y revisión final de `diagramas/etapa2-arquitectura.drawio`.
-- **Nombre de la rama:** `etapa2/14-entrega`. Responsabilidad: Todos.
+El plan está completo en código y documentación. Falta lo que solo puede hacer el equipo (*Pendientes del equipo*, al
+principio de este archivo): la revisión R5, el video, la práctica de la defensa, el tag `etapa2` y la subida a
+TecDigital. Antes del tag, volver a correr `scripts/etapa2/probar.sh` si
+algo cambia en el código.
 
 ## Prompt sugerido para empezar con una IA
 
-> Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (Etapa 14). Crea la rama `etapa2/14-entrega`, completa la documentación final (`README.md`,
-> `Uso_de_IA.md`, `docs/etapa2/guion-video.md` y revisión de §7.2), actualiza `ESTADO.md` y el bloque *Resultado* del
-> plan, y detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe siempre en
-> español.
+> Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto, con las 15 etapas del plan hechas. Lee `CLAUDE.md` y
+> `docs/etapa2/ESTADO.md` completo. Si hay que corregir algo, crea una rama `etapa2/docs-…` o `etapa2/NN-…` desde `main`
+> actualizado, escribe primero la prueba y mírala fallar, corrige, y detente con el cierre de cinco partes y el mensaje
+> de commit. No hagas commits, pushes ni tags. Escribe siempre en español.

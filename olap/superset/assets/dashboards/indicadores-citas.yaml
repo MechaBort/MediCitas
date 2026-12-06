@@ -1,5 +1,5 @@
 dashboard_title: Indicadores de citas (MediCitas)
-description: Panel analítico con los cuatro indicadores de negocio (E2-9) y el corte de última actualización. Aislado por clínica mediante RLS.
+description: Panel analítico con los cuatro indicadores de negocio (E2-9), su desglose por profesional y por servicio, y el corte de última actualización. Aislado por clínica mediante RLS.
 css: ''
 slug: indicadores-citas
 certified_by: MediCitas OLAP
@@ -18,6 +18,8 @@ position:
     - ROW-ULTIMA
     - ROW-FILA-1
     - ROW-FILA-2
+    - ROW-DESGLOSE-PROFESIONAL
+    - ROW-DESGLOSE-SERVICIO
     id: GRID_ID
     parents:
     - ROOT_ID
@@ -129,6 +131,54 @@ position:
     - GRID_ID
     - ROW-FILA-2
     type: CHART
+  ROW-DESGLOSE-PROFESIONAL:
+    children:
+    - CHART-DESGLOSE-PROFESIONAL
+    id: ROW-DESGLOSE-PROFESIONAL
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-DESGLOSE-PROFESIONAL:
+    children: []
+    id: CHART-DESGLOSE-PROFESIONAL
+    meta:
+      chartId: 8
+      height: 60
+      sliceName: Indicadores por profesional
+      uuid: 33333333-3333-4333-8333-333333333308
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-DESGLOSE-PROFESIONAL
+    type: CHART
+  ROW-DESGLOSE-SERVICIO:
+    children:
+    - CHART-DESGLOSE-SERVICIO
+    id: ROW-DESGLOSE-SERVICIO
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-DESGLOSE-SERVICIO:
+    children: []
+    id: CHART-DESGLOSE-SERVICIO
+    meta:
+      chartId: 9
+      height: 60
+      sliceName: Indicadores por servicio
+      uuid: 33333333-3333-4333-8333-333333333309
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-DESGLOSE-SERVICIO
+    type: CHART
 metadata:
   color_scheme: ''
   refresh_frequency: 0
@@ -198,7 +248,7 @@ metadata:
       excluded:
       - 5
     type: NATIVE_FILTER
-    description: Desglose por nombre actual del profesional.
+    description: Filtra por profesional (nombre actual). El desglose está en la tabla Indicadores por profesional.
   - id: NATIVE_FILTER-SERVICIO
     name: Servicio
     filterType: filter_select
@@ -222,5 +272,5 @@ metadata:
       excluded:
       - 5
     type: NATIVE_FILTER
-    description: Desglose por servicio médico.
+    description: Filtra por servicio médico. El desglose está en la tabla Indicadores por servicio.
 version: 1.0.0

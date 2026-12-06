@@ -19,7 +19,8 @@ Evidencia de hardware en [evidencias/rendimiento/entorno.txt](evidencias/rendimi
 - **Aislamiento entre variantes:** cada variante corre en su **propia JVM y sesión Spark** (`sesion.crear_sesion`) para evitar contaminación por JIT o metadatos en memoria entre A y B.
 - **Limpieza entre corridas:** `CLEAR CACHE` antes de cada ejecución.
 - **Repeticiones:** 1 corrida de calentamiento (`es_calentamiento=true`, excluida de media y desviación) + **5 corridas medidas** por variante (el enunciado exige al menos 3).
-- **Comando reproducible:** `scripts/etapa2/rendimiento.sh`.
+- **Entorno perf limpio:** antes de generar, el script reinicia el entorno perf (`python -m medicitas_olap reiniciar --entorno perf --confirmar`): borra `wh_perf`, `bi_perf`, su crudo, su staging y sus filas en `ctl`, sin tocar el warehouse principal. Sin este paso, una corrida anterior con otros parámetros (por ejemplo, la rápida de `probar.sh`) dejaba datos que se mezclaban con los nuevos; ver la sección 6.
+- **Comando reproducible:** `scripts/etapa2/rendimiento.sh` (`ORDEN=BA` invierte el orden de las variantes; `GENERAR=0` repite la medición sin regenerar los datos).
 
 ## 3. Cuello de botella identificado y variantes comparadas
 
@@ -53,3 +54,53 @@ Datos crudos en [evidencias/rendimiento/mediciones.csv](evidencias/rendimiento/m
 4. **Limitaciones declaradas:**
    - **Una sola máquina y Spark local:** no modela latencia de red ni paralelismo distribuido de un clúster.
    - **Filtro en el tablero Superset:** el filtro nativo de tiempo en Superset filtra por `fecha_atencion` (sin generar automáticamente el predicado redundante sobre `mes_atencion`). No se creó un dataset virtual con plantillas Jinja para inyectar `mes_atencion` porque la decisión de seguridad de la Etapa 11 (`ENABLE_TEMPLATE_PROCESSING=False`, ver [seguridad.md](seguridad.md)) prioriza minimizar la superficie de evasión de RLS sobre un dataset físico; en cambio, las consultas Spark SQL de los indicadores (`olap/medicitas_olap/sql/indicadores/*.sql`) sí filtran directamente por `mes_atencion BETWEEN :desde AND :hasta` y aprovechan la poda en todo momento.
+
+## 6. Repetición en una segunda máquina y control del orden (revisión de la entrega)
+
+Las secciones 1 a 5 son la corrida de Fabricio. El experimento se repitió el 2026-12-06 en la máquina de Sebastián
+(Linux nativo, 8 núcleos, 15 GiB de RAM, Docker 29.10.1, sin WSL2), en los dos órdenes, para comprobar que se
+reproduce y para separar el efecto del orden del de la poda:
+
+```bash
+EVIDENCIAS=docs/etapa2/evidencias/rendimiento/maquina2-AB scripts/etapa2/rendimiento.sh
+ORDEN=BA GENERAR=0 EVIDENCIAS=docs/etapa2/evidencias/rendimiento/maquina2-BA scripts/etapa2/rendimiento.sh
+```
+
+Evidencias en [maquina2-AB/](evidencias/rendimiento/maquina2-AB/) y [maquina2-BA/](evidencias/rendimiento/maquina2-BA/)
+(la segunda no regenera los datos, por eso no tiene `volumen.txt`).
+
+**Los datos y el resultado se reproducen exactamente.** La transformación aplicó las mismas 432 500 citas, sin
+cuarentena ni conflictos (`leidos=434300, aplicados=432500, duplicados=300, obsoletos=1500`), y los dos órdenes dan el
+mismo hash que la primera máquina (`e8e9a5b17d62…`), con los mismos archivos y bytes: A lee 36 archivos
+(35 696 405 bytes) y B lee 3 (2 954 962 bytes), con el mismo `PartitionFilters` en el plan.
+
+| Orden | Variante | Calentamiento (s) | Corridas medidas (s) | Media (s) | Desv. (s) | Ganancia |
+|---|---|---|---|---|---|---|
+| AB | A | 4.1369 | 1.5280, 1.2548, 1.0266, 0.9986, 0.8907 | 1.1398 | 0.2543 | 1.18× (15.0 % menos) |
+| AB | B | 3.5479 | 1.1097, 1.0216, 1.0479, 0.9569, 0.7105 | 0.9693 | 0.1547 | |
+| BA | B | 3.3529 | 1.0445, 0.8738, 0.7202, 0.6809, 0.7071 | 0.8053 | 0.1535 | 1.71× (41.4 % menos) |
+| BA | A | 4.5152 | 1.7407, 1.6900, 1.2312, 1.0410, 1.1718 | 1.3749 | 0.3188 | |
+
+Con las 10 corridas medidas de cada variante juntas: A promedia **1.2573 s** (±0.2988) y B **0.8873 s** (±0.1691), es
+decir **1.42× (29.4 % menos tiempo)**; con medianas, 1.2015 s contra 0.9154 s (1.31×).
+
+Qué muestra la repetición:
+
+1. **La reducción de lectura es exacta y no depende de la máquina:** 91.7 % menos bytes en las dos máquinas y en los
+   dos órdenes. Es la parte del resultado que se puede afirmar sin reservas.
+2. **La ganancia en tiempo es real, pero su tamaño depende del orden y del ruido.** En las dos máquinas B gana en
+   promedio, entre 1.18× y 1.71×. Con 5 repeticiones, la dispersión (±0.25 a ±0.32 s en A) es del mismo orden que la
+   diferencia. En esta máquina las distribuciones se solapan: la peor corrida de B en el orden AB (1.11 s) es más lenta
+   que la mejor de A (0.89 s). Por eso la observación 3 de la sección 5, que no se solapaban, vale para la primera
+   máquina y no en general.
+3. **El orden no explica la diferencia en el sentido esperado.** Si calentar la caché del sistema operativo favoreciera
+   a la segunda variante, B debería ganar más en AB, y pasó lo contrario. La variación entre corridas pesa más que el
+   orden. Para afirmar una cifra de tiempo más estable habría que subir las repeticiones (`REPETICIONES=20`) o alternar
+   A y B dentro de una misma corrida; queda como mejora posible.
+4. **Un error de la primera repetición:** la primera vez, el resultado no coincidió con el de la primera máquina
+   (hash `26629fad…`, 31 390 966 bytes). `wh_perf` conservaba los profesionales de la corrida rápida de `probar.sh`
+   (3 clínicas × 4 profesionales, mismos ids) con otra clínica, y la regla `CLINICA_INCONSISTENTE` mandó a cuarentena
+   58 061 citas: PERF-01 mostraba un tercio de las suyas. A y B leían los mismos datos incompletos, así que el hash de
+   las dos coincidía y nada avisaba. Desde entonces el script reinicia perf antes de generar (sección 2), y las cifras
+   de esta sección son las de la corrida ya corregida.
+

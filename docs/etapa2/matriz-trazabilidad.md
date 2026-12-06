@@ -8,34 +8,38 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 <!-- matriz:inicio -->
 | Requisito | Qué exige | Pruebas | Resultado | Evidencia |
 |---|---|---|---|---|
-| E2-1 | Datos de origen: esquema de extracción, versión monotónica por cita, sin borrado físico | 7 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-2 | Selección incremental y punto de control sin huecos ni empates | 14 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py` | 14/14 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-1 | Datos de origen: esquema de extracción, versión monotónica por cita, sin borrado físico | 8 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py`, `integracion/test_recorrido_api.py` | 8/8 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-2 | Selección incremental y punto de control sin huecos ni empates | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_recorrido_api.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-3 | Lotes crudos recuperables con manifiesto | 15 en `integracion/test_control.py`, `integracion/test_extraccion.py`, `unit/test_manifiesto.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-4 | Carga inicial e incremental con corte definido | 5 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py` | 5/5 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-5 | Transformaciones PySpark: esquema explícito, validación, zonas horarias, deduplicación, cuarentena | 21 en `integracion/test_calidad.py`, `integracion/test_extraccion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_sin_pandas.py`, `unit/test_utilidades.py`, `unit/test_validacion.py` | 21/21 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-6 | DAG de Airflow: tareas, reintentos, parámetros, sin solapes, métricas por ejecución | 15 en `integracion/test_control.py`, `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `unit/test_dag_estructura.py`, `unit/test_fusion.py`, `unit/test_utilidades.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | E2-7 | Warehouse: estrella en Parquet catalogada en Hive Metastore | 9 en `integracion/test_calidad.py`, `integracion/test_catalogo.py`, `unit/test_dimensiones.py`, `unit/test_validacion.py` | 9/9 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 16 en `integracion/test_conciliacion.py`, `integracion/test_contrato_oltp.py`, `integracion/test_publicacion.py`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 15/16 ❌ | [JUnit](evidencias/junit-olap.xml) |
-| E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | 18 en `integracion/test_conciliacion.py`, `unit/test_indicadores.py` | 18/18 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-10 | Aislamiento por clínica y privacidad | 10 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py` | 10/10 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-11 | Ejecución local reproducible con un solo comando | 2 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py` | 2/2 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| E2-12 | Optimización medida | — | pendiente | — |
-| CA1 | Instalación limpia y persistencia tras reiniciar | 2 en `integracion/test_catalogo.py`, `integracion/test_publicacion.py` | 1/2 ❌ | [JUnit](evidencias/junit-olap.xml) |
-| CA2 | Recorrido real desde la API hasta el warehouse | 3 en `integracion/test_dag.py`, `integracion/test_extraccion.py`, `unit/test_hechos.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-8 | Actualizaciones idempotentes y publicación recuperable por particiones | 21 en `integracion/test_conciliacion.py`, `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_publicacion.py`, `integracion/test_recorrido_api.py`, `integracion/test_superset_dashboard.py`, `scripts/etapa2/reinicio-ca1.sh`, `unit/test_fusion.py`, `unit/test_hechos.py`, `unit/test_scd2.py` | 20/20 ✅ · 1 ⏭️ | [JUnit](evidencias/junit-olap.xml) · [reinicio-ca1.txt](evidencias/scripts/reinicio-ca1.txt) |
+| E2-9 | Cuatro indicadores en Spark SQL y dashboard en Superset | 23 en `integracion/test_conciliacion.py`, `integracion/test_superset_dashboard.py`, `unit/test_indicadores.py` | 23/23 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-10 | Aislamiento por clínica y privacidad | 15 en `integracion/test_contrato_oltp.py`, `integracion/test_extraccion.py`, `integracion/test_privacidad.py`, `integracion/test_superset_aislamiento.py`, `scripts/etapa2/test_red_superset.sh` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) · [red-superset.txt](evidencias/scripts/red-superset.txt) |
+| E2-11 | Ejecución local reproducible con un solo comando | 6 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `unit/test_matriz.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| E2-12 | Optimización medida | 4 en `integracion/test_control.py`, `scripts/etapa2/rendimiento.sh`, `unit/test_generador.py` | 4/4 ✅ | [JUnit](evidencias/junit-olap.xml) · [rendimiento-rapido.txt](evidencias/scripts/rendimiento-rapido.txt) |
+| CA1 | Instalación limpia y persistencia tras reiniciar | 3 en `integracion/test_catalogo.py`, `integracion/test_publicacion.py`, `scripts/etapa2/reinicio-ca1.sh` | 2/2 ✅ · 1 ⏭️ | [JUnit](evidencias/junit-olap.xml) · [reinicio-ca1.txt](evidencias/scripts/reinicio-ca1.txt) |
+| CA2 | Recorrido real desde la API hasta el warehouse | 6 en `integracion/test_dag.py`, `integracion/test_extraccion.py`, `integracion/test_recorrido_api.py`, `unit/test_hechos.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) |
 | CA3 | Repetición: duplicados y el mismo lote dos veces no cambian el resultado | 3 en `integracion/test_conciliacion.py`, `unit/test_fusion.py` | 3/3 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 19 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `integracion/test_transformacion.py`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 18/19 ❌ | [JUnit](evidencias/junit-olap.xml) |
+| CA4 | Recuperación ante fallas de extracción, tarea y publicación | 21 en `integracion/test_contrato_oltp.py`, `integracion/test_control.py`, `integracion/test_extraccion.py`, `integracion/test_publicacion.py`, `integracion/test_transformacion.py`, `scripts/etapa2/reinicio-ca1.sh`, `unit/test_fusion.py`, `unit/test_manifiesto.py`, `unit/test_utilidades.py` | 20/20 ✅ · 1 ⏭️ | [JUnit](evidencias/junit-olap.xml) · [reinicio-ca1.txt](evidencias/scripts/reinicio-ca1.txt) |
 | CA5 | Calidad y orden: cuarentena con motivo, versión vieja no revierte | 15 en `integracion/test_calidad.py`, `unit/test_fusion.py`, `unit/test_validacion.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA6 | Conciliación de los indicadores con el conjunto de control | 12 en `integracion/test_conciliacion.py`, `unit/test_indicadores.py` | 12/12 ✅ | [JUnit](evidencias/junit-olap.xml) |
-| CA7 | Aislamiento entre clínicas en Superset | — | pendiente | — |
-| CA8 | Regresión de la Etapa 1 y medición reproducible | — | pendiente | — |
+| CA6 | Conciliación de los indicadores con el conjunto de control | 15 en `integracion/test_conciliacion.py`, `integracion/test_superset_dashboard.py`, `unit/test_indicadores.py` | 15/15 ✅ | [JUnit](evidencias/junit-olap.xml) |
+| CA7 | Aislamiento entre clínicas en Superset | 7 en `integracion/test_superset_aislamiento.py`, `scripts/etapa2/test_red_superset.sh` | 7/7 ✅ | [JUnit](evidencias/junit-olap.xml) · [red-superset.txt](evidencias/scripts/red-superset.txt) |
+| CA8 | Regresión de la Etapa 1 y medición reproducible | 6 en `integracion/test_control.py`, `scripts/etapa2/regresion-etapa1.sh`, `scripts/etapa2/rendimiento.sh`, `unit/test_generador.py`, `unit/test_matriz.py` | 6/6 ✅ | [JUnit](evidencias/junit-olap.xml) · [regresion-etapa1.txt](evidencias/scripts/regresion-etapa1.txt) · [rendimiento-rapido.txt](evidencias/scripts/rendimiento-rapido.txt) |
 | SCD2 | Dimensión profesional SCD tipo 2 (módulo de grupos de tres) | 11 en `integracion/test_conciliacion.py`, `integracion/test_contrato_oltp.py`, `integracion/test_scd2_e2e.py`, `unit/test_scd2.py` | 11/11 ✅ | [JUnit](evidencias/junit-olap.xml) |
 
-**Requisitos sin prueba todavía:** E2-12, CA7, CA8.
+**Requisitos sin prueba todavía:** ninguno.
 
 ### Detalle por prueba
 
 | Prueba | Requisitos | Resultado | Qué verifica |
 |---|---|---|---|
+| `scripts/etapa2/regresion-etapa1.sh` | CA8 | ✅ | Suite completa de la Etapa 1 (reservas, concurrencia, autenticación y aislamiento) en un proyecto aislado |
+| `scripts/etapa2/reinicio-ca1.sh` | CA1, CA4, E2-8 | ✅ | Tras reiniciar metastore, Thrift y Superset: bi sigue bloqueada, recuperar completa y Superset conserva tablero y RLS |
+| `scripts/etapa2/rendimiento.sh` | E2-12, CA8 | ✅ | El experimento A/B se reproduce: mismo resultado (hash) con y sin poda |
+| `scripts/etapa2/test_red_superset.sh` | E2-10, CA7 | ✅ | Superset solo resuelve spark-thrift: no alcanza db, hive-metastore ni olap-db |
 | `integracion/test_calidad.py::test_cuarentena_con_motivo` | CA5 | ✅ | Cada registro rechazado del lote de anomalías está en la cuarentena con su motivo y su registro crudo, y |
 | `integracion/test_calidad.py::test_dimension_tardia_se_resuelve` | E2-7 | ✅ | 900150 llegó con un profesional desconocido (miembro inferido); el lote siguiente trajo al profesional. La cita |
 | `integracion/test_calidad.py::test_rastreo_recorre_la_cita` | E2-7, CA5 | ✅ | rastrear() sigue a 900101 por todas las capas: OLTP (versión 2), los lotes que la traen (también la copia |
@@ -89,8 +93,10 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_control.py::test_marcar_listo_avanza_checkpoint` | E2-2, E2-3 | ✅ |  |
 | `integracion/test_control.py::test_metrica_exitosa_con_conteos_inconsistentes_se_rechaza` | E2-6 | ✅ |  |
 | `integracion/test_control.py::test_migraciones_idempotentes` | E2-11 | ✅ |  |
+| `integracion/test_control.py::test_olvidar_perf_no_toca_el_principal` | E2-12, CA8 | ✅ | Reiniciar perf antes de generar (rendimiento.sh) borra de ctl solo sus lotes y sus publicaciones: los lotes y la |
 | `integracion/test_control.py::test_registrar_metrica` | E2-6 | ✅ |  |
 | `integracion/test_control.py::test_segunda_carga_inicial_se_rechaza` | E2-4 | ✅ |  |
+| `integracion/test_control.py::test_ubicacion_vigente_no_la_tapa_otro_entorno` | E2-8, CA4 | ✅ | ctl es uno solo para wh y wh_perf: una publicación de perf más reciente en la misma partición (las dimensiones |
 | `integracion/test_control.py::test_ventana_no_contigua_se_rechaza` | E2-2 | ✅ | Dos lotes creados sobre el mismo checkpoint: el segundo ya no empieza donde quedó el primero. |
 | `integracion/test_dag.py::test_corrida_manual_incremental_exitosa` | E2-6, CA2 | ✅ | Una corrida manual extrae la cita nueva, la publica y la deja visible en bi.v_citas. |
 | `integracion/test_dag.py::test_metricas_registradas` | E2-6 | ✅ | Cada tarea deja su métrica en ctl y la ejecución queda cerrada; meta_ejecucion las publica. |
@@ -106,6 +112,8 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_extraccion.py::test_incremental_trae_altas_y_cambios` | E2-2, CA2 | ✅ |  |
 | `integracion/test_extraccion.py::test_lote_alterado_se_descarta_y_no_avanza` | E2-3, CA4 | ✅ |  |
 | `integracion/test_extraccion.py::test_microsegundos_preservados` | E2-5, E2-1 | ✅ |  |
+| `integracion/test_privacidad.py::test_esquemas_sin_columnas_pii` | E2-10 | ✅ | Ni el contrato crudo, ni las tablas wh.* ni la vista bi.v_citas contienen columnas de PII o notas clínicas. |
+| `integracion/test_privacidad.py::test_sin_datos_de_pacientes_en_crudo_warehouse_ni_logs` | E2-10 | ✅ | Identificaciones, contactos y notas clínicas reales de pacientes del OLTP no aparecen en los lotes crudos, ni en |
 | `integracion/test_publicacion.py::test_bloqueo_persiste_tras_reinicio` | E2-8, CA1, CA4 | ⏭️ | Fase 'cerrar': una caída deja bi bloqueada. Tras reiniciar metastore y Thrift, fase 'verificar': sigue |
 | `integracion/test_publicacion.py::test_falla_en_transformacion_sin_efectos_visibles` | CA4 | ✅ | Si la transformación falla, los lectores siguen viendo lo publicado, sin bloqueo, y el lote sigue pendiente. |
 | `integracion/test_publicacion.py::test_falla_tras_primera_particion_bloquea_consultas` | E2-8, CA4 | ✅ | Una caída a mitad de la publicación deja bi bloqueada; recuperar completa el cambio sin perder citas ajenas. |
@@ -115,7 +123,21 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `integracion/test_publicacion.py::test_reversion_si_staging_danado` | E2-8, CA4 | ✅ | Si tras la caída falta parte del staging, recuperar vuelve todo a la publicación anterior y abre. |
 | `integracion/test_publicacion.py::test_validacion_rechaza_staging_que_pierde_citas` | E2-8 | ✅ | Si una partición nueva perdió una cita que ya estaba publicada, validar_staging la rechaza sin efectos. |
 | `integracion/test_publicacion.py::test_vista_bloqueada_falla_en_toda_forma_de_consulta` | E2-8 | ✅ | Con la compuerta cerrada falla toda consulta a bi (también con el hecho vacío) y DESCRIBE no cambia. |
+| `integracion/test_recorrido_api.py::test_crear_y_cancelar_desde_api_llega_al_warehouse` | CA2, E2-1, E2-2 | ✅ | Crear y cancelar una cita desde la API actualiza el OLTP y queda en el warehouse como cancelada (versión 2). |
+| `integracion/test_recorrido_api.py::test_desenlace_desde_api` | CA2 | ✅ | Registrar un desenlace (atendida) desde la API se refleja en bi.v_citas tras ejecutar el DAG. |
+| `integracion/test_recorrido_api.py::test_reprogramacion_desde_api_concilia_identidades` | CA2, E2-8 | ✅ | Reprogramar desde la API conserva la cita original como reprogramada y vincula la nueva con cita_origen_id. |
 | `integracion/test_scd2_e2e.py::test_scd2_de_punta_a_punta` | SCD2 | ✅ | Cita A → v1; nueva especialidad; cita B → v2; cancelar A no la mueve; repetir el cambio no crea v3. |
+| `integracion/test_superset_aislamiento.py::test_cache_no_cruza_clinicas` | CA7 | ✅ | Si la clínica A calienta la caché, la clínica B con el mismo form_data recibe solo datos de B. |
+| `integracion/test_superset_aislamiento.py::test_clinica_ve_solo_sus_filas` | CA7, E2-10 | ✅ | Cada cuenta de clínica solo recibe filas de su propia clínica en v_citas y v_ultima_carga. |
+| `integracion/test_superset_aislamiento.py::test_otro_dashboard_denegado` | CA7 | ✅ | Una cuenta de clínica no puede acceder al tablero operacion-etl (reservado al rol Admin). |
+| `integracion/test_superset_aislamiento.py::test_parametros_manipulados_no_filtran_otra_clinica` | CA7 | ✅ | Manipular filtros ad hoc, extras.where, subconsultas sobre wh.fact_cita o form_data no revela otra clínica. |
+| `integracion/test_superset_aislamiento.py::test_sin_sql_lab_ni_edicion_ni_muestras` | CA7, E2-10 | ✅ | Las cuentas de clínica reciben 403 en SQL Lab, edición de datasets, RLS, conexiones, muestras y v_calidad. |
+| `integracion/test_superset_aislamiento.py::test_usuario_sin_rol_de_clinica_no_ve_nada` | CA7 | ✅ | Un usuario con Clinica_Lector pero sin rol de clínica recibe 0 filas por la regla RLS Base (1 = 0). |
+| `integracion/test_superset_dashboard.py::test_compuerta_cerrada_superset_error_no_cacheado` | E2-8, E2-9 | ✅ | Con la compuerta bi cerrada, Superset falla en count(*), RLS y DISTINCT sin cachear el error; al abrir vuelve fresco. |
+| `integracion/test_superset_dashboard.py::test_cuatro_graficos_coinciden_con_control` | CA6, E2-9 | ✅ | Cada uno de los cuatro gráficos de indicadores-citas, consultado con SU configuración guardada (eje, agrupación y |
+| `integracion/test_superset_dashboard.py::test_dashboard_refleja_lote_sin_cache_obsoleta` | CA6, E2-9 | ✅ | Tras cancelar una cita en el OLTP y ejecutar el DAG, Superset refleja el cambio sin force y avanza última carga. |
+| `integracion/test_superset_dashboard.py::test_desgloses_por_profesional_y_servicio_coinciden_con_control` | CA6, E2-9 | ✅ | Las tablas de desglose del tablero (por profesional y por servicio), con su configuración guardada y la cuenta de |
+| `integracion/test_superset_dashboard.py::test_invalidacion_cache_con_svc_etl` | E2-8, E2-9 | ✅ | superset_cache.invalidar() autentica con svc_etl e invalida los datasets de bi en el Superset real. |
 | `integracion/test_transformacion.py::test_carga_inicial_prepara_staging` | E2-4 | ✅ | La carga inicial deja en staging una fila por cita del lote, registra cada partición y cuadra los conteos. |
 | `integracion/test_transformacion.py::test_falla_en_transformacion_sin_efectos` | CA4 | ✅ | Si la transformación falla a mitad de staging, no queda nada escrito, el lote sigue pendiente y se reintenta. |
 | `integracion/test_transformacion.py::test_lote_inyectado_con_malformado_va_a_cuarentena` | E2-5 | ✅ | Un lote inyectado queda LISTO sin mover el checkpoint, y su línea mal formada termina en cuarentena. |
@@ -137,6 +159,8 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `unit/test_fusion.py::test_reconstruccion_conserva_citas_ajenas` | E2-8, CA4 | ✅ | Reconstruir una partición conserva las citas que el lote no trae y no toca las otras particiones. |
 | `unit/test_fusion.py::test_version_antigua_no_revierte` | E2-5, E2-8, CA5 | ✅ | Una versión menor que la aplicada (un lote viejo reinyectado) no cambia el hecho ni reescribe particiones. |
 | `unit/test_fusion.py::test_version_igual_es_sin_cambio_no_obsoleta` | — | ✅ | La misma versión con el mismo contenido que ya está aplicada cuenta como sin cambio, no como obsoleta. |
+| `unit/test_generador.py::test_generador_determinista` | E2-12, CA8 | ✅ | Misma semilla produce exactamente los mismos archivos crudos; otra semilla produce un hash distinto, sin PII. |
+| `unit/test_generador.py::test_variantes_equivalentes` | E2-12, CA8 | ✅ | Variante A (sin poda) y Variante B (con poda por mes_atencion) dan el mismo hash y B poda particiones en el plan. |
 | `unit/test_hechos.py::test_fecha_local_distinta_de_utc` | E2-5 | ✅ | Una cita a las 23:30 del 31 de enero en Bogotá ya es 1 de febrero en UTC, pero cuenta en enero (mes local). |
 | `unit/test_hechos.py::test_hecho_coincide_con_ddl` | — | ✅ | El hecho, las dimensiones y la cuarentena salen con las columnas y tipos exactos del DDL; banderas y medida. |
 | `unit/test_hechos.py::test_reprogramacion_vincula_identidades` | E2-8, CA2 | ✅ | La cita reprogramada y la nueva son dos filas: la nueva apunta a la original con cita_origen_id. |
@@ -152,6 +176,10 @@ ejecuta aparte con `scripts/etapa2/regresion-etapa1.sh` y su salida queda en `ev
 | `unit/test_manifiesto.py::test_lote_correcto_es_valido` | E2-3 | ✅ |  |
 | `unit/test_manifiesto.py::test_manifiesto_atomico_no_deja_parcial` | E2-3, CA4 | ✅ | Si la escritura del manifiesto se corta, no queda un _MANIFIESTO.json a medias que parezca válido. |
 | `unit/test_manifiesto.py::test_sin_manifiesto_no_es_un_lote` | E2-3, CA4 | ✅ |  |
+| `unit/test_matriz.py::test_prueba_saltada_no_marca_falla` | E2-11 | ✅ | Una prueba que se salta (por ejemplo, la que corre aparte en reinicio-ca1.sh) no pone ❌ al requisito. |
+| `unit/test_matriz.py::test_requisito_solo_con_saltadas_no_queda_verde` | E2-11 | ✅ | Si todas las pruebas de un requisito se saltaron, no hay evidencia: nunca ✅. |
+| `unit/test_matriz.py::test_scripts_entran_con_su_evidencia` | E2-11, CA8 | ✅ | Las verificaciones en shell (regresión de la Etapa 1, reinicio, red) cuentan para su requisito y enlazan su |
+| `unit/test_matriz.py::test_una_falla_marca_el_requisito` | E2-11 | ✅ | Basta una prueba fallida para que el requisito quede en ❌. |
 | `unit/test_scd2.py::test_actualizar_estado_no_mueve_asociacion` | SCD2, E2-8 | ✅ | Cancelar después del cambio la cita creada antes no la mueve de versión: el instante es la creación. |
 | `unit/test_scd2.py::test_cambio_ajeno_no_crea_version` | SCD2 | ✅ | Si cambia otro dato del usuario, cambio_en se mueve pero los atributos tipo 2 no: no hay versión nueva. |
 | `unit/test_scd2.py::test_cambio_crea_version_sin_solape` | SCD2 | ✅ | Un cambio de especialidades cierra la versión actual y abre otra desde cambio_en, sin solape ni hueco. |

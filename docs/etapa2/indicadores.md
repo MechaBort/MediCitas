@@ -79,3 +79,24 @@ Muestra en orden:
 6. la fila de `bi.v_citas`.
 
 Con 900101 se ve la copia atrasada del lote de anomalías (versión 1), que no reemplazó a la versión 2.
+
+## 6. En Superset: el tablero `indicadores-citas`
+
+El tablero **Indicadores de citas (MediCitas)** (`olap/superset/assets/dashboards/indicadores-citas.yaml`) muestra las
+mismas fórmulas, guardadas como métricas del dataset `v_citas`, sobre `bi.v_citas`:
+
+| Fila | Gráficos | Qué responde |
+|---|---|---|
+| 1 | Última actualización (corte) | Hasta qué momento llegan los datos (`bi.v_ultima_carga`): no es tiempo real |
+| 2 y 3 | Citas por estado; tasa de ausentismo; tasa de cancelación; anticipación promedio | Los cuatro indicadores por mes local de atención |
+| 4 | **Indicadores por profesional** (tabla) | Los cuatro indicadores por mes y profesional: una columna por estado, las dos tasas y la anticipación |
+| 5 | **Indicadores por servicio** (tabla) | Lo mismo por mes y servicio |
+
+- **El desglose es una agrupación, no un filtro.** Los filtros nativos (clínica, periodo, profesional y servicio)
+  recortan las filas; las tablas de las filas 4 y 5 agrupan por `profesional_id` o `servicio_id`, como el parámetro
+  `desglose` de la sección 1. El profesional se muestra con su nombre actual (SCD2: el desglose no se parte cuando
+  cambia el perfil).
+- **El filtro de clínica es solo comodidad.** Lo que aísla es la regla RLS de cada rol ([`seguridad.md`](seguridad.md)).
+- **Se concilia gráfico por gráfico.** `test_superset_dashboard.py` lee la configuración guardada de cada gráfico
+  (agrupación y métricas), la consulta con la cuenta de cada clínica y compara con `esperados.yaml`, también los
+  desgloses: si alguien cambia un gráfico en la UI y lo exporta, la prueba lo nota.

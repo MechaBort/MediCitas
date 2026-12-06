@@ -1,0 +1,74 @@
+
+==> 1. Registro de hardware y entorno
+fecha_utc: 2026-12-06T17:27:12Z
+nproc: 8
+--- memoria ---
+MemTotal:       16140560 kB
+MemFree:         2585692 kB
+MemAvailable:    7494148 kB
+SwapTotal:      24217220 kB
+--- spark ---
+pyspark: 3.5.7
+
+==> 2. Generación e inyección de lotes sintéticos en perf (semilla=42)
+generador: 4 lotes escritos en /data/medicitas/bench/lotes_sinteticos (semilla=42)
+extraccion: lote 18 validado; checkpoint en 4106
+inyeccion: lote 18 (perf) desde /data/medicitas/bench/lotes_sinteticos/lote_0_inicial: {'citas': 5760, 'clinicas': 3, 'profesionales': 12, 'servicios': 12}
+generador: inyectado lote_0_inicial -> lote 18 (perf)
+extraccion: lote 19 validado; checkpoint en 4106
+inyeccion: lote 19 (perf) desde /data/medicitas/bench/lotes_sinteticos/lote_1_inc: {'citas': 401, 'clinicas': 0, 'profesionales': 0, 'servicios': 0}
+generador: inyectado lote_1_inc -> lote 19 (perf)
+extraccion: lote 20 validado; checkpoint en 4106
+inyeccion: lote 20 (perf) desde /data/medicitas/bench/lotes_sinteticos/lote_2_inc: {'citas': 707, 'clinicas': 0, 'profesionales': 0, 'servicios': 0}
+generador: inyectado lote_2_inc -> lote 20 (perf)
+extraccion: lote 21 validado; checkpoint en 4106
+inyeccion: lote 21 (perf) desde /data/medicitas/bench/lotes_sinteticos/lote_3_inc: {'citas': 402, 'clinicas': 0, 'profesionales': 0, 'servicios': 0}
+generador: inyectado lote_3_inc -> lote 21 (perf)
+
+==> 3. Transformación, validación y publicación en wh_perf
+26/12/06 17:27:16 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/06 17:27:16 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in mesos/standalone/kubernetes and LOCAL_DIRS in YARN).
+26/12/06 17:27:24 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+transformar: publicación 16 escrita en staging; lotes [18, 19, 20, 21]; meses ['2023-01', '2023-02', '2023-03', '2023-04', '2023-05', '2023-06', '2023-07', '2023-08', '2023-09', '2023-10', '2023-11', '2023-12']; Conteos(leidos=7270, aplicados=6066, sin_cambio=0, duplicados=285, obsoletos=919, conflictos=0, cuarentena=0, inferidos=0)
+26/12/06 17:28:27 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/06 17:28:27 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in mesos/standalone/kubernetes and LOCAL_DIRS in YARN).
+26/12/06 17:28:37 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+validar_staging: publicación 16 PREPARADA
+publicar: compuerta cerrada en bi_perf (publicación 16)
+superset_cache: 3 datasets de bi invalidados
+superset_cache: 3 datasets de bi invalidados
+publicar: publicación 16 COMPLETADA; compuerta abierta en bi_perf
+
+==> 4. Tamaño y volumen publicado en wh_perf
+=== Espacio en disco de wh_perf.db ===
+764K	/data/medicitas/warehouse/wh_perf.db
+=== Particiones en fact_cita ===
+12
+
+==> 5. Experimento Variante A (sin poda, sesión Spark propia; orden AB)
+26/12/06 17:29:02 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/06 17:29:02 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in mesos/standalone/kubernetes and LOCAL_DIRS in YARN).
+bench [A] corrida 1/4 (calentamiento): 3.8395s | files=12 bytes=620336 hash=48116b50cdc0
+bench [A] corrida 2/4 (medida): 1.7584s | files=12 bytes=620336 hash=48116b50cdc0
+bench [A] corrida 3/4 (medida): 0.9384s | files=12 bytes=620336 hash=48116b50cdc0
+bench [A] corrida 4/4 (medida): 0.8338s | files=12 bytes=620336 hash=48116b50cdc0
+
+==> 6. Experimento Variante B (con poda por mes_atencion, sesión Spark propia; orden AB)
+26/12/06 17:29:17 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/06 17:29:18 WARN SparkConf: Note that spark.local.dir will be overridden by the value set by the cluster manager (via SPARK_LOCAL_DIRS in mesos/standalone/kubernetes and LOCAL_DIRS in YARN).
+bench [B] corrida 1/4 (calentamiento): 3.9088s | files=3 bytes=162733 hash=48116b50cdc0
+bench [B] corrida 2/4 (medida): 1.2256s | files=3 bytes=162733 hash=48116b50cdc0
+bench [B] corrida 3/4 (medida): 1.6436s | files=3 bytes=162733 hash=48116b50cdc0
+bench [B] corrida 4/4 (medida): 0.8519s | files=3 bytes=162733 hash=48116b50cdc0
+bench [comparacion]: equivalentes=True | A=1.1769s (±0.5063s) vs B=1.2404s (±0.3961s) | speedup=0.95x (-5.4% menos tiempo)
+
+==> 7. Copiando evidencias a docs/etapa2/evidencias/tmp/rendimiento-rapido
+    OK Experimento completado; evidencias en docs/etapa2/evidencias/tmp/rendimiento-rapido

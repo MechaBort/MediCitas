@@ -2,7 +2,8 @@
 # =============================================================================
 # Ejecuta las pruebas pytest de la Etapa 2 (servicio olap-tests) y deja la evidencia en el repositorio:
 #   - docs/etapa2/evidencias/junit-olap.xml   reporte JUnit de la corrida
-#   - docs/etapa2/matriz-trazabilidad.md      matriz requisito–prueba–evidencia, regenerada
+#   - docs/etapa2/evidencias/resultados-pytest.json  resultados por prueba (los usa probar.sh)
+#   - docs/etapa2/matriz-trazabilidad.md      matriz requisito–prueba–evidencia, regenerada (solo pytest)
 # Uso: scripts/etapa2/pruebas.sh [argumentos de pytest]   (sin argumentos: toda la suite)
 # =============================================================================
 set -Eeuo pipefail
@@ -29,14 +30,7 @@ set -e
 paso "Evidencias"
 mkdir -p docs/etapa2/evidencias
 cp "$salida/junit.xml" docs/etapa2/evidencias/junit-olap.xml
-if python3 -c 'import sys' >/dev/null 2>&1; then
-    python3 olap/tests/herramientas/matriz.py "$salida/resultados.json" \
-        --write docs/etapa2/matriz-trazabilidad.md --evidencia evidencias/junit-olap.xml
-else
-    # Sin python3 en la máquina (por ejemplo, Windows con Git Bash): la misma herramienta dentro de olap-tests.
-    docs="$(cd docs/etapa2 && (pwd -W 2>/dev/null || pwd))"
-    docker compose --profile test run --rm --no-deps -v "$salida_docker:/salida" -v "$docs:/docs" --entrypoint python \
-        olap-tests tests/herramientas/matriz.py /salida/resultados.json \
-        --write /docs/matriz-trazabilidad.md --evidencia evidencias/junit-olap.xml
-fi
+# Los resultados quedan como evidencia: probar.sh los vuelve a usar para la matriz final (pytest + scripts).
+cp "$salida/resultados.json" docs/etapa2/evidencias/resultados-pytest.json
+matriz_trazabilidad resultados-pytest.json
 [[ $resultado -eq 0 ]] && ok "todas las pruebas pasaron" || falla "hay pruebas que fallaron (código $resultado)"

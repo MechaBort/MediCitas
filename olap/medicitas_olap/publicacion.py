@@ -252,9 +252,9 @@ def _json(url: str):
 
 
 def _vigentes_entorno(control: Control, entorno: Entorno, tabla: str) -> dict[str, str]:
-    """Ubicaciones vigentes en ctl filtradas al entorno indicado (wh vs wh_perf)."""
-    prefijo = f"{entorno.dir_base}/"
-    return {p: r for p, r in control.ubicaciones_vigentes(tabla).items() if r.startswith(prefijo)}
+    """Ubicaciones vigentes en ctl del entorno indicado (wh o wh_perf). El filtro lo hace la consulta, antes de elegir
+    la última publicación de cada partición (ver Control.ubicaciones_vigentes)."""
+    return control.ubicaciones_vigentes(tabla, prefijo=f"{entorno.dir_base}/")
 
 
 def ubicacion_vigente(control: Control, entorno: Entorno, tabla: str, particion: str) -> str | None:
