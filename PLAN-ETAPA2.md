@@ -21,12 +21,11 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main`, Etapas 11–12
-> commiteadas en `etapa2/11-superset` y `etapa2/12-rendimiento`, y Etapa 13 completada en `etapa2/13-aceptacion`
-> (pendiente commit/PR). De la Etapa 10 falta la revisión de los esperados por un segundo integrante (R5). Siguiente:
-> Etapa 14 (responsable: Todos). Antes de continuar, leer [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo
-> construido de verdad, las desviaciones respecto a este plan, los pendientes heredados y las convenciones del equipo.
-> Cuando este plan y `ESTADO.md` no coincidan sobre algo ya hecho, manda `ESTADO.md` (y el código).
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 implementadas (0–10 en `main`; 11–13 commiteadas en
+> sus ramas; 14 en `etapa2/14-entrega`, pendiente commit/PR). Quedan únicamente los pasos manuales de cierre grupal:
+> integrar PRs, correr `pruebas.sh` completo en `main`, firma de revisión de `datos-control.md` (R5), grabar el video
+> siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md`. Antes de continuar, leer
+> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
@@ -1146,17 +1145,22 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 14: Documentación final, diagrama, video, declaración de IA y entrega
 
+> **Resultado (hecho en `etapa2/14-entrega`, pendiente commit/PR y pasos manuales del grupo).** Se actualizaron
+> `README.md`, `Uso_de_IA.md`, `docs/etapa2/README.md`, `docs/etapa2/ESTADO.md` y se redactó `docs/etapa2/guion-video.md`.
+> Pendientes manuales del equipo: grabar el video y actualizar `LINK_VIDEO.md`, firma de revisión en `datos-control.md`
+> (R5), corrida completa de `scripts/etapa2/pruebas.sh` en `main` y empaquetado final para TecDigital.
+
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 
-- [ ] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
-- [ ] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
+- [x] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
+- [x] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
   - requisitos de la máquina (RAM medida y núcleos);
   - `cp .env.example .env && docker compose up --build -d`;
   - URLs y puertos;
   - cuentas: admin solo para el evaluador y analistas por clínica;
   - comandos: control, carga inicial, lanzar o reprocesar el DAG, `probar.sh`, rendimiento, `rastrear.sh`, `limpiar.sh` (`down -v`);
   - enlaces a `docs/etapa2/` y al video.
-- [ ] **Paso 3:** revisar que `docs/etapa2/` cubra todo §7.2:
+- [x] **Paso 3:** revisar que `docs/etapa2/` cubra todo §7.2:
   - README reproducible, diagrama y esquemas de extracción;
   - modelo y diccionario;
   - el DAG;
@@ -1169,8 +1173,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - aislamiento;
   - la matriz;
   - el informe de rendimiento.
-- [ ] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [ ] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden:
+- [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
+- [x] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden:
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.

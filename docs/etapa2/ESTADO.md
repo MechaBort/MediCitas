@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-06, al completar la Etapa 13 (Suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias) en la rama `etapa2/13-aceptacion`.
+**Última actualización:** 2026-12-06, al completar la Etapa 14 (Documentación final, guion de video y declaración de IA) en la rama `etapa2/14-entrega`.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -50,8 +50,17 @@ y `docs/etapa2/ESTADO.md`"*.
 | 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
 | 11 | Superset | Fabricio | Hecha (en `etapa2/11-superset`, pendiente PR) | |
 | 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha (en `etapa2/12-rendimiento`, pendiente PR) | |
-| 13 | Suite de aceptación | Fabricio | Hecha (en `etapa2/13-aceptacion`, pendiente commit/PR) | |
-| 14 | Documentación, video y entrega | Todos | **Siguiente** | |
+| 13 | Suite de aceptación | Fabricio | Hecha (en `etapa2/13-aceptacion`, pendiente PR) | |
+| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha (en `etapa2/14-entrega`, pendiente commit/PR, video y revisión R5) | |
+
+**Verificación al cerrar la Etapa 14:**
+- **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2), `docs/etapa2/guion-video.md` (guion ≤ 10 min) y `docs/etapa2/README.md`.
+- **Pendientes manuales del equipo antes de entregar en TecDigital:**
+  1. Integrar los PR de las ramas `etapa2/11-superset` → `etapa2/12-rendimiento` → `etapa2/13-aceptacion` → `etapa2/14-entrega` hacia `main` (`-R Sebas0718/MediCitas-OLAP`).
+  2. Correr `scripts/etapa2/pruebas.sh` completo (~45 min) en `main` para regenerar `matriz-trazabilidad.md` y `junit-olap.xml` con las 155 pruebas juntas (y que otro integrante pruebe `probar.sh`).
+  3. Firmar la revisión independiente de `docs/etapa2/datos-control.md` por un segundo integrante (R5).
+  4. Grabar el video (≤ 10 min) siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md` con el enlace de la Etapa 2.
+  5. Crear el tag de entrega (por ejemplo `etapa2`) y subir el paquete a TecDigital (sin `node_modules`, `.venv`, `.env` ni volúmenes).
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).

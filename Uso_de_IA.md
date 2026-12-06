@@ -197,3 +197,35 @@ revisando la salida:
   sola. Al quitar la restricción `EXCLUDE`, la prueba de carrera falla (las diez reservas ganan), así que sigue
   discriminando después del cambio del candado.
 - **Antes de cada commit,** el integrante revisaba el reporte de la etapa y el diff.
+
+---
+
+# Etapa 2 — Plataforma analítica OLAP de MediCitas
+
+## 1. Herramientas empleadas
+
+- **Claude Code (Anthropic):** utilizado por Sebastián y Emmanuel en las Etapas 0 a 10 para planificación, implementación asistida del contrato OLTP, extracción, modelo dimensional, transformación PySpark, SCD tipo 2, publicación con compuerta, DAG de Airflow e indicadores Spark SQL.
+- **Google Antigravity (asistente agéntico en IDE):** utilizado por Fabricio en las Etapas 11 a 14 para automatización de Apache Superset (assets YAML, roles, RLS y caché), generador sintético y experimento de poda de particiones, suite de aceptación CA1–CA8 y cierre de documentación.
+
+En todos los casos se mantuvo la regla acordada del grupo: **la IA nunca ejecuta `git commit`, `git push` ni `git tag`**; cada integrante revisa los cambios y realiza sus propios commits desde su cuenta, sin colocar a la IA como coautora.
+
+## 2. En qué partes se utilizó
+
+- **Sebastián Chaves (Etapas 0–4 y 7–10):**
+  - Andamiaje y tag `etapa1`, infraestructura Docker Compose (`olap/compose.olap.yaml`, Hive Metastore 3.1.3, Spark Thrift Server 3.5.7, Airflow 3.4, Superset 6.1), contrato OLTP sin PII (`06-etapa2-olap.sql` con `version`, `change_seq` y `olap.registrar_corte()`), base de control `ctl`, extracción recuperable con manifiesto SHA-256, SCD tipo 2 en `dim_profesional`, publicación por particiones con compuerta `bi.*`, DAG `medicitas_etl`, indicadores Spark SQL y conjunto de control.
+- **Emmanuel Blanco (Etapas 5–6 y base de 7):**
+  - Catálogo Hive (`olap/medicitas_olap/sql/ddl/`), dimensiones con claves deterministas `xxhash64` y miembros inferidos, transformación PySpark con validación, cuarentena con motivo, normalización de zonas horarias locales y orden total `(version, hash_contenido)`.
+- **Fabricio Hernández (Etapas 11–14):**
+  - Automatización completa de Apache Superset (`olap/superset/assets/`, `clinicas.yaml`, `bootstrap_seguridad.py`, `init.sh`, `superset_config.py`), pruebas de aislamiento/RLS/caché/compuerta (`test_superset_aislamiento.py` y `test_superset_dashboard.py`) y `docs/etapa2/seguridad.md`.
+  - Generador sintético con semilla (`olap/generador/generar.py`), experimento controlado de poda de particiones (`olap/bench/experimento.py`, `scripts/etapa2/rendimiento.sh`), pruebas unitarias (`test_generador.py`) e informe `docs/etapa2/rendimiento.md`.
+  - Suite de aceptación CA1–CA8 (`test_recorrido_api.py`, `test_privacidad.py`, `test_red_superset.sh`, `recursos.sh`, `probar.sh`, `docs/etapa2/pruebas.md`) y cierre documental (`README.md`, `guion-video.md` y esta declaración).
+
+## 3. Verificaciones realizadas por el grupo
+
+- **Pruebas primero (TDD) y ejecución real sobre Docker Compose:** ninguna prueba se dio por válida sin correrla contra la pila real (OLTP, Hive Metastore, Spark Thrift Server, Airflow y Superset).
+- **Hallazgos reales detectados y corregidos al probar:**
+  - *Invalidación de caché en Superset 6.1:* las pruebas de compuerta cerrada y actualización sin `force` revelaron que `POST /api/v1/cachekey/invalidate` borra en `cache_manager.cache` (`CACHE_CONFIG`) mientras `/api/v1/chart/data` escribe en `cache_manager.data_cache` (`DATA_CACHE_CONFIG`). Se inspeccionó el código fuente dentro del contenedor y se unificaron ambos en la misma DB Redis y prefijo, logrando 10/10 pruebas de Superset en verde.
+  - *Aislamiento de `wh_perf` en `publicacion.py`:* al ejecutar el experimento de rendimiento sobre `wh_perf`, `validar_staging` detectó cruces con ubicaciones vigentes de `wh` porque `ctl.publicacion_particion` es compartida. Se filtró por `entorno.dir_base` (`_vigentes_entorno`), manteniendo 100 % aislados ambos warehouses.
+  - *Memoria en pruebas Spark locales:* se diagnosticó y corrigió la acumulación de `localCheckpoint` y planes en memoria en `conftest.py`.
+  - *Regresión aislada de la Etapa 1:* verificada con `scripts/etapa2/regresion-etapa1.sh` en el proyecto aislado `mc-ca8` (**167/167 pasan, 0 fallan**).
+  - *Conciliación independiente:* los valores esperados del conjunto de control (`olap/datos/control/esperados.yaml`) se derivaron a mano en `docs/etapa2/datos-control.md`, sin usar el código del pipeline.

@@ -7,15 +7,36 @@ aislados de los de las demás, y ese aislamiento lo garantiza la propia base de 
 Este README explica cómo levantar y probar el sistema. El diseño y el detalle están en `docs/` (ver
 [Documentación](#documentación)).
 
-## Etapa 2: plataforma analítica OLAP (en curso)
+## Etapa 2: plataforma analítica OLAP
 
-Sobre este mismo sistema se construye una capa analítica por lotes: Airflow, PySpark, Hive Metastore, Spark Thrift
-Server y Superset, en el mismo `docker compose up --build -d`. La versión entregada de la Etapa 1 es el tag `etapa1`.
+Sobre este mismo sistema se construye una capa analítica por lotes: **Airflow 3.4**, **PySpark 3.5.7**, **Hive Metastore 3.1.3**, **Spark Thrift Server** y **Apache Superset 6.1.0**, todo en el mismo `docker compose up --build -d` (sin depender de clics en consolas). La versión entregada de la Etapa 1 corresponde al tag `etapa1` (`4117bf9`).
 
-- Estado del trabajo, convenciones y traspaso entre integrantes: [docs/etapa2/ESTADO.md](docs/etapa2/ESTADO.md)
-- Plan por etapas: [PLAN-ETAPA2.md](PLAN-ETAPA2.md)
-- Documentación de diseño y operación: [docs/etapa2/](docs/etapa2/README.md)
-- Código de la capa analítica: [olap/](olap/README.md); scripts de operación: [scripts/etapa2/](scripts/etapa2/README.md)
+- **Recursos medidos:** ~3 GiB de RAM en reposo y ~5–6 GiB durante un job Spark (probado en 12 núcleos / 8 GiB asignados a Docker; mínimo recomendado 6 GiB de RAM para Docker). Ver [docs/etapa2/evidencias/recursos.txt](docs/etapa2/evidencias/recursos.txt).
+- **Arranque único:**
+  ```bash
+  cp .env.example .env
+  docker compose up --build -d
+  ```
+- **URLs y cuentas (valores de `.env.example`, solo desarrollo):**
+  | Servicio | URL | Cuentas |
+  |---|---|---|
+  | Apache Airflow | http://localhost:8081 | `admin` / `admin_dev` (solo evaluador; el DAG arranca pausado) |
+  | Apache Superset | http://localhost:8088 | `admin` / `admin_dev` (solo evaluador); cuentas restringidas por clínica con RLS: `analista.sanjose`, `analista.cartago`, `analista.bogota`, `analista.ctrl_a`, `analista.ctrl_b`, `analista.ctrl_c` (contraseña `clinica_dev`) |
+- **Comandos principales:**
+  ```bash
+  scripts/etapa2/control.sh          # carga conjunto de control con el DAG real (4 fases)
+  scripts/etapa2/carga-inicial.sh    # carga inicial real desde el OLTP
+  scripts/etapa2/ejecutar-dag.sh     # dispara el DAG medicitas_etl por la API REST v2
+  scripts/etapa2/probar.sh           # suite completa de aceptación CA1–CA8 + regresión Etapa 1
+  scripts/etapa2/rendimiento.sh      # experimento reproducible de poda de particiones (wh_perf)
+  scripts/etapa2/rastrear.sh CTRL-A 900101  # traza una cita: OLTP → lote → hecho → SCD2 → bi
+  scripts/etapa2/limpiar.sh          # down -v de la pila (reinicio limpio)
+  ```
+- **Documentación y entregables de la Etapa 2:**
+  - Índice completo (§7.2): [docs/etapa2/README.md](docs/etapa2/README.md)
+  - Estado y traspaso: [docs/etapa2/ESTADO.md](docs/etapa2/ESTADO.md) · Plan: [PLAN-ETAPA2.md](PLAN-ETAPA2.md)
+  - Guion del video (≤ 10 min): [docs/etapa2/guion-video.md](docs/etapa2/guion-video.md) · Enlace al video: [LINK_VIDEO.md](LINK_VIDEO.md)
+  - Código OLAP: [olap/README.md](olap/README.md) · Scripts: [scripts/etapa2/README.md](scripts/etapa2/README.md)
 
 ## Documentación
 
