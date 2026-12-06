@@ -1,0 +1,85 @@
+﻿{
+  "variante": "B",
+  "sql": "SELECT mes_atencion, estado, count(*) AS citas\nFROM bi_perf.v_citas\nWHERE clinica_codigo = 'PERF-01'\n  AND fecha_atencion BETWEEN DATE '2024-01-01' AND DATE '2024-03-31'\n  AND mes_atencion BETWEEN '2024-01' AND '2024-03'\nGROUP BY mes_atencion, estado\nORDER BY mes_atencion, estado",
+  "calentamiento": 1,
+  "repeticiones": 5,
+  "tiempos_s": [
+    0.9858,
+    0.8246,
+    0.7923,
+    0.8018,
+    0.6136
+  ],
+  "media_s": 0.8036,
+  "desviacion_s": 0.1322,
+  "min_s": 0.6136,
+  "max_s": 0.9858,
+  "hash_resultado": "e8e9a5b17d6281f6f3bd20cb43b4c5ede0c209436dfecc72fbd8ae81098f1544",
+  "filas_resultado": [
+    [
+      "2024-01",
+      "atendida",
+      1204
+    ],
+    [
+      "2024-01",
+      "ausente",
+      377
+    ],
+    [
+      "2024-01",
+      "cancelada",
+      412
+    ],
+    [
+      "2024-01",
+      "reservada",
+      407
+    ],
+    [
+      "2024-02",
+      "atendida",
+      1169
+    ],
+    [
+      "2024-02",
+      "ausente",
+      403
+    ],
+    [
+      "2024-02",
+      "cancelada",
+      415
+    ],
+    [
+      "2024-02",
+      "reservada",
+      413
+    ],
+    [
+      "2024-03",
+      "atendida",
+      1186
+    ],
+    [
+      "2024-03",
+      "ausente",
+      415
+    ],
+    [
+      "2024-03",
+      "cancelada",
+      404
+    ],
+    [
+      "2024-03",
+      "reservada",
+      395
+    ]
+  ],
+  "scan": {
+    "num_files": 3,
+    "files_size_bytes": 2954962,
+    "particiones_leidas": 3
+  }
+}

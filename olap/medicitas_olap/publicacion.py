@@ -127,9 +127,10 @@ def errores_staging(spark, control: Control, entorno: Entorno, pub: int) -> list
             if escritas_parte != p["filas"]:
                 errores.append(f"conteo: {p['tabla']} {p['particion']} tiene {escritas_parte} filas y ctl dice {p['filas']}")
 
-    # Lo que quedaría publicado: cada partición desde staging si la publicación la trae; si no, la vigente.
+    # Lo que quedaría publicado: cada partición desde staging si la publicación la trae; si no, la vigente
+    # DEL MISMO ENTORNO (ctl es compartido entre wh y wh_perf; filtrar por dir_base evita cruzar entornos).
     def resultante(tabla: str):
-        rutas = {**control.ubicaciones_vigentes(tabla),
+        rutas = {**_vigentes_entorno(control, entorno, tabla),
                  **{p["particion"]: entorno.ruta_staging(pub, tabla, p["particion"]) for p in partes if p["tabla"] == tabla}}
         if not rutas:
             return spark.createDataFrame([], _esquema(catalogo.columnas(tabla)))
@@ -160,7 +161,7 @@ def errores_staging(spark, control: Control, entorno: Entorno, pub: int) -> list
 
         # Conservación: toda cita que ya estaba publicada en un mes que se reemplaza sigue en el hecho, sin
         # retroceder de versión. Una cita que cambió de mes sigue presente (en el otro mes), así que también cumple.
-        vigentes = control.ubicaciones_vigentes("fact_cita")
+        vigentes = _vigentes_entorno(control, entorno, "fact_cita")
         reemplazados = [p["particion"] for p in partes if p["tabla"] == "fact_cita" and p["particion"] in vigentes]
         if reemplazados:
             previas = reduce(lambda a, b: a.unionByName(b), [leer("fact_cita", m, vigentes[m]) for m in reemplazados])
@@ -250,10 +251,16 @@ def _json(url: str):
         return json.load(respuesta)
 
 
+def _vigentes_entorno(control: Control, entorno: Entorno, tabla: str) -> dict[str, str]:
+    """Ubicaciones vigentes en ctl filtradas al entorno indicado (wh vs wh_perf)."""
+    prefijo = f"{entorno.dir_base}/"
+    return {p: r for p, r in control.ubicaciones_vigentes(tabla).items() if r.startswith(prefijo)}
+
+
 def ubicacion_vigente(control: Control, entorno: Entorno, tabla: str, particion: str) -> str | None:
     """Dónde está publicada hoy la partición: None si es nueva. Una tabla sin particiones nunca publicada apunta a
     su propia carpeta (la ubicación con que la creó el catálogo)."""
-    vigente = control.ubicaciones_vigentes(tabla).get(particion)
+    vigente = _vigentes_entorno(control, entorno, tabla).get(particion)
     if vigente is None and not particion:
         return f"{entorno.dir_base}/{tabla}"
     return vigente

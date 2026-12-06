@@ -22,11 +22,12 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5, #6, #9, #10, #11, #12, #13 y #14) y Etapa 11 completada en `etapa2/11-superset` (pendiente commit/PR). De la
-> Etapa 10 falta la revisión de los esperados por un segundo integrante (R5). Siguiente: Etapa 12 (responsable: Emmanuel).
-> Antes de continuar, leer [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las
-> desviaciones respecto a este plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y
-> `ESTADO.md` no coincidan sobre algo ya hecho, manda `ESTADO.md` (y el código).
+> #4, #5, #6, #9, #10, #11, #12, #13 y #14), Etapa 11 commiteada en `etapa2/11-superset` y Etapa 12 completada en
+> `etapa2/12-rendimiento` (pendiente commit/PR). De la Etapa 10 falta la revisión de los esperados por un segundo
+> integrante (R5). Siguiente: Etapa 13 (responsable: Fabricio). Antes de continuar, leer
+> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
+> plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
+> ya hecho, manda `ESTADO.md` (y el código).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
@@ -1053,6 +1054,13 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 12: Datos de rendimiento y optimización medida
 
+> **Resultado (hecho en `etapa2/12-rendimiento`, pendiente commit/PR).** Se implementaron `olap/generador/generar.py`,
+> `olap/bench/experimento.py`, `scripts/etapa2/rendimiento.sh`, `olap/tests/unit/test_generador.py` (2/2 en verde) y
+> `docs/etapa2/rendimiento.md`. Además se corrigió `publicacion.py` (`_vigentes_entorno`) para aislar `wh_perf` de `wh`
+> en `ctl`. Con 432 500 citas en 36 particiones (35 MiB Parquet), la poda por `mes_atencion` redujo los archivos leídos
+> de 36 a 3 (91.7 % menos bytes) y el tiempo medio de `1.2955 s` (±`0.2065 s`) a `0.8036 s` (±`0.1322 s`), speedup
+> **1.61×**, con equivalencia verificada por SHA-256 (`equivalentes=True`).
+
 **Requisitos:** E2-12, §4 (conjunto generado), CA8 (experimento reproducible), R6.
 
 **Archivos:**
@@ -1072,15 +1080,15 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Compara el hash del resultado ordenado entre A y B.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - `test_generador_determinista`: misma semilla, mismo hash; otra semilla, otro hash.
   - `test_variantes_equivalentes` `req("E2-12")`
-- [ ] **Paso 2:** implementar. `rendimiento.sh` genera los datos, ejecuta `transformar` y `publicar` en `perf` y luego el experimento. Las condiciones se mantienen iguales en todas las corridas:
+- [x] **Paso 2:** implementar. `rendimiento.sh` genera los datos, ejecuta `transformar` y `publicar` en `perf` y luego el experimento. Las condiciones se mantienen iguales en todas las corridas:
   - una sesión por variante;
   - `CLEAR CACHE` antes de cada ejecución;
   - sin otra carga en la máquina;
   - la máquina se declara con `nproc` y `free -h`.
-- [ ] **Paso 3:** escribir `rendimiento.md`:
+- [x] **Paso 3:** escribir `rendimiento.md`:
   - las condiciones;
   - el cuello de botella visto en el plan (`PartitionFilters: []` y todos los archivos leídos);
   - una tabla con media y desviación;

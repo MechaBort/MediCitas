@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-06, al completar la Etapa 11 (Superset: tablero, caché, roles y RLS automatizados) en la rama `etapa2/11-superset`.
+**Última actualización:** 2026-12-06, al completar la Etapa 12 (Datos de rendimiento y optimización medida) en la rama `etapa2/12-rendimiento`.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -49,9 +49,16 @@ y `docs/etapa2/ESTADO.md`"*.
 | 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
 | 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
 | 11 | Superset | Fabricio | Hecha (en `etapa2/11-superset`, pendiente PR) | |
-| 12 | Rendimiento | Emmanuel | **Siguiente** | |
-| 13 | Suite de aceptación | Fabricio | Pendiente | |
+| 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha (en `etapa2/12-rendimiento`, pendiente commit/PR) | |
+| 13 | Suite de aceptación | Fabricio | **Siguiente** | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 12:**
+- **Pruebas unitarias (`test_generador.py`):** 2/2 pasan en 11.44 s (`test_generador_determinista` y `test_variantes_equivalentes`).
+- **Carga y experimento reproducible (`scripts/etapa2/rendimiento.sh`):** 432 500 citas únicas en 36 particiones mensuales de `wh_perf.fact_cita` (35 MiB Parquet). Variante A (sin poda): 36 archivos / 35.7 MB, media `1.2955 s` (±`0.2065 s`). Variante B (con poda por `mes_atencion`): 3 archivos / 2.95 MB (**91.7 % menos bytes**), media `0.8036 s` (±`0.1322 s`), **speedup 1.61×** (**37.97 % menos tiempo**), con `hash_A == hash_B` (`resultados_equivalentes: true`).
+- **Corrección en `publicacion.py`:** `_vigentes_entorno()` filtra `control.ubicaciones_vigentes()` por `entorno.dir_base` para aislar completamente `wh_perf` de `wh` en `validar_staging` y `ubicacion_vigente`.
+- **Evidencias guardadas:** `docs/etapa2/evidencias/rendimiento/{entorno.txt,volumen.txt,mediciones.csv,plan_A.txt,plan_B.txt,resultado_A.json,resultado_B.json,resumen.json}`.
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
 
 **Verificación al cerrar la Etapa 11:**
 - **Arranque automatizado:** `docker compose up --build -d` levanta toda la pila; `superset-init` importa `olap/superset/assets/` (conexión Spark SQL, 3 datasets `bi`, 7 gráficos y 2 tableros) y ejecuta `bootstrap_seguridad.py` (6 clínicas con RLS Regular, RLS Base `1 = 0`, RBAC y `svc_etl`) de forma idempotente.
@@ -362,24 +369,17 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 12 (Datos de rendimiento y optimización medida)
+## Próximo paso: Etapa 13 (Suite de aceptación CA1–CA8, regresión y evidencias)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** `olap/generador/generar.py` (con semilla, inyecta lotes `modo="perf"` en `--entorno perf` → `wh_perf`),
-  `olap/bench/experimento.py` (variante A sin poda vs variante B con poda por `mes_atencion`, 5 repeticiones + 1
-  calentamiento, CSV + `EXPLAIN FORMATTED` + equivalencia de hashes), `scripts/etapa2/rendimiento.sh`,
-  `olap/tests/unit/test_generador.py`, `docs/etapa2/rendimiento.md` y evidencias en `docs/etapa2/evidencias/rendimiento/`.
-- **Lo que ya sirve:** el entorno `perf` (`wh_perf` y `bi_perf`, con `/data/medicitas/perf/{raw,staging}`) ya existe en
-  `config.ENTORNOS["perf"]` y `catalogo.crear()`, y `inyeccion.inyectar_lote(..., modo="perf")` ya separa los lotes
-  `perf` de los de `principal`.
-- **Nombre de la rama:** `etapa2/12-rendimiento`. La responsabilidad es de Emmanuel.
+- **Qué produce:** `olap/tests/integracion/test_aceptacion_ca2.py` (CA2 real a través de la API HTTP con token de Keycloak: crear, cancelar y reprogramar una cita → ejecutar DAG → verificar `bi.v_citas` y conciliación de `cita_origen_id`), `scripts/etapa2/probar.sh` (orquestador completo de CA1–CA8 + regresión Etapa 1 + `reinicio-ca1.sh` + `recursos.sh`), `docs/etapa2/pruebas.md` y la regeneración completa de `docs/etapa2/matriz-trazabilidad.md` y `docs/etapa2/evidencias/junit-olap.xml`.
+- **Nombre de la rama:** `etapa2/13-aceptacion`. La responsabilidad es de Fabricio.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 12). Sigue exactamente el protocolo: crea
-> la rama `etapa2/12-rendimiento` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
-> `scripts/etapa2/rendimiento.sh` y `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el
-> bloque *Resultado* del plan, y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas
-> commits ni pushes. Escribe siempre en español.
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 13). Sigue exactamente el protocolo: crea
+> la rama `etapa2/13-aceptacion`, escribe primero las pruebas y velas fallar, implementa, corre la suite completa y
+> actualiza la documentación, `ESTADO.md` y el bloque *Resultado* del plan. No hagas commits ni pushes. Escribe
+> siempre en español.
