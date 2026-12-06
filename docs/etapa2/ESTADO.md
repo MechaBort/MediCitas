@@ -4,8 +4,8 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-06, con las correcciones que salieron de revisar la entrega de las Etapas 11 a 14
-(rama `etapa2/14-correcciones`).
+**Última actualización:** 2026-12-06, con la revisión independiente de los esperados del conjunto de control (R5, rama
+`etapa2/docs-revision-r5`).
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -48,11 +48,11 @@ y `docs/etapa2/ESTADO.md`"*.
 | 7 | SCD tipo 2 en `dim_profesional` | Sebastián (continuó la de Emmanuel) | Hecha | #11 |
 | 8 | Publicación recuperable con compuerta | Sebastián | Hecha | #12 |
 | 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
-| 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
+| 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha | #14 |
 | 11 | Superset | Fabricio | Hecha | #16 |
 | 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha | #16 |
 | 13 | Suite de aceptación | Fabricio | Hecha | #16 |
-| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha, salvo el video, la revisión R5 y el tag | #16 |
+| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha, salvo el video y el tag | #16 |
 | — | Correcciones de la revisión de la entrega | Sebastián | Integradas en `main` (rama `etapa2/14-correcciones`) | |
 
 **Verificación de las correcciones de la revisión (2026-12-06, rama `etapa2/14-correcciones`):**
@@ -106,11 +106,9 @@ rojo:
   [`rendimiento.md`](rendimiento.md); evidencias en `evidencias/rendimiento/maquina2-AB/` y `maquina2-BA/`.
 
 **Pendientes del equipo antes de entregar en TecDigital:**
-1. Firmar la revisión independiente de `docs/etapa2/datos-control.md` (R5): un integrante que no calculó los esperados
-   rehace las cuentas.
-2. Grabar el video (10 minutos como máximo) con `docs/etapa2/guion-video.md` y poner el enlace en `LINK_VIDEO.md`.
-3. Practicar la defensa (plan, Etapa 14, paso 6; la lista está al final del guion).
-4. Crear el tag `etapa2` y subir el paquete (`git archive`, sin `node_modules`, `.venv`, `.env` ni volúmenes).
+1. Grabar el video (10 minutos como máximo) con `docs/etapa2/guion-video.md` y poner el enlace en `LINK_VIDEO.md`.
+2. Practicar la defensa (plan, Etapa 14, paso 6; la lista está al final del guion).
+3. Crear el tag `etapa2` y subir el paquete (`git archive`, sin `node_modules`, `.venv`, `.env` ni volúmenes).
 
 **Verificación al cerrar la Etapa 14:**
 - **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2), `docs/etapa2/guion-video.md` (guion ≤ 10 min) y `docs/etapa2/README.md`.
@@ -145,8 +143,8 @@ rojo:
 - **Pruebas pytest:** las 24 nuevas pasan en 4 min 15 s; la regresión completa da 138 pasan y 1 se salta (la de
   reinicio), en 44 min 21 s, con la pila `mc-ind` completa.
 - **Esperados:** la tabla de citas de `datos-control.md` coincide con el OLTP cargado (25 citas, 0 diferencias) y con
-  `esperados.yaml` (39 grupos, 0 diferencias), con un cruce hecho aparte, sin el código del pipeline. **Falta la
-  revisión de un segundo integrante (R5).**
+  `esperados.yaml` (39 grupos, 0 diferencias), con un cruce hecho aparte, sin el código del pipeline. La revisión
+  de un segundo integrante (R5) la hizo Emmanuel el 2026-12-06.
 - **Rastreo:** `scripts/etapa2/rastrear.sh CTRL-A 900101` en `evidencias/rastreo-900101.txt`.
 - **Regenerados:** `matriz-trazabilidad.md`, `evidencias/junit-olap.xml` y `diccionario-warehouse.md` (solo cambian
   las carpetas de versión vigentes: no hay tablas nuevas).
@@ -360,7 +358,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Reproceso por `meses` | `transformar --meses` toma todos los lotes aplicados y quita esos meses del estado previo antes de fusionar | Sin quitarlos, cada fila saldría "sin cambio" y no se reconstruiría nada |
 | Consultas en `olap/sql/indicadores/` (Etapa 10) | `olap/medicitas_olap/sql/indicadores/` | Se instalan con el paquete, como `sql/ddl` y `sql/bi` |
 | `control.sh` reinicia la capa analítica "mediante un job" | Con el comando `reiniciar --confirmar`: borra `wh`, `bi`, crudo, staging y `ctl` dentro del candado del ETL y recrea el catálogo | Un comando del CLI ya tiene acceso al volumen y a Thrift; no hace falta otro contenedor. No toca el OLTP ni `perf` (pero `ctl` es uno solo) |
-| Esperados revisados por un segundo integrante (R5) | **Pendiente:** la tabla para firmarla está al final de `datos-control.md` | La etapa se hizo sin el resto del equipo; además se cruzó la tabla de citas con `esperados.yaml` con un script aparte |
+| Esperados revisados por un segundo integrante (R5) | Los revisó Emmanuel el 2026-12-06, antes de la entrega y no al cerrar la etapa; la firma está al final de `datos-control.md` | La etapa se hizo sin el resto del equipo; además se cruzó la tabla de citas con `esperados.yaml` con un script aparte |
 | `ejecutar-dag.sh` solo despausa y dispara (Etapa 9) | Si el DAG estaba pausado, espera la corrida programada que crea el despausado; `--activar` solo despausa y espera (Etapa 10) | Esa corrida, incremental desde el punto de control 0, hacía la carga completa antes que la `inicial` pedida, y esta se rechazaba |
 | `MEDICITAS_PERMITIR_FALLAS=1` en Airflow | Llega desde la variable del mismo nombre al levantar; por defecto 0 | La demostración de fallas no queda encendida en la pila normal |
 | `DATA_CACHE_CONFIG` en Redis DB `/1` y prefijo `superset_datos_` (Etapa 1) | Comparte DB `/0` y prefijo `superset_` con `CACHE_CONFIG` (Etapa 11) | En Superset 6.1, `POST /api/v1/cachekey/invalidate` borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`; si divergen, la invalidación no borra los datos cacheados |
@@ -375,7 +373,6 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 |---|---|
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
 | Capturas visuales de Superset en `docs/etapa2/evidencias/superset/` (apoyo visual de la Etapa 11; el plan dice que no reemplazan las pruebas) | Opcional, antes de la entrega |
-| Revisión independiente de los esperados del conjunto de control (R5): un integrante que no los calculó rehace las cuentas de la sección 4 de `datos-control.md` desde la tabla de la sección 3 y firma al final | Cualquier integrante que no los calculó, antes de entregar (la suite de aceptación usa esos esperados) |
 
 ## Problemas conocidos y cómo se resolvieron
 
@@ -456,8 +453,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 ## Próximo paso: la entrega
 
 El plan está completo en código y documentación. Falta lo que solo puede hacer el equipo (*Pendientes del equipo*, al
-principio de este archivo): la revisión R5, el video, la práctica de la defensa, el tag `etapa2` y la subida a
-TecDigital. Antes del tag, volver a correr `scripts/etapa2/probar.sh` si
+principio de este archivo): el video, la práctica de la defensa, el tag `etapa2` y la subida a TecDigital. Antes del tag, volver a correr `scripts/etapa2/probar.sh` si
 algo cambia en el código.
 
 ## Prompt sugerido para empezar con una IA

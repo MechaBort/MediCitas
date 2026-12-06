@@ -21,10 +21,9 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 implementadas (0–10 en `main`; 11–13 commiteadas en
-> sus ramas; 14 en `etapa2/14-entrega`, pendiente commit/PR). Quedan únicamente los pasos manuales de cierre grupal:
-> integrar PRs, correr `pruebas.sh` completo en `main`, firma de revisión de `datos-control.md` (R5), grabar el video
-> siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md`. Antes de continuar, leer
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 terminadas e integradas en `main`. Quedan únicamente
+> los pasos manuales del grupo: grabar el video siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md`,
+> practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital. Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
@@ -882,7 +881,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 10: Indicadores en Spark SQL y conjunto de control
 
-> **Resultado (hecho, PR #14; falta la revisión R5 de los esperados).** Las cuatro consultas están en `olap/medicitas_olap/sql/indicadores/` y las
+> **Resultado (hecho, PR #14).** Las cuatro consultas están en `olap/medicitas_olap/sql/indicadores/` y las
 > ejecuta `indicadores.calcular`. `scripts/etapa2/control.sh` carga el conjunto de control con el DAG real, en las
 > cuatro fases, y `scripts/etapa2/rastrear.sh` muestra el recorrido de una cita. Detalle en
 > [`indicadores.md`](docs/etapa2/indicadores.md) y [`datos-control.md`](docs/etapa2/datos-control.md).
@@ -905,8 +904,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 > - `ejecutar-dag.sh` ganó `--activar`, y si encuentra el DAG pausado espera la corrida programada que Airflow crea al
 >   despausarlo. Esa corrida es incremental y, con el punto de control en 0, hace la carga completa: en la primera
 >   prueba de `control.sh` la fase 1 (`inicial`) se rechazó por eso.
-> - **Revisión de los esperados por un segundo integrante (R5): pendiente.** La hoja para firmarla está al final de
->   `datos-control.md`.
+> - **Revisión de los esperados por un segundo integrante (R5):** la hizo Emmanuel el 2026-12-06, antes de la entrega. La
+>   firma está al final de `datos-control.md`.
 
 **Requisitos:** E2-9 (consultas), §4 (datos de control), CA3, CA5, CA6, R4.
 
@@ -942,7 +941,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - **`esperados.yaml`:** literales **calculados a mano** por clínica × mes × desglose. `datos-control.md` muestra la derivación de cada número. Nunca se generan con el código del pipeline.
 
 **Pasos:**
-- [x] **Paso 1:** diseñar el conjunto en una tabla y calcular a mano los esperados. Un segundo integrante los revisa, como evidencia de independencia del resultado esperado (R5). *(Falta la revisión del segundo integrante.)*
+- [x] **Paso 1:** diseñar el conjunto en una tabla y calcular a mano los esperados. Un segundo integrante los revisa, como evidencia de independencia del resultado esperado (R5).
 - [x] **Paso 2: escribir las pruebas, que deben fallar.**
   - `test_cuatro_indicadores_coinciden_con_control` `req("E2-9","CA6")`
   - `test_periodo_vacio_sin_datos` `req("E2-9","CA6")`
@@ -1161,8 +1160,6 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 > `docs/etapa2/README.md` y `docs/etapa2/ESTADO.md`. En la revisión de la entrega se escribió
 > `docs/etapa2/guion-video.md` (no había llegado en el PR), se actualizó el diagrama de arquitectura (seguía con
 > las Etapas 5–11 como pendientes), se corrigió la declaración de IA y se corrió `probar.sh --limpio` completo.
-> Pendientes del grupo: grabar el video y enlazarlo en `LINK_VIDEO.md`, firmar la revisión R5 de
-> `datos-control.md`, practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital.
 
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 

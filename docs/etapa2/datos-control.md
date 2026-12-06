@@ -8,8 +8,8 @@
 > `olap/datos/control/esperados.yaml`; las pruebas, en `olap/tests/integracion/test_conciliacion.py` y
 > `test_calidad.py`.
 >
-> **Revisión independiente (R5):** pendiente. Un segundo integrante debe rehacer las cuentas de la sección 4 desde la
-> tabla de la sección 3 y firmar abajo.
+> **Revisión independiente (R5):** hecha. Emmanuel rehízo las cuentas de la
+> sección 4 desde la tabla de la sección 3 y firmó en la [sección 6](#6-revisión-independiente).
 
 ## 1. Qué cubre
 
@@ -160,4 +160,4 @@ Los servicios coinciden con los profesionales (9301 = C1 y 9302 = C2).
 
 | Revisó | Fecha | Resultado |
 |---|---|---|
-| _pendiente_ | | |
+| Emmanuel Blanco Alfaro | 6/12/2026 | Excelente |

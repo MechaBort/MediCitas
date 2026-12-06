@@ -256,7 +256,7 @@ integración.
     el entorno perf antes de generar, sin tocar el principal (prueba nueva `test_olvidar_perf_no_toca_el_principal`).
   - *Memoria en pruebas Spark locales:* se diagnosticó y corrigió la acumulación de `localCheckpoint` y planes en memoria en `conftest.py`.
   - *Regresión aislada de la Etapa 1:* verificada con `scripts/etapa2/regresion-etapa1.sh` en el proyecto aislado `mc-ca8` (**167/167 pasan, 0 fallan**).
-  - *Conciliación independiente:* los valores esperados del conjunto de control (`olap/datos/control/esperados.yaml`) se derivaron a mano en `docs/etapa2/datos-control.md`, sin usar el código del pipeline. **Falta** que un segundo
-    integrante, que no los calculó, rehaga las cuentas y firme la tabla del final de ese documento (R5).
+  - *Conciliación independiente:* los valores esperados del conjunto de control (`olap/datos/control/esperados.yaml`) se derivaron a mano en `docs/etapa2/datos-control.md`, sin usar el código del pipeline. Emmanuel rehízo las cuentas y firmó la tabla del final de ese documento (R5, 2026-12-06). Además se cruzaron con un
+    recálculo hecho con Claude Code desde los SQL y los lotes de control, sin diferencias.
 - **Reproducibilidad en otra máquina:** `probar.sh`, escrito por Fabricio, se corrió desde cero (`--limpio`) en la
   máquina de Sebastián durante la revisión de la entrega; el resultado está en `docs/etapa2/ESTADO.md`.

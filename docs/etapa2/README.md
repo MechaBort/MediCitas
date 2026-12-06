@@ -24,7 +24,7 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `publicacion-recuperacion.md` | Compuerta, publicación por particiones, bitácora, recuperación, `meta_carga` y retención (draw.io: `diagramas/etapa2-publicacion.drawio`) | 8 | Listo |
 | `dag.md` | Tareas, dependencias, parámetros, reintentos, concurrencia, reproceso y métricas | 9 | Listo |
 | `indicadores.md` | Las cuatro fórmulas, qué representan, nulos y limitaciones | 10 | Listo |
-| `datos-control.md` | Conjunto de control y derivación a mano de los valores esperados | 10 | Listo (falta la revisión de un segundo integrante, R5) |
+| `datos-control.md` | Conjunto de control y derivación a mano de los valores esperados | 10 | Listo, con la revisión de un segundo integrante (R5) |
 | `seguridad.md` | Cuentas de servicio, redes, roles y RLS de Superset, caché y privacidad | 11 | Listo |
 | `rendimiento.md` | Experimento de optimización: condiciones, plan, mediciones y limitaciones | 12 | Listo |
 | `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Listo |
