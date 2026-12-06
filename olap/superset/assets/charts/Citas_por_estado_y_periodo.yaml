@@ -1,0 +1,27 @@
+slice_name: Citas por estado y periodo
+description: 'Indicador a): cantidad de citas por mes local de atención y estado (reprogramada como estado independiente).'
+certified_by: MediCitas OLAP
+certification_details: Fórmula conciliada con olap/medicitas_olap/sql/indicadores/estados.sql (E2-9).
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  x_axis: mes_atencion
+  x_axis_sort_asc: true
+  metrics:
+  - citas
+  groupby:
+  - estado
+  adhoc_filters: []
+  row_limit: 10000
+  stack: Stack
+  show_legend: true
+  show_value: true
+  y_axis_title: Cantidad de citas
+  y_axis_format: ',d'
+  x_axis_title: Mes de atención (local)
+  order_desc: true
+query_context: null
+cache_timeout: null
+uuid: 33333333-3333-4333-8333-333333333301
+version: 1.0.0
+dataset_uuid: 22222222-2222-4222-8222-222222222201

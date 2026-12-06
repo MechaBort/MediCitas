@@ -23,9 +23,12 @@ fase() {
 esperar_sano hive-metastore spark-thrift
 paso "Fase 1: una publicación se cae a mitad y deja bi bloqueada"
 fase cerrar
-paso "Reinicio de hive-metastore y spark-thrift"
-docker compose restart hive-metastore spark-thrift
-esperar_sano hive-metastore spark-thrift
+paso "Reinicio de hive-metastore, spark-thrift y superset"
+docker compose restart hive-metastore spark-thrift superset
+esperar_sano hive-metastore spark-thrift superset
 paso "Fase 2: bi sigue bloqueada después del reinicio; recuperar completa la publicación"
 fase verificar
-ok "el bloqueo sobrevivió al reinicio y la recuperación lo completó"
+paso "Fase 3: Superset conserva su configuración y el tablero tras reiniciar (CA1)"
+docker compose --profile test run --rm olap-tests -ra -p no:cacheprovider \
+    tests/integracion/test_superset_aislamiento.py::test_clinica_ve_solo_sus_filas
+ok "el bloqueo, el catálogo y Superset sobrevivieron al reinicio"

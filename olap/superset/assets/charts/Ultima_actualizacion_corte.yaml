@@ -1,0 +1,25 @@
+slice_name: Última actualización (corte)
+description: Muestra la última publicación completada, su corte en change_seq y fecha de actualización (E2-9).
+certified_by: MediCitas OLAP
+certification_details: Lectura de bi.v_ultima_carga filtrada automáticamente por RLS.
+viz_type: table
+params:
+  viz_type: table
+  query_mode: raw
+  all_columns:
+  - clinica_codigo
+  - clinica_nombre
+  - publicacion_id
+  - lotes
+  - corte_hasta_seq
+  - corte_en
+  - completada_en
+  order_by_cols: []
+  row_limit: 100
+  include_search: false
+  table_timestamp_format: smart_date
+query_context: null
+cache_timeout: null
+uuid: 33333333-3333-4333-8333-333333333305
+version: 1.0.0
+dataset_uuid: 22222222-2222-4222-8222-222222222202

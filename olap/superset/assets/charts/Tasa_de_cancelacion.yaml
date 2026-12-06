@@ -1,0 +1,25 @@
+slice_name: Tasa de cancelación
+description: 'Indicador c): canceladas / (reservadas + atendidas + ausentes + canceladas), excluyendo reprogramadas.'
+certified_by: MediCitas OLAP
+certification_details: Fórmula conciliada con olap/medicitas_olap/sql/indicadores/cancelacion.sql (E2-9).
+viz_type: echarts_timeseries_line
+params:
+  viz_type: echarts_timeseries_line
+  x_axis: mes_atencion
+  x_axis_sort_asc: true
+  metrics:
+  - tasa_cancelacion
+  groupby: []
+  adhoc_filters: []
+  row_limit: 10000
+  show_legend: true
+  show_value: true
+  markerEnabled: true
+  y_axis_title: Tasa de cancelación (%)
+  y_axis_format: '.1%'
+  x_axis_title: Mes de atención (local)
+query_context: null
+cache_timeout: null
+uuid: 33333333-3333-4333-8333-333333333303
+version: 1.0.0
+dataset_uuid: 22222222-2222-4222-8222-222222222201

@@ -1,0 +1,188 @@
+﻿== Physical Plan ==
+AdaptiveSparkPlan (31)
++- Sort (30)
+   +- Exchange (29)
+      +- HashAggregate (28)
+         +- Exchange (27)
+            +- HashAggregate (26)
+               +- Project (25)
+                  +- BroadcastHashJoin Inner BuildRight (24)
+                     :- Project (19)
+                     :  +- BroadcastHashJoin Inner BuildRight (18)
+                     :     :- Project (14)
+                     :     :  +- BroadcastHashJoin Inner BuildRight (13)
+                     :     :     :- Project (9)
+                     :     :     :  +- BroadcastHashJoin Inner BuildRight (8)
+                     :     :     :     :- Project (3)
+                     :     :     :     :  +- Filter (2)
+                     :     :     :     :     +- Scan parquet spark_catalog.wh_perf.fact_cita (1)
+                     :     :     :     +- BroadcastExchange (7)
+                     :     :     :        +- Project (6)
+                     :     :     :           +- Filter (5)
+                     :     :     :              +- Scan parquet spark_catalog.wh_perf.dim_clinica (4)
+                     :     :     +- BroadcastExchange (12)
+                     :     :        +- Filter (11)
+                     :     :           +- Scan parquet spark_catalog.wh_perf.dim_servicio (10)
+                     :     +- BroadcastExchange (17)
+                     :        +- Filter (16)
+                     :           +- Scan parquet spark_catalog.wh_perf.dim_profesional (15)
+                     +- BroadcastExchange (23)
+                        +- Project (22)
+                           +- Filter (21)
+                              +- Scan parquet spark_catalog.wh_perf.dim_profesional (20)
+
+
+(1) Scan parquet spark_catalog.wh_perf.fact_cita
+Output [6]: [clinica_sk#37L, servicio_sk#38L, profesional_sk#39L, estado#43, fecha_atencion#52, mes_atencion#62]
+Batched: true
+Location: InMemoryFileIndex [file:/data/medicitas/warehouse/wh_perf.db/fact_cita/mes_atencion=2024-01/v000016, ... 2 entries]
+PartitionFilters: [isnotnull(mes_atencion#62), (mes_atencion#62 >= 2024-01), (mes_atencion#62 <= 2024-03)]
+PushedFilters: [IsNotNull(fecha_atencion), GreaterThanOrEqual(fecha_atencion,2024-01-01), LessThanOrEqual(fecha_atencion,2024-03-31), IsNotNull(clinica_sk), IsNotNull(servicio_sk), IsNotNull(profesional_sk)]
+ReadSchema: struct<clinica_sk:bigint,servicio_sk:bigint,profesional_sk:bigint,estado:string,fecha_atencion:date>
+
+(2) Filter
+Input [6]: [clinica_sk#37L, servicio_sk#38L, profesional_sk#39L, estado#43, fecha_atencion#52, mes_atencion#62]
+Condition : (((((isnotnull(fecha_atencion#52) AND (fecha_atencion#52 >= 2024-01-01)) AND (fecha_atencion#52 <= 2024-03-31)) AND isnotnull(clinica_sk#37L)) AND isnotnull(servicio_sk#38L)) AND isnotnull(profesional_sk#39L))
+
+(3) Project
+Output [5]: [clinica_sk#37L, servicio_sk#38L, profesional_sk#39L, estado#43, mes_atencion#62]
+Input [6]: [clinica_sk#37L, servicio_sk#38L, profesional_sk#39L, estado#43, fecha_atencion#52, mes_atencion#62]
+
+(4) Scan parquet spark_catalog.wh_perf.dim_clinica
+Output [2]: [clinica_sk#63L, codigo#65]
+Batched: true
+Location: InMemoryFileIndex [file:/data/medicitas/warehouse/wh_perf.db/dim_clinica/v000016]
+PushedFilters: [IsNotNull(codigo), EqualTo(codigo,PERF-01), IsNotNull(clinica_sk)]
+ReadSchema: struct<clinica_sk:bigint,codigo:string>
+
+(5) Filter
+Input [2]: [clinica_sk#63L, codigo#65]
+Condition : ((isnotnull(codigo#65) AND (codigo#65 = PERF-01)) AND isnotnull(clinica_sk#63L))
+
+(6) Project
+Output [1]: [clinica_sk#63L]
+Input [2]: [clinica_sk#63L, codigo#65]
+
+(7) BroadcastExchange
+Input [1]: [clinica_sk#63L]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, true]),false), [plan_id=95]
+
+(8) BroadcastHashJoin
+Left keys [1]: [clinica_sk#37L]
+Right keys [1]: [clinica_sk#63L]
+Join type: Inner
+Join condition: None
+
+(9) Project
+Output [4]: [servicio_sk#38L, profesional_sk#39L, estado#43, mes_atencion#62]
+Input [6]: [clinica_sk#37L, servicio_sk#38L, profesional_sk#39L, estado#43, mes_atencion#62, clinica_sk#63L]
+
+(10) Scan parquet spark_catalog.wh_perf.dim_servicio
+Output [1]: [servicio_sk#70L]
+Batched: true
+Location: InMemoryFileIndex [file:/data/medicitas/warehouse/wh_perf.db/dim_servicio/v000016]
+PushedFilters: [IsNotNull(servicio_sk)]
+ReadSchema: struct<servicio_sk:bigint>
+
+(11) Filter
+Input [1]: [servicio_sk#70L]
+Condition : isnotnull(servicio_sk#70L)
+
+(12) BroadcastExchange
+Input [1]: [servicio_sk#70L]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=99]
+
+(13) BroadcastHashJoin
+Left keys [1]: [servicio_sk#38L]
+Right keys [1]: [servicio_sk#70L]
+Join type: Inner
+Join condition: None
+
+(14) Project
+Output [3]: [profesional_sk#39L, estado#43, mes_atencion#62]
+Input [5]: [servicio_sk#38L, profesional_sk#39L, estado#43, mes_atencion#62, servicio_sk#70L]
+
+(15) Scan parquet spark_catalog.wh_perf.dim_profesional
+Output [2]: [profesional_sk#79L, profesional_id#80]
+Batched: true
+Location: InMemoryFileIndex [file:/data/medicitas/warehouse/wh_perf.db/dim_profesional/v000016]
+PushedFilters: [IsNotNull(profesional_sk), IsNotNull(profesional_id)]
+ReadSchema: struct<profesional_sk:bigint,profesional_id:int>
+
+(16) Filter
+Input [2]: [profesional_sk#79L, profesional_id#80]
+Condition : (isnotnull(profesional_sk#79L) AND isnotnull(profesional_id#80))
+
+(17) BroadcastExchange
+Input [2]: [profesional_sk#79L, profesional_id#80]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=103]
+
+(18) BroadcastHashJoin
+Left keys [1]: [profesional_sk#39L]
+Right keys [1]: [profesional_sk#79L]
+Join type: Inner
+Join condition: None
+
+(19) Project
+Output [3]: [estado#43, mes_atencion#62, profesional_id#80]
+Input [5]: [profesional_sk#39L, estado#43, mes_atencion#62, profesional_sk#79L, profesional_id#80]
+
+(20) Scan parquet spark_catalog.wh_perf.dim_profesional
+Output [2]: [profesional_id#91, es_actual#99]
+Batched: true
+Location: InMemoryFileIndex [file:/data/medicitas/warehouse/wh_perf.db/dim_profesional/v000016]
+PushedFilters: [IsNotNull(es_actual), EqualTo(es_actual,true), IsNotNull(profesional_id)]
+ReadSchema: struct<profesional_id:int,es_actual:boolean>
+
+(21) Filter
+Input [2]: [profesional_id#91, es_actual#99]
+Condition : ((isnotnull(es_actual#99) AND es_actual#99) AND isnotnull(profesional_id#91))
+
+(22) Project
+Output [1]: [profesional_id#91]
+Input [2]: [profesional_id#91, es_actual#99]
+
+(23) BroadcastExchange
+Input [1]: [profesional_id#91]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, true] as bigint)),false), [plan_id=107]
+
+(24) BroadcastHashJoin
+Left keys [1]: [profesional_id#80]
+Right keys [1]: [profesional_id#91]
+Join type: Inner
+Join condition: None
+
+(25) Project
+Output [2]: [mes_atencion#62, estado#43]
+Input [4]: [estado#43, mes_atencion#62, profesional_id#80, profesional_id#91]
+
+(26) HashAggregate
+Input [2]: [mes_atencion#62, estado#43]
+Keys [2]: [mes_atencion#62, estado#43]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#107L]
+Results [3]: [mes_atencion#62, estado#43, count#108L]
+
+(27) Exchange
+Input [3]: [mes_atencion#62, estado#43, count#108L]
+Arguments: hashpartitioning(mes_atencion#62, estado#43, 200), ENSURE_REQUIREMENTS, [plan_id=112]
+
+(28) HashAggregate
+Input [3]: [mes_atencion#62, estado#43, count#108L]
+Keys [2]: [mes_atencion#62, estado#43]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#106L]
+Results [3]: [mes_atencion#62, estado#43, count(1)#106L AS citas#0L]
+
+(29) Exchange
+Input [3]: [mes_atencion#62, estado#43, citas#0L]
+Arguments: rangepartitioning(mes_atencion#62 ASC NULLS FIRST, estado#43 ASC NULLS FIRST, 200), ENSURE_REQUIREMENTS, [plan_id=115]
+
+(30) Sort
+Input [3]: [mes_atencion#62, estado#43, citas#0L]
+Arguments: [mes_atencion#62 ASC NULLS FIRST, estado#43 ASC NULLS FIRST], true, 0
+
+(31) AdaptiveSparkPlan
+Output [3]: [mes_atencion#62, estado#43, citas#0L]
+Arguments: isFinalPlan=false
+

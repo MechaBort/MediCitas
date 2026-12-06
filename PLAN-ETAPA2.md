@@ -21,12 +21,11 @@
 - Presentación: Apache Superset 6.1.x con PyHive y Redis como caché de Superset.
 - pytest y Docker Compose.
 
-> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5, #6, #9, #10, #11, #12, #13 y #14). De la Etapa 10 falta la revisión de los esperados por un segundo
-> integrante (R5). Siguiente: Etapa 11 (responsable: Fabricio). Antes de continuar, leer
-> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
-> plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
-> ya hecho, manda `ESTADO.md` (y el código).
+> **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 implementadas (0–10 en `main`; 11–13 commiteadas en
+> sus ramas; 14 en `etapa2/14-entrega`, pendiente commit/PR). Quedan únicamente los pasos manuales de cierre grupal:
+> integrar PRs, correr `pruebas.sh` completo en `main`, firma de revisión de `datos-control.md` (R5), grabar el video
+> siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md`. Antes de continuar, leer
+> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
@@ -968,6 +967,14 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 11: Superset (dashboard, caché, roles y RLS automatizados)
 
+> **Resultado (hecho en `etapa2/11-superset`, pendiente commit/PR).** Assets YAML versionados en `olap/superset/assets/`
+> (Spark SQL, `v_citas`, `v_ultima_carga`, `v_calidad`, 7 gráficos y 2 tableros: `indicadores-citas` y `operacion-etl`),
+> `olap/superset/clinicas.yaml` (seed + `CTRL-A/B/C`) y `olap/superset/bootstrap_seguridad.py`. Se unificó
+> `DATA_CACHE_CONFIG = {**CACHE_CONFIG}` en `superset_config.py` porque en Superset 6.1 `/api/v1/cachekey/invalidate`
+> borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`. 10/10 pruebas de integración
+> nuevas en verde (`test_superset_aislamiento.py` y `test_superset_dashboard.py`), incluyendo `superset_cache.invalidar()`
+> con `svc_etl`. Pendiente opcional: capturas de apoyo visual en `docs/etapa2/evidencias/superset/`.
+
 **Requisitos:** E2-9 (dashboard), E2-10, E2-11 (automatización), CA6 (visual), CA7, R4, R5.
 
 **Archivos:**
@@ -1005,8 +1012,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - **`init.sh`:** `db upgrade` → admin (si no existe) → `superset init` → zip e `import-dashboards` (sobrescribe) → `bootstrap_seguridad.py`.
 
 **Pasos:**
-- [ ] **Paso 1:** construir el tablero una vez en la UI con los datos de control. Exportarlo, descomprimirlo en `assets/` y revisar que no quede ninguna contraseña.
-- [ ] **Paso 2: escribir las pruebas, que deben fallar.** Usan la API REST de Superset con la sesión de cada cuenta.
+- [x] **Paso 1:** construir el tablero una vez en la UI con los datos de control. Exportarlo, descomprimirlo en `assets/` y revisar que no quede ninguna contraseña.
+- [x] **Paso 2: escribir las pruebas, que deben fallar.** Usan la API REST de Superset con la sesión de cada cuenta.
   - `test_clinica_ve_solo_sus_filas` `req("CA7","E2-10")`
   - `test_parametros_manipulados_no_filtran_otra_clinica` `req("CA7")`. Prueba cada uno de estos casos:
     - filtro ad hoc `clinica_codigo = 'CR-CA-001'`;
@@ -1026,9 +1033,9 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_dashboard_refleja_lote_sin_cache_obsoleta` `req("CA6","E2-9")`: el valor cambia **sin** `force` tras cancelar una cita y ejecutar el DAG, y la última actualización avanza.
   - `test_compuerta_cerrada_superset_error_no_cacheado` `req("E2-8","E2-9")` (Review Focus 4)
   - `test_cuatro_graficos_coinciden_con_control` `req("CA6")`
-- [ ] **Paso 3:** implementar. Ejecutar `down -v && up --build -d`, luego `control.sh` y las pruebas: deben dar **PASS**.
+- [x] **Paso 3:** implementar. Ejecutar `down -v && up --build -d`, luego `control.sh` y las pruebas: deben dar **PASS**.
 - [ ] **Paso 4: inspección visual.** Capturas por cuenta en `docs/etapa2/evidencias/superset/`. Son apoyo y no reemplazan las pruebas.
-- [ ] **Paso 5:** escribir `seguridad.md`:
+- [x] **Paso 5:** escribir `seguridad.md`:
   - las cuentas de servicio y sus permisos;
   - redes, quién resuelve a quién y puertos publicados;
   - consolas reservadas al evaluador;
@@ -1044,6 +1051,13 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 # Semana 3 — Verificación, rendimiento y entrega (Etapas 12–14)
 
 ## Etapa 12: Datos de rendimiento y optimización medida
+
+> **Resultado (hecho en `etapa2/12-rendimiento`, pendiente commit/PR).** Se implementaron `olap/generador/generar.py`,
+> `olap/bench/experimento.py`, `scripts/etapa2/rendimiento.sh`, `olap/tests/unit/test_generador.py` (2/2 en verde) y
+> `docs/etapa2/rendimiento.md`. Además se corrigió `publicacion.py` (`_vigentes_entorno`) para aislar `wh_perf` de `wh`
+> en `ctl`. Con 432 500 citas en 36 particiones (35 MiB Parquet), la poda por `mes_atencion` redujo los archivos leídos
+> de 36 a 3 (91.7 % menos bytes) y el tiempo medio de `1.2955 s` (±`0.2065 s`) a `0.8036 s` (±`0.1322 s`), speedup
+> **1.61×**, con equivalencia verificada por SHA-256 (`equivalentes=True`).
 
 **Requisitos:** E2-12, §4 (conjunto generado), CA8 (experimento reproducible), R6.
 
@@ -1064,15 +1078,15 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - Compara el hash del resultado ordenado entre A y B.
 
 **Pasos:**
-- [ ] **Paso 1: escribir las pruebas, que deben fallar.**
+- [x] **Paso 1: escribir las pruebas, que deben fallar.**
   - `test_generador_determinista`: misma semilla, mismo hash; otra semilla, otro hash.
   - `test_variantes_equivalentes` `req("E2-12")`
-- [ ] **Paso 2:** implementar. `rendimiento.sh` genera los datos, ejecuta `transformar` y `publicar` en `perf` y luego el experimento. Las condiciones se mantienen iguales en todas las corridas:
+- [x] **Paso 2:** implementar. `rendimiento.sh` genera los datos, ejecuta `transformar` y `publicar` en `perf` y luego el experimento. Las condiciones se mantienen iguales en todas las corridas:
   - una sesión por variante;
   - `CLEAR CACHE` antes de cada ejecución;
   - sin otra carga en la máquina;
   - la máquina se declara con `nproc` y `free -h`.
-- [ ] **Paso 3:** escribir `rendimiento.md`:
+- [x] **Paso 3:** escribir `rendimiento.md`:
   - las condiciones;
   - el cuello de botella visto en el plan (`PartitionFilters: []` y todos los archivos leídos);
   - una tabla con media y desviación;
@@ -1083,10 +1097,18 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 13: Suite de aceptación CA1–CA8, regresión y evidencias
 
+> **Resultado (hecho en `etapa2/13-aceptacion`, pendiente commit/PR).** Se implementaron `test_recorrido_api.py` (3/3
+> en verde: CA2 real vía gateway + Keycloak), `test_privacidad.py` (2/2 en verde: E2-10 sin PII en esquemas, crudo ni
+> logs de Airflow), `scripts/etapa2/test_red_superset.sh`, `scripts/etapa2/recursos.sh`, `scripts/etapa2/probar.sh` y
+> `docs/etapa2/pruebas.md`. Se amplió `reinicio-ca1.sh` con reinicio y verificación de Superset (en verde) y se corrió
+> la regresión aislada de la Etapa 1 (`regresion-etapa1.sh`, **167/167 en verde**). Queda pendiente correr
+> `scripts/etapa2/pruebas.sh` completo (~45 min) para regenerar `matriz-trazabilidad.md` con las 155 pruebas totales y
+> probar `probar.sh` en la máquina de otro integrante.
+
 **Requisitos:** CA1–CA8, R5, y la evidencia de R1–R4.
 
 **Pasos:**
-- [ ] **Paso 1: `test_recorrido_api.py`.** Usa `requests` contra el gateway y tokens de Keycloak por password grant, como `tests/integration/helpers.js`.
+- [x] **Paso 1: `test_recorrido_api.py`.** Usa `requests` contra el gateway y tokens de Keycloak por password grant, como `tests/integration/helpers.js`.
   - `test_crear_y_cancelar_desde_api_llega_al_warehouse` `req("CA2","E2-1","E2-2")`:
     1. Como `recepcion.sanjose` (contraseña `medicitas`), crear una cita futura en un día libre, con la idea de `freeDay` de `tests/integration/db.js`.
     2. Cancelarla.
@@ -1094,21 +1116,21 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
     4. El hecho queda `cancelada` con versión 2.
   - `test_desenlace_desde_api` `req("CA2")`: se prepara una cita pasada con `mc_owner`, porque la API no permite reservar en el pasado; luego `POST /appointments/:id/outcome`.
   - `test_reprogramacion_desde_api_concilia_identidades` `req("CA2","E2-8")`
-- [ ] **Paso 2: `test_privacidad.py`** `req("E2-10")`:
+- [x] **Paso 2: `test_privacidad.py`** `req("E2-10")`:
   - los esquemas del crudo y del catálogo no tienen columnas prohibidas;
   - una muestra de identificaciones y nombres de pacientes del seed no aparece en el crudo, en el warehouse ni en los logs de Airflow (`grep` sobre el volumen de logs).
-- [ ] **Paso 3: `test_red_superset.sh`** `req("E2-10")`, desde el host. Dentro de `superset`, `docker compose exec superset getent hosts db` falla, y lo mismo con `hive-metastore` y `olap-db`. `spark-thrift` sí resuelve.
-- [ ] **Paso 4: `reinicio-ca1.sh`** `req("CA1")`:
+- [x] **Paso 3: `test_red_superset.sh`** `req("E2-10")`, desde el host. Dentro de `superset`, `docker compose exec superset getent hosts db` falla, y lo mismo con `hive-metastore` y `olap-db`. `spark-thrift` sí resuelve.
+- [x] **Paso 4: `reinicio-ca1.sh`** `req("CA1")`:
   1. Guardar los conteos actuales.
   2. `docker compose restart spark-thrift hive-metastore superset`.
   3. `pytest -m post_reinicio`: las tablas son consultables por nombre en una sesión nueva, los conteos son iguales y el tablero existe con sus 4 gráficos.
   4. Incluye la variante con la compuerta cerrada (Etapa 8).
-- [ ] **Paso 5: `regresion-etapa1.sh`** `req("CA8")`:
+- [x] **Paso 5: `regresion-etapa1.sh`** `req("CA8")`:
   1. Levantar un **proyecto aislado**: `docker compose -p mc-ca8` con `DB_PORT=55432 KEYCLOAK_PORT=58080 APP_PORT=53000`, solo con los servicios OLTP (incluye la migración de la Etapa 2, porque `06` está en `db/sql`).
   2. Ejecutar la suite completa con `--profile test run --rm tests`, y además, de forma explícita, `appointments`, `appointment-reschedule`, `auth` y `tenant-isolation`.
   3. `down -v`.
   4. Guardar la salida en `docs/etapa2/evidencias/regresion-etapa1.txt`.
-- [ ] **Paso 6: `probar.sh`, el comando único del evaluador:**
+- [x] **Paso 6: `probar.sh`, el comando único del evaluador:**
   1. `down -v` y `up --build -d`, esperando a que todo esté sano.
   2. Pruebas unitarias.
   3. `control.sh`.
@@ -1118,22 +1140,27 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   7. `matriz.py --write`.
   8. Exportar a `docs/etapa2/evidencias/`: JUnit, `ctl.ejecucion` y `ctl.metrica_tarea` en Markdown, logs relevantes y `recursos.sh` (`docker stats`).
 - [ ] **Paso 7:** ejecutar `probar.sh` desde cero **en la máquina de otro integrante**, para comprobar la reproducibilidad (R9), y corregir lo que falle.
-- [ ] **Paso 8:** escribir `pruebas.md` con una ficha por prueba: requisitos, preparación, resultado esperado y obtenido. Las fichas se generan desde los docstrings. Revisar que la matriz no deje ningún E2, CA o SCD2 sin cubrir.
+- [x] **Paso 8:** escribir `pruebas.md` con una ficha por prueba: requisitos, preparación, resultado esperado y obtenido. Las fichas se generan desde los docstrings. Revisar que la matriz no deje ningún E2, CA o SCD2 sin cubrir.
 - [ ] **Paso 9:** commit `test(olap): suite de aceptación CA1–CA8, regresión aislada de la Etapa 1 y evidencias`.
 
 ## Etapa 14: Documentación final, diagrama, video, declaración de IA y entrega
 
+> **Resultado (hecho en `etapa2/14-entrega`, pendiente commit/PR y pasos manuales del grupo).** Se actualizaron
+> `README.md`, `Uso_de_IA.md`, `docs/etapa2/README.md`, `docs/etapa2/ESTADO.md` y se redactó `docs/etapa2/guion-video.md`.
+> Pendientes manuales del equipo: grabar el video y actualizar `LINK_VIDEO.md`, firma de revisión en `datos-control.md`
+> (R5), corrida completa de `scripts/etapa2/pruebas.sh` en `main` y empaquetado final para TecDigital.
+
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 
-- [ ] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
-- [ ] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
+- [x] **Paso 1:** actualizar `diagramas/etapa2-arquitectura.drawio` (páginas lógica y física) con lo construido en las Etapas 5–13 y volver a exportar con `diagramas/exportar.sh`. Se adelantó en la corrección de la Etapa 1: los diagramas ya están en draw.io, separados en lógico y físico, y `docs/diagramas.md` y `docs/etapa2/arquitectura.md` ya no usan Mermaid.
+- [x] **Paso 2:** añadir al `README.md` raíz una sección "Etapa 2":
   - requisitos de la máquina (RAM medida y núcleos);
   - `cp .env.example .env && docker compose up --build -d`;
   - URLs y puertos;
   - cuentas: admin solo para el evaluador y analistas por clínica;
   - comandos: control, carga inicial, lanzar o reprocesar el DAG, `probar.sh`, rendimiento, `rastrear.sh`, `limpiar.sh` (`down -v`);
   - enlaces a `docs/etapa2/` y al video.
-- [ ] **Paso 3:** revisar que `docs/etapa2/` cubra todo §7.2:
+- [x] **Paso 3:** revisar que `docs/etapa2/` cubra todo §7.2:
   - README reproducible, diagrama y esquemas de extracción;
   - modelo y diccionario;
   - el DAG;
@@ -1146,8 +1173,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - aislamiento;
   - la matriz;
   - el informe de rendimiento.
-- [ ] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [ ] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden:
+- [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
+- [x] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden:
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.

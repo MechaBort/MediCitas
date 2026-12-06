@@ -1,0 +1,82 @@
+dashboard_title: Operación ETL y calidad (solo Admin)
+description: Tablero operativo reservado al rol Admin bajo DASHBOARD_RBAC. Muestra cuarentena por motivo y estado de publicación.
+css: ''
+slug: operacion-etl
+certified_by: MediCitas OLAP
+certification_details: Reservado al evaluador y administración del ETL (E2-10).
+published: true
+uuid: 44444444-4444-4444-8444-444444444402
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    children:
+    - GRID_ID
+    id: ROOT_ID
+    type: ROOT
+  GRID_ID:
+    children:
+    - ROW-OP-1
+    - ROW-OP-2
+    id: GRID_ID
+    parents:
+    - ROOT_ID
+    type: GRID
+  HEADER_ID:
+    id: HEADER_ID
+    meta:
+      text: Operación ETL y calidad (solo Admin)
+    type: HEADER
+  ROW-OP-1:
+    children:
+    - CHART-OP-CARGA
+    id: ROW-OP-1
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-OP-CARGA:
+    children: []
+    id: CHART-OP-CARGA
+    meta:
+      chartId: 7
+      height: 36
+      sliceName: Última carga por clínica
+      uuid: 33333333-3333-4333-8333-333333333307
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-OP-1
+    type: CHART
+  ROW-OP-2:
+    children:
+    - CHART-OP-CALIDAD
+    id: ROW-OP-2
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-OP-CALIDAD:
+    children: []
+    id: CHART-OP-CALIDAD
+    meta:
+      chartId: 6
+      height: 50
+      sliceName: Cuarentena por motivo
+      uuid: 33333333-3333-4333-8333-333333333306
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-OP-2
+    type: CHART
+metadata:
+  color_scheme: ''
+  refresh_frequency: 0
+  cross_filters_enabled: false
+  native_filter_configuration: []
+version: 1.0.0

@@ -38,6 +38,8 @@ RUN pip install --no-cache-dir \
 COPY --chown=airflow:root olap/pyproject.toml /opt/medicitas/olap/pyproject.toml
 COPY --chown=airflow:root olap/medicitas_olap /opt/medicitas/olap/medicitas_olap
 RUN pip install --no-cache-dir --no-deps "medicitas-olap @ file:///opt/medicitas/olap"
+COPY --chown=airflow:root olap/generador /opt/medicitas/olap/generador
+COPY --chown=airflow:root olap/bench /opt/medicitas/olap/bench
 COPY --chown=airflow:root olap/dags/ /opt/airflow/dags/
 
 # Imagen de pruebas (servicio olap-tests, perfil "test"): la misma pila más pytest y las pruebas del proyecto.
