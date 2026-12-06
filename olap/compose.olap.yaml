@@ -33,6 +33,10 @@ x-airflow-entorno: &airflow-entorno
   MEDICITAS_OLTP_DSN: postgresql://mc_olap_extract:${DB_OLAP_EXTRACT_PASSWORD:?Falta DB_OLAP_EXTRACT_PASSWORD en .env}@db:5432/medicitas
   # Fallas simuladas del DAG (parámetro falla_simulada): apagadas salvo MEDICITAS_PERMITIR_FALLAS=1 al levantar.
   MEDICITAS_PERMITIR_FALLAS: ${MEDICITAS_PERMITIR_FALLAS:-0}
+  # Invalidación explícita de caché de Superset al cerrar y abrir la compuerta de publicación (Etapas 8 y 11).
+  SUPERSET_URL: http://superset:8088
+  SUPERSET_ETL_USUARIO: svc_etl
+  SUPERSET_ETL_PASSWORD: ${SUPERSET_SVC_ETL_PASSWORD:?Falta SUPERSET_SVC_ETL_PASSWORD en .env}
 
 x-airflow-comun: &airflow-comun
   build:
@@ -309,6 +313,14 @@ services:
       <<: *superset-entorno
       SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:?Falta SUPERSET_ADMIN_USER en .env}
       SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Falta SUPERSET_ADMIN_PASSWORD en .env}
+      SUPERSET_CLINICA_PASSWORD: ${SUPERSET_CLINICA_PASSWORD:?Falta SUPERSET_CLINICA_PASSWORD en .env}
+      SUPERSET_SVC_ETL_PASSWORD: ${SUPERSET_SVC_ETL_PASSWORD:?Falta SUPERSET_SVC_ETL_PASSWORD en .env}
+    depends_on:
+      <<: *superset-depende
+      spark-thrift:
+        condition: service_healthy
+      olap-init:
+        condition: service_completed_successfully
     restart: "no"
 
   superset:
@@ -357,6 +369,13 @@ services:
       AIRFLOW_FALLAS_PERMITIDAS: ${MEDICITAS_PERMITIR_FALLAS:-0}
       AIRFLOW_USUARIO: ${AIRFLOW_ADMIN_USER:?Falta AIRFLOW_ADMIN_USER en .env}
       AIRFLOW_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?Falta AIRFLOW_ADMIN_PASSWORD en .env}
+      # Pruebas de aislamiento, RLS, caché y tablero en Superset (Etapa 11).
+      SUPERSET_URL: http://superset:8088
+      SUPERSET_ADMIN_USER: ${SUPERSET_ADMIN_USER:?Falta SUPERSET_ADMIN_USER en .env}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:?Falta SUPERSET_ADMIN_PASSWORD en .env}
+      SUPERSET_CLINICA_PASSWORD: ${SUPERSET_CLINICA_PASSWORD:?Falta SUPERSET_CLINICA_PASSWORD en .env}
+      SUPERSET_ETL_USUARIO: svc_etl
+      SUPERSET_ETL_PASSWORD: ${SUPERSET_SVC_ETL_PASSWORD:?Falta SUPERSET_SVC_ETL_PASSWORD en .env}
     volumes:
       - olap-data:/data/medicitas
       - ./db/sql:/opt/medicitas/sql:ro

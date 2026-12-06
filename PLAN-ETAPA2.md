@@ -22,11 +22,11 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 10 terminadas e integradas en `main` (PR #1, #3,
-> #4, #5, #6, #9, #10, #11, #12, #13 y #14). De la Etapa 10 falta la revisión de los esperados por un segundo
-> integrante (R5). Siguiente: Etapa 11 (responsable: Fabricio). Antes de continuar, leer
-> [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las desviaciones respecto a este
-> plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y `ESTADO.md` no coincidan sobre algo
-> ya hecho, manda `ESTADO.md` (y el código).
+> #4, #5, #6, #9, #10, #11, #12, #13 y #14) y Etapa 11 completada en `etapa2/11-superset` (pendiente commit/PR). De la
+> Etapa 10 falta la revisión de los esperados por un segundo integrante (R5). Siguiente: Etapa 12 (responsable: Emmanuel).
+> Antes de continuar, leer [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md): tiene lo construido de verdad, las
+> desviaciones respecto a este plan, los pendientes heredados y las convenciones del equipo. Cuando este plan y
+> `ESTADO.md` no coincidan sobre algo ya hecho, manda `ESTADO.md` (y el código).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
 
@@ -968,6 +968,14 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 
 ## Etapa 11: Superset (dashboard, caché, roles y RLS automatizados)
 
+> **Resultado (hecho en `etapa2/11-superset`, pendiente commit/PR).** Assets YAML versionados en `olap/superset/assets/`
+> (Spark SQL, `v_citas`, `v_ultima_carga`, `v_calidad`, 7 gráficos y 2 tableros: `indicadores-citas` y `operacion-etl`),
+> `olap/superset/clinicas.yaml` (seed + `CTRL-A/B/C`) y `olap/superset/bootstrap_seguridad.py`. Se unificó
+> `DATA_CACHE_CONFIG = {**CACHE_CONFIG}` en `superset_config.py` porque en Superset 6.1 `/api/v1/cachekey/invalidate`
+> borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`. 10/10 pruebas de integración
+> nuevas en verde (`test_superset_aislamiento.py` y `test_superset_dashboard.py`), incluyendo `superset_cache.invalidar()`
+> con `svc_etl`. Pendiente opcional: capturas de apoyo visual en `docs/etapa2/evidencias/superset/`.
+
 **Requisitos:** E2-9 (dashboard), E2-10, E2-11 (automatización), CA6 (visual), CA7, R4, R5.
 
 **Archivos:**
@@ -1005,8 +1013,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 - **`init.sh`:** `db upgrade` → admin (si no existe) → `superset init` → zip e `import-dashboards` (sobrescribe) → `bootstrap_seguridad.py`.
 
 **Pasos:**
-- [ ] **Paso 1:** construir el tablero una vez en la UI con los datos de control. Exportarlo, descomprimirlo en `assets/` y revisar que no quede ninguna contraseña.
-- [ ] **Paso 2: escribir las pruebas, que deben fallar.** Usan la API REST de Superset con la sesión de cada cuenta.
+- [x] **Paso 1:** construir el tablero una vez en la UI con los datos de control. Exportarlo, descomprimirlo en `assets/` y revisar que no quede ninguna contraseña.
+- [x] **Paso 2: escribir las pruebas, que deben fallar.** Usan la API REST de Superset con la sesión de cada cuenta.
   - `test_clinica_ve_solo_sus_filas` `req("CA7","E2-10")`
   - `test_parametros_manipulados_no_filtran_otra_clinica` `req("CA7")`. Prueba cada uno de estos casos:
     - filtro ad hoc `clinica_codigo = 'CR-CA-001'`;
@@ -1026,9 +1034,9 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - `test_dashboard_refleja_lote_sin_cache_obsoleta` `req("CA6","E2-9")`: el valor cambia **sin** `force` tras cancelar una cita y ejecutar el DAG, y la última actualización avanza.
   - `test_compuerta_cerrada_superset_error_no_cacheado` `req("E2-8","E2-9")` (Review Focus 4)
   - `test_cuatro_graficos_coinciden_con_control` `req("CA6")`
-- [ ] **Paso 3:** implementar. Ejecutar `down -v && up --build -d`, luego `control.sh` y las pruebas: deben dar **PASS**.
+- [x] **Paso 3:** implementar. Ejecutar `down -v && up --build -d`, luego `control.sh` y las pruebas: deben dar **PASS**.
 - [ ] **Paso 4: inspección visual.** Capturas por cuenta en `docs/etapa2/evidencias/superset/`. Son apoyo y no reemplazan las pruebas.
-- [ ] **Paso 5:** escribir `seguridad.md`:
+- [x] **Paso 5:** escribir `seguridad.md`:
   - las cuentas de servicio y sus permisos;
   - redes, quién resuelve a quién y puertos publicados;
   - consolas reservadas al evaluador;

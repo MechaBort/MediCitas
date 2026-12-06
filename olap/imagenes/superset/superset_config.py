@@ -32,15 +32,13 @@ _TIMEOUT_CACHE = int(os.environ.get("SUPERSET_CACHE_TIMEOUT", "86400"))
 CACHE_CONFIG = {
     "CACHE_TYPE": "RedisCache",
     "CACHE_DEFAULT_TIMEOUT": _TIMEOUT_CACHE,
-    "CACHE_KEY_PREFIX": "superset_meta_",
+    "CACHE_KEY_PREFIX": "superset_",
     "CACHE_REDIS_URL": f"{_REDIS_URL}/0",
 }
-DATA_CACHE_CONFIG = {
-    "CACHE_TYPE": "RedisCache",
-    "CACHE_DEFAULT_TIMEOUT": _TIMEOUT_CACHE,
-    "CACHE_KEY_PREFIX": "superset_datos_",
-    "CACHE_REDIS_URL": f"{_REDIS_URL}/1",
-}
+# En Superset 6.1, POST /api/v1/cachekey/invalidate borra claves mediante cache_manager.cache.delete_many(),
+# mientras que /api/v1/chart/data escribe en cache_manager.data_cache. Compartir DB y prefijo garantiza que
+# la invalidación explícita tras cada publicación borre realmente los resultados cacheados de los gráficos.
+DATA_CACHE_CONFIG = {**CACHE_CONFIG}
 FILTER_STATE_CACHE_CONFIG = {**CACHE_CONFIG, "CACHE_KEY_PREFIX": "superset_filtros_", "CACHE_REDIS_URL": f"{_REDIS_URL}/2"}
 EXPLORE_FORM_DATA_CACHE_CONFIG = {**CACHE_CONFIG, "CACHE_KEY_PREFIX": "superset_explorar_", "CACHE_REDIS_URL": f"{_REDIS_URL}/3"}
 

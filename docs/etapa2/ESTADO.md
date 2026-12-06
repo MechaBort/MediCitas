@@ -4,7 +4,7 @@ Este documento es el punto de partida para quien retome el trabajo, sea una pers
 hecho de verdad, en qué se apartó lo construido del plan, qué quedó pendiente y cómo trabaja el equipo. Se actualiza al
 cerrar cada etapa (regla 7 del protocolo de `PLAN-ETAPA2.md`).
 
-**Última actualización:** 2026-12-05, al integrar las Etapas 7 a 10 (PR #11 a #14) y preparar el traspaso a la Etapa 11.
+**Última actualización:** 2026-12-06, al completar la Etapa 11 (Superset: tablero, caché, roles y RLS automatizados) en la rama `etapa2/11-superset`.
 
 ## Si eres un asistente de IA, empieza aquí
 
@@ -48,10 +48,17 @@ y `docs/etapa2/ESTADO.md`"*.
 | 8 | Publicación recuperable con compuerta | Sebastián | Hecha | #12 |
 | 9 | DAG de Airflow | Sebastián (era de Emmanuel) | Hecha | #13 |
 | 10 | Indicadores y conjunto de control | Sebastián (era de Emmanuel) | Hecha (falta la revisión R5 de los esperados) | #14 |
-| 11 | Superset | Fabricio | **Siguiente** | |
-| 12 | Rendimiento | Emmanuel | Pendiente | |
+| 11 | Superset | Fabricio | Hecha (en `etapa2/11-superset`, pendiente PR) | |
+| 12 | Rendimiento | Emmanuel | **Siguiente** | |
 | 13 | Suite de aceptación | Fabricio | Pendiente | |
 | 14 | Documentación, video y entrega | Todos | Pendiente | |
+
+**Verificación al cerrar la Etapa 11:**
+- **Arranque automatizado:** `docker compose up --build -d` levanta toda la pila; `superset-init` importa `olap/superset/assets/` (conexión Spark SQL, 3 datasets `bi`, 7 gráficos y 2 tableros) y ejecuta `bootstrap_seguridad.py` (6 clínicas con RLS Regular, RLS Base `1 = 0`, RBAC y `svc_etl`) de forma idempotente.
+- **Conjunto de control:** `scripts/etapa2/control.sh` en verde (26 citas de control en `bi.v_citas`, invalidando la caché de Superset en cada publicación del DAG).
+- **Pruebas pytest de la Etapa 11:** 10/10 pasan en 3 min 21 s (`test_superset_aislamiento.py` 6/6 y `test_superset_dashboard.py` 4/4, incluyendo conciliación contra `esperados.yaml` con cuentas restringidas, invalidación con `svc_etl`, compuerta cerrada sin cachear errores y actualización sin `force` tras cancelar una cita y correr el DAG).
+- **No hizo falta** la regresión de la Etapa 1, porque no se tocó el OLTP.
+- **Nota sobre `junit-olap.xml` y `matriz-trazabilidad.md`:** la última corrida de `pruebas.sh` ejecutó solo los 2 módulos nuevos de Superset (10 pruebas); conviene correr `scripts/etapa2/pruebas.sh` completo antes de cerrar la entrega (Etapa 13) para regenerar la matriz completa con las 148 pruebas.
 
 **Verificación al cerrar la Etapa 10:**
 - **Conjunto de control:** `COMPOSE_PROJECT_NAME=mc-ind scripts/etapa2/control.sh`, en verde: las cuatro fases con el
@@ -277,13 +284,16 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Esperados revisados por un segundo integrante (R5) | **Pendiente:** la tabla para firmarla está al final de `datos-control.md` | La etapa se hizo sin el resto del equipo; además se cruzó la tabla de citas con `esperados.yaml` con un script aparte |
 | `ejecutar-dag.sh` solo despausa y dispara (Etapa 9) | Si el DAG estaba pausado, espera la corrida programada que crea el despausado; `--activar` solo despausa y espera (Etapa 10) | Esa corrida, incremental desde el punto de control 0, hacía la carga completa antes que la `inicial` pedida, y esta se rechazaba |
 | `MEDICITAS_PERMITIR_FALLAS=1` en Airflow | Llega desde la variable del mismo nombre al levantar; por defecto 0 | La demostración de fallas no queda encendida en la pila normal |
+| `DATA_CACHE_CONFIG` en Redis DB `/1` y prefijo `superset_datos_` (Etapa 1) | Comparte DB `/0` y prefijo `superset_` con `CACHE_CONFIG` (Etapa 11) | En Superset 6.1, `POST /api/v1/cachekey/invalidate` borra en `cache_manager.cache` mientras `chart/data` escribe en `cache_manager.data_cache`; si divergen, la invalidación no borra los datos cacheados |
+| `clinicas.yaml` solo con las 3 clínicas del seed | Incluye también `CTRL-A`, `CTRL-B` y `CTRL-C` (`analista.ctrl_*`) | Permite verificar CA6 y CA7 sobre el conjunto de control con cuentas restringidas de clínica |
+| `ETL_Cache` solo con `can_invalidate` | Incluye `can_read` en `SecurityRestApi` y `Dataset`, y `datasource_access` en los 3 datasets de `bi` | `GET /api/v1/dataset/` solo lista datasets visibles; RLS Base `1 = 0` y ausencia de `can_explore_json` impiden leer filas |
 
 ## Pendientes heredados (no hechos en su etapa)
 
 | Pendiente | Dónde se resuelve |
 |---|---|
 | Acelerar la suite: cada `aplicar` en Spark local tarda ~8–9 s por la latencia de cada job (hasta ~90 s en una máquina lenta), y las unitarias de las Etapas 6 y 7 suman muchos minutos | Futuro (optimización; no bloquea) |
-| Probar `superset_cache.invalidar()` contra un Superset real, con el usuario `svc_etl` | Etapa 11 |
+| Capturas visuales de Superset en `docs/etapa2/evidencias/superset/` (apoyo visual de la Etapa 11) | Antes de la entrega (Etapa 14) |
 | Revisión independiente de los esperados del conjunto de control (R5): un integrante que no los calculó rehace las cuentas de la sección 4 de `datos-control.md` desde la tabla de la sección 3 y firma al final | Cualquier integrante, antes de la Etapa 13 (la suite de aceptación usa esos esperados) |
 
 ## Problemas conocidos y cómo se resolvieron
@@ -352,42 +362,24 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
   - **Archivos protegidos:** no tocar `k8s/` ni `db/init/00-init.sh`.
   - **Versiones:** fijadas por tag exacto.
 
-## Próximo paso: Etapa 11 (Superset)
+## Próximo paso: Etapa 12 (Datos de rendimiento y optimización medida)
 
 Está detallada en `PLAN-ETAPA2.md`. Lo que conviene saber antes de empezar:
 
-- **Qué produce:** el tablero `indicadores-citas` (y `operacion-etl` para Admin) exportado en `olap/superset/assets/`,
-  `bootstrap_seguridad.py` con roles por clínica y RLS, `superset_config.py` con la caché en Redis y `init.sh`.
-- **Lo que ya sirve:** las métricas guardadas copian las fórmulas de `olap/medicitas_olap/sql/indicadores/`, y el
-  conjunto de control (`scripts/etapa2/control.sh`) da números conocidos para revisar el tablero a ojo. `bi.v_citas`,
-  `bi.v_ultima_carga` y `bi.v_calidad` ya tienen `clinica_codigo` para la RLS.
-- **Lo que ya existe de Superset (Etapa 1):** los servicios `superset`, `superset-init`, `superset-db` y
-  `superset-cache` en `olap/compose.olap.yaml`, y la imagen `olap/imagenes/superset/` con un `superset_config.py` y un
-  `init.sh` mínimos. La Etapa 11 los amplía; `olap/superset/` (assets, `clinicas.yaml` y `bootstrap_seguridad.py`)
-  todavía no existe.
-- **Pendiente heredado:** probar `superset_cache.invalidar()` contra un Superset real, con `svc_etl`.
-- **Nombre de la rama:** `etapa2/11-superset`. La responsabilidad es de Fabricio.
-
-**Cómo preparar la pila para empezar** (los datos de control sirven para armar y revisar el tablero):
-
-```bash
-git switch main && git pull --ff-only
-scripts/etapa2/limpiar.sh                          # solo si la pila viene de antes de la Etapa 8: borra TODO (también el OLTP, que se recrea al levantar)
-docker compose up --build -d                       # con MEDICITAS_PERMITIR_FALLAS=1 delante si se quiere probar la falla del DAG
-scripts/etapa2/control.sh                          # ~15 min: carga el seed y las clínicas CTRL-* con el DAG real
-scripts/etapa2/rastrear.sh CTRL-A 900101           # comprobación rápida de que hay datos en bi.v_citas
-scripts/etapa2/pruebas.sh                          # ~45 min con Airflow: 138 pasan y 1 se salta (la de reinicio)
-```
-
-Sin `MEDICITAS_PERMITIR_FALLAS=1`, la prueba de la falla simulada del DAG también se salta: 137 pasan y 2 se saltan.
-Los valores que el tablero debe mostrar para las clínicas de control están en `olap/datos/control/esperados.yaml`.
-
+- **Qué produce:** `olap/generador/generar.py` (con semilla, inyecta lotes `modo="perf"` en `--entorno perf` → `wh_perf`),
+  `olap/bench/experimento.py` (variante A sin poda vs variante B con poda por `mes_atencion`, 5 repeticiones + 1
+  calentamiento, CSV + `EXPLAIN FORMATTED` + equivalencia de hashes), `scripts/etapa2/rendimiento.sh`,
+  `olap/tests/unit/test_generador.py`, `docs/etapa2/rendimiento.md` y evidencias en `docs/etapa2/evidencias/rendimiento/`.
+- **Lo que ya sirve:** el entorno `perf` (`wh_perf` y `bi_perf`, con `/data/medicitas/perf/{raw,staging}`) ya existe en
+  `config.ENTORNOS["perf"]` y `catalogo.crear()`, y `inyeccion.inyectar_lote(..., modo="perf")` ya separa los lotes
+  `perf` de los de `principal`.
+- **Nombre de la rama:** `etapa2/12-rendimiento`. La responsabilidad es de Emmanuel.
 
 ## Prompt sugerido para empezar con una IA
 
 > Estoy en el repo MediCitas-OLAP, Etapa 2 del proyecto. Lee `docs/etapa2/ESTADO.md` completo y después
-> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 11). Sigue exactamente el protocolo: crea
-> la rama `etapa2/11-superset` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
-> `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el bloque *Resultado* del plan,
-> y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas commits ni pushes. Escribe
-> siempre en español.
+> `PLAN-ETAPA2.md` (protocolo, decisiones, restricciones globales y la Etapa 12). Sigue exactamente el protocolo: crea
+> la rama `etapa2/12-rendimiento` desde `main` actualizado, escribe primero las pruebas y velas fallar, implementa, corre
+> `scripts/etapa2/rendimiento.sh` y `scripts/etapa2/pruebas.sh`, actualiza la documentación de la etapa, `ESTADO.md` y el
+> bloque *Resultado* del plan, y al terminar detente con el cierre de cinco partes y el mensaje de commit. No hagas
+> commits ni pushes. Escribe siempre en español.

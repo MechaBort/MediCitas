@@ -1,0 +1,197 @@
+table_name: v_citas
+main_dttm_col: fecha_atencion
+description: Vista analítica de citas (bi.v_citas) con dimensiones y banderas de estado.
+default_endpoint: null
+offset: 0
+cache_timeout: 86400
+schema: bi
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+uuid: 22222222-2222-4222-8222-222222222201
+metrics:
+- metric_name: count
+  verbose_name: Conteo de registros
+  metric_type: count
+  expression: COUNT(*)
+  description: Conteo base de filas.
+  d3format: ',d'
+- metric_name: citas
+  verbose_name: Cantidad de citas
+  metric_type: count
+  expression: COUNT(*)
+  description: 'Indicador a): cantidad de citas por estado y periodo.'
+  d3format: ',d'
+- metric_name: tasa_ausentismo
+  verbose_name: Tasa de ausentismo (%)
+  metric_type: null
+  expression: SUM(es_ausente) / NULLIF(SUM(es_atendida) + SUM(es_ausente), 0)
+  description: 'Indicador b): ausentes / (atendidas + ausentes). Denominador nulo devuelve NULL (sin datos).'
+  d3format: '.1%'
+- metric_name: tasa_cancelacion
+  verbose_name: Tasa de cancelación (%)
+  metric_type: null
+  expression: SUM(es_cancelada) / NULLIF(SUM(es_reservada) + SUM(es_atendida) + SUM(es_ausente) + SUM(es_cancelada), 0)
+  description: 'Indicador c): canceladas / (reservadas + atendidas + ausentes + canceladas), excluyendo reprogramadas.'
+  d3format: '.1%'
+- metric_name: anticipacion_promedio_horas
+  verbose_name: Anticipación promedio (horas)
+  metric_type: null
+  expression: AVG(CASE WHEN es_reprogramada = 0 THEN anticipacion_horas END)
+  description: 'Indicador d): promedio de horas entre creación y atención programada sobre citas no reprogramadas.'
+  d3format: ',.1f'
+columns:
+- column_name: clinica_codigo
+  verbose_name: Código de clínica
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: clinica_nombre
+  verbose_name: Clínica
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: cita_id
+  verbose_name: ID de cita
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  groupby: true
+  filterable: true
+- column_name: mes_atencion
+  verbose_name: Mes de atención
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: fecha_atencion
+  verbose_name: Fecha de atención
+  is_dttm: true
+  is_active: true
+  type: DATE
+  groupby: true
+  filterable: true
+- column_name: atencion_inicio_local
+  verbose_name: Inicio local de atención
+  is_dttm: true
+  is_active: true
+  type: TIMESTAMP
+  groupby: true
+  filterable: true
+- column_name: fecha_creacion
+  verbose_name: Fecha de creación
+  is_dttm: true
+  is_active: true
+  type: DATE
+  groupby: true
+  filterable: true
+- column_name: estado
+  verbose_name: Estado
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: es_reservada
+  verbose_name: Es reservada
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: false
+  filterable: false
+- column_name: es_atendida
+  verbose_name: Es atendida
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: false
+  filterable: false
+- column_name: es_ausente
+  verbose_name: Es ausente
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: false
+  filterable: false
+- column_name: es_cancelada
+  verbose_name: Es cancelada
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: false
+  filterable: false
+- column_name: es_reprogramada
+  verbose_name: Es reprogramada
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: false
+  filterable: false
+- column_name: es_originada_por_reprogramacion
+  verbose_name: Originada por reprogramación
+  is_dttm: false
+  is_active: true
+  type: INT
+  groupby: true
+  filterable: true
+- column_name: anticipacion_horas
+  verbose_name: Anticipación (horas)
+  is_dttm: false
+  is_active: true
+  type: DOUBLE
+  groupby: false
+  filterable: false
+- column_name: profesional_id
+  verbose_name: ID de profesional
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  groupby: true
+  filterable: true
+- column_name: profesional_nombre
+  verbose_name: Profesional
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: especialidades_al_crear
+  verbose_name: Especialidades al crear (SCD2)
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: servicio_id
+  verbose_name: ID de servicio
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  groupby: true
+  filterable: true
+- column_name: servicio_nombre
+  verbose_name: Servicio
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+- column_name: servicio_especialidad
+  verbose_name: Especialidad del servicio
+  is_dttm: false
+  is_active: true
+  type: STRING
+  groupby: true
+  filterable: true
+version: 1.0.0
+database_uuid: 11111111-1111-4111-8111-111111111101
