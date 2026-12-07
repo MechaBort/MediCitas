@@ -46,6 +46,7 @@ PERMISOS_CLINICA_LECTOR = (
     ("can_read", "ExploreFormDataRestApi"),
     ("can_explore_json", "Superset"),
     ("can_dashboard", "Superset"),
+    ("can_time_range", "Api"),  # el filtro de periodo: convierte "mes actual" en fechas; no lee datos
     ("menu_access", "Dashboards"),
     ("can_this_form_get", "UserInfoEditView"),
 )
