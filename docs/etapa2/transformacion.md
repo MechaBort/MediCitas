@@ -2,12 +2,12 @@
 
 > **Estado:** la transformación está completa y la carga inicial real está hecha.
 >
-> **Pendiente de otras etapas:**
+> **Relación con otras etapas:**
 > - Desde la Etapa 8, la publicación tiene compuerta, bitácora y recuperación: ver
 >   [`publicacion-recuperacion.md`](publicacion-recuperacion.md). La transformación deja la publicación en
 >   PREPARANDO y `publicacion.validar_staging` la pasa a PREPARADA.
 > - Desde la Etapa 7, `dim_profesional` es SCD tipo 2: ver [`scd2.md`](scd2.md).
-> - El reproceso por meses llega en la Etapa 9, junto con el DAG.
+> - El reproceso de lotes o de meses se pide con los parámetros del DAG: ver [`dag.md`](dag.md).
 >
 > **Dónde está:**
 > - El código, en `olap/medicitas_olap/transformacion/` (`validacion`, `hechos`, `fusion` y `ejecutar`).

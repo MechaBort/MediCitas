@@ -234,7 +234,11 @@ integración.
   - Permiso de ejecución de los scripts que llegaron de Windows sin él (`probar.sh` no arrancaba en Linux).
   - Reinicio del entorno perf antes de cada experimento de rendimiento, y el experimento repetido en una segunda
     máquina en los dos órdenes (A/B y B/A).
-  - `docs/etapa2/guion-video.md`, diagrama de arquitectura al día y corrida completa de `probar.sh` desde cero.
+  - Guion del video (nota interna, no se entrega), diagrama de arquitectura al día y corrida completa de `probar.sh` desde cero.
+  - Carpeta [`.claude/`](.claude/README.md): guías por tarea (*skills*), un agente revisor y los permisos del asistente.
+    Se escribió al cierre del proyecto, con Claude Code, y recoge el proceso que el equipo ya seguía (`CLAUDE.md` y
+    `docs/etapa2/ESTADO.md`) para que una persona nueva pueda continuarlo. Al probar sus comandos apareció un error de
+    `rastrear.sh`, que se corrigió con su prueba (`test_rastreo.py`).
 
 ## 3. Verificaciones realizadas por el grupo
 

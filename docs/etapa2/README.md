@@ -29,5 +29,4 @@ al final. La columna *Estado* se actualiza al cerrar cada etapa.
 | `rendimiento.md` | Experimento de optimización: condiciones, plan, mediciones y limitaciones | 12 | Listo |
 | `pruebas.md` | Ficha por prueba: requisitos, preparación, esperado y obtenido | 13 | Listo |
 | `matriz-trazabilidad.md` | Matriz requisito–prueba–evidencia, generada desde pytest y las verificaciones en shell de `probar.sh` | 3, 13 | Generada en la última corrida de `probar.sh` |
-| `guion-video.md` | Guion del video de 10 minutos como máximo, en el orden del plan, y práctica para la defensa | 14 | Listo (falta grabar el video) |
 | `evidencias/` | Reportes de pruebas, logs relevantes y resultados de rendimiento | 1–13 | Listo: humo, recursos, regresiones de la Etapa 1, rendimiento, `ctl`, `junit-olap.xml`, resultados por prueba y el registro de cada verificación en shell (`scripts/`). Sin capturas de Superset (opcionales en el plan) |

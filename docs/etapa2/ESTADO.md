@@ -30,9 +30,9 @@ Lee en este orden antes de proponer o escribir nada:
 Si este archivo, el plan y el código no coinciden sobre algo ya construido, manda el código y después este archivo. El
 enunciado oficial es `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo (ignorado por git; pedirlo al equipo si falta).
 
-`CLAUDE.md` se versiona desde la corrección de la documentación de la Etapa 1. `.gitignore` sigue excluyendo
-`AGENTS.md` y `.claude/`: si tu herramienta usa `AGENTS.md`, créalo localmente con una línea: *"Lee primero `CLAUDE.md`
-y `docs/etapa2/ESTADO.md`"*.
+`CLAUDE.md` y `.claude/` se versionan. En `.claude/skills/` están las guías por tarea (levantar, probar, diagnosticar,
+agregar un indicador…); el índice es [`.claude/README.md`](../../.claude/README.md). `.gitignore` excluye `AGENTS.md`: si
+tu herramienta lo usa, créalo localmente con una línea: *"Lee primero `CLAUDE.md` y `docs/etapa2/ESTADO.md`"*.
 
 ## Estado por etapa
 
@@ -81,7 +81,7 @@ rojo:
   crearon en Windows), y `scripts/etapa2/probar.sh` daba `Permission denied`. Ahora son 100755.
 - **`control.sh` fallaba si la corrida programada del DAG** (cada 2 horas) tenía el candado al inyectar un lote: pasó
   en esta revisión. Ahora espera a que termine y reintenta, solo ante `EjecucionSolapada`.
-- **Documentación:** `guion-video.md` (no había llegado en el PR), diagrama de arquitectura (seguía con las Etapas 5–11
+- **Documentación:** diagrama de arquitectura (seguía con las Etapas 5–11
   como pendientes), declaración de IA (decía que la IA nunca hizo commits, y en las Etapas 7–10 los hizo a pedido de
   Sebastián), `LINK_VIDEO.md`, el índice, los bloques del plan y la sección del tablero en `indicadores.md`.
 - **Corrida completa desde cero** (`COMPOSE_PROJECT_NAME=mc-final scripts/etapa2/probar.sh --limpio`, en la máquina de
@@ -106,14 +106,14 @@ rojo:
   [`rendimiento.md`](rendimiento.md); evidencias en `evidencias/rendimiento/maquina2-AB/` y `maquina2-BA/`.
 
 **Pendientes del equipo antes de entregar en TecDigital:**
-1. Grabar el video (10 minutos como máximo) con `docs/etapa2/guion-video.md` y poner el enlace en `LINK_VIDEO.md`.
-2. Practicar la defensa (plan, Etapa 14, paso 6; la lista está al final del guion).
+1. Grabar el video (10 minutos como máximo) y poner el enlace en `LINK_VIDEO.md`.
+2. Practicar la defensa (plan, Etapa 14, paso 6).
 3. Crear el tag `etapa2` y subir el paquete (`git archive`, sin `node_modules`, `.venv`, `.env` ni volúmenes).
 
 **Verificación al cerrar la Etapa 14:**
-- **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2), `docs/etapa2/guion-video.md` (guion ≤ 10 min) y `docs/etapa2/README.md`.
+- **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2) y `docs/etapa2/README.md`.
 - Los pasos 1 (integrar las ramas, PR #16) y 2 (corrida completa) se hicieron en la revisión; los demás siguen
-  arriba, en *Pendientes del equipo*. `guion-video.md` no llegó en el PR: se escribió en la revisión.
+  arriba, en *Pendientes del equipo*. El guion del video es una nota interna y no se versiona.
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
@@ -405,6 +405,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | La corrida programada del DAG (cron `0 */2 * * *`) tomó el candado justo cuando `control.sh` inyectaba un lote, y la inyección falló con `EjecucionSolapada` (revisión de la entrega) | El candado sigue sin esperar, por diseño. `control.sh` espera las corridas en curso y reintenta solo ante ese error |
 | Un script creado en Windows llega a git sin permiso de ejecución (modo 100644) y en Linux da `Permission denied` | Revisar con `git ls-files -s scripts/` que los scripts sean 100755; en Windows, `git update-index --chmod=+x <script>` antes del commit |
 | El experimento de rendimiento midió sobre un tercio de los datos: `wh_perf` conservaba los profesionales de la corrida rápida de `probar.sh` (otros parámetros, mismos ids) y la regla `CLINICA_INCONSISTENTE` mandó a cuarentena 58 061 citas. A y B daban el mismo hash, así que nada avisaba | `rendimiento.sh` reinicia el entorno perf antes de generar (`olap reiniciar --entorno perf --confirmar`); de ctl borra solo los lotes `perf` y las publicaciones de `wh_perf` (`Control.olvidar_entorno`, prueba `test_olvidar_perf_no_toca_el_principal`) |
+| `rastrear.sh` con una cita de número corto (`CR-SJ-001 1`) mostraba decenas de copias de otras: buscaba el texto `"cita_id":1`, que también está en `"cita_id":10`. Con las citas de control, todas de seis dígitos, no se notaba | Comparar el número completo (`rastreo.copias_en_lotes`, pruebas en `test_rastreo.py`) |
 | Un `.env` viejo no tiene las variables nuevas (`SUPERSET_CLINICA_PASSWORD`, `SUPERSET_SVC_ETL_PASSWORD`) y Compose no arranca | Comparar con `.env.example` después de cada `git pull` |
 | `diagramas/exportar.sh` deja las PNG con dueño root (el contenedor de draw.io corre como root) | Devolverles el dueño con el mismo contenedor: `docker run --rm --entrypoint chown -v "$PWD/diagramas/png:/d" rlespinasse/drawio-desktop-headless:v1.79.0 "$(id -u):$(id -g)" /d/<archivo>.png` |
 
