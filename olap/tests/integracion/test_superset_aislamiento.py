@@ -296,3 +296,15 @@ def test_usuario_sin_rol_de_clinica_no_ve_nada(admin, ids_datasets):
             assert resp.json()["result"][0]["data"] == [], f"Usuario sin clínica vio filas en {tabla}"
     finally:
         admin.delete(f"{sa.URL}/api/v1/security/users/{user_id}", timeout=20)
+
+
+@pytest.mark.req("E2-8", "E2-10")
+def test_cuenta_de_clinica_puede_usar_el_filtro_de_periodo():
+    """El filtro de periodo del tablero convierte "mes actual" en fechas con /api/v1/time_range/. Sin ese permiso, la
+    cuenta de clínica ve "Access is Denied" y no puede aplicarlo. La ruta solo acepta la sesión del navegador, así que
+    se comprueba el permiso del rol."""
+    admin = sa.sesion_admin()
+    roles = admin.get(f"{sa.URL}/api/v1/security/roles/", params={"q": "(page_size:100)"}, timeout=30).json()["result"]
+    rol = next(rol["id"] for rol in roles if rol["name"] == "Clinica_Lector")
+    permisos = admin.get(f"{sa.URL}/api/v1/security/roles/{rol}/permissions/", timeout=30).json()["result"]
+    assert ("can_time_range", "Api") in {(p["permission_name"], p["view_menu_name"]) for p in permisos}

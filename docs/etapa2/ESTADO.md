@@ -113,7 +113,7 @@ rojo:
 **Verificación al cerrar la Etapa 14:**
 - **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2) y `docs/etapa2/README.md`.
 - Los pasos 1 (integrar las ramas, PR #16) y 2 (corrida completa) se hicieron en la revisión; los demás siguen
-  arriba, en *Pendientes del equipo*. El guion del video es una nota interna y no se versiona.
+  arriba, en *Pendientes del equipo*. El guion del video está en [`guion-video.md`](guion-video.md).
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
@@ -406,6 +406,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 | Un script creado en Windows llega a git sin permiso de ejecución (modo 100644) y en Linux da `Permission denied` | Revisar con `git ls-files -s scripts/` que los scripts sean 100755; en Windows, `git update-index --chmod=+x <script>` antes del commit |
 | El experimento de rendimiento midió sobre un tercio de los datos: `wh_perf` conservaba los profesionales de la corrida rápida de `probar.sh` (otros parámetros, mismos ids) y la regla `CLINICA_INCONSISTENTE` mandó a cuarentena 58 061 citas. A y B daban el mismo hash, así que nada avisaba | `rendimiento.sh` reinicia el entorno perf antes de generar (`olap reiniciar --entorno perf --confirmar`); de ctl borra solo los lotes `perf` y las publicaciones de `wh_perf` (`Control.olvidar_entorno`, prueba `test_olvidar_perf_no_toca_el_principal`) |
 | `rastrear.sh` con una cita de número corto (`CR-SJ-001 1`) mostraba decenas de copias de otras: buscaba el texto `"cita_id":1`, que también está en `"cita_id":10`. Con las citas de control, todas de seis dígitos, no se notaba | Comparar el número completo (`rastreo.copias_en_lotes`, pruebas en `test_rastreo.py`) |
+| Las cuentas de clínica no podían aplicar el filtro *Periodo de atención*: Superset respondía "Access is Denied" al convertir "mes actual" en fechas | Permiso `can_time_range` sobre `Api` en `PERMISOS_CLINICA_LECTOR` (solo calcula fechas, no lee datos) |
 | Un `.env` viejo no tiene las variables nuevas (`SUPERSET_CLINICA_PASSWORD`, `SUPERSET_SVC_ETL_PASSWORD`) y Compose no arranca | Comparar con `.env.example` después de cada `git pull` |
 | `diagramas/exportar.sh` deja las PNG con dueño root (el contenedor de draw.io corre como root) | Devolverles el dueño con el mismo contenedor: `docker run --rm --entrypoint chown -v "$PWD/diagramas/png:/d" rlespinasse/drawio-desktop-headless:v1.79.0 "$(id -u):$(id -g)" /d/<archivo>.png` |
 
