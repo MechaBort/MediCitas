@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -54,13 +55,18 @@ def _en_lotes(control: Control, clinica_id: int, cita_id: int) -> list[dict[str,
             "SELECT lote_id, modo, ruta, aplicado_en_pub FROM lote WHERE estado = 'LISTO' AND ruta IS NOT NULL "
             "ORDER BY lote_id"
         ).fetchall()
-    marca = f'"cita_id":{cita_id}'
+    return copias_en_lotes(lotes, clinica_id, cita_id)
+
+
+def copias_en_lotes(lotes: list[dict[str, Any]], clinica_id: int, cita_id: int) -> list[dict[str, Any]]:
+    """Las líneas de esos lotes que traen la cita, también las que no son JSON válido."""
+    marca = re.compile(rf'"cita_id":\s*{cita_id}(?!\d)')  # el número completo: la cita 1 no es la 10
     copias = []
     for lote in lotes:
         for archivo in sorted(Path(lote["ruta"], "citas").glob("*.json.gz")):
             with gzip.open(archivo, "rt", encoding="utf-8") as entrada:
                 for linea in entrada:
-                    if marca not in linea.replace(" ", ""):
+                    if not marca.search(linea):
                         continue
                     try:
                         registro = json.loads(linea)

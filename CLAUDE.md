@@ -13,12 +13,13 @@ Proyecto del curso Bases de Datos II (TEC), en dos partes:
   - Keycloak emite los tokens y Redis guarda la caché de disponibilidad (RF7).
   - Una sola base PostgreSQL 18, con un schema por servicio. El tenant es la columna `clinic_id`, no el schema.
   - Corre en Docker Compose y en Kubernetes (minikube con CloudNativePG).
-- **Etapa 2 (OLAP), en curso:** plataforma analítica sobre los datos del OLTP, en `olap/`. Usa extracción por lotes,
+- **Etapa 2 (OLAP), construida y en cierre de entrega:** plataforma analítica sobre los datos del OLTP, en `olap/`. Usa extracción por lotes,
   Spark, Hive Metastore, Spark Thrift Server, Airflow y Superset. El avance por etapa está en `docs/etapa2/ESTADO.md`.
 
 ## Orden de lectura al empezar
 
-1. Este archivo.
+1. Este archivo. Si es la primera vez en el proyecto, seguir después la skill `/empezar`
+   ([`.claude/README.md`](.claude/README.md)).
 2. [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md) completo: qué está hecho, desviaciones, pendientes y problemas
    conocidos.
 3. [`PLAN-ETAPA2.md`](PLAN-ETAPA2.md): el protocolo de ejecución (al inicio), las decisiones de arquitectura, las
@@ -67,6 +68,7 @@ Si el plan, `ESTADO.md` y el código no coinciden sobre algo ya construido, mand
 | `diagramas/` | Fuentes draw.io de todos los diagramas, sus PNG y el script que las exporta |
 | `docs/` | Documentación de la Etapa 1; el índice está en el README |
 | `docs/etapa2/` | Documentación de la Etapa 2; el índice está en `docs/etapa2/README.md` |
+| `.claude/` | Guías paso a paso (*skills*), el agente revisor y los permisos del asistente; el índice está en `.claude/README.md` |
 
 ## Comandos
 

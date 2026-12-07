@@ -4,11 +4,11 @@
 > al warehouse detrás de una compuerta en las vistas `bi`. Si el proceso muere a mitad, las vistas quedan bloqueadas
 > (también después de reiniciar el metastore y Thrift) hasta que `recuperar` complete o revierta el cambio.
 >
-> **Pendiente de otras etapas:**
-> - El DAG (Etapa 9) encadena `recuperar → extraer → validar crudo → transformar → validar_staging → publicar →
->   limpiar_versiones`. Mientras tanto, lo hace `scripts/etapa2/carga-inicial.sh`.
-> - `superset_cache.invalidar()` no hace nada mientras `SUPERSET_URL` esté vacío: Superset y el usuario `svc_etl`
->   llegan en la Etapa 11, y ahí se prueba la invalidación de verdad.
+> **Quién la usa:**
+> - El DAG ([`dag.md`](dag.md)) encadena la recuperación, la carga y la publicación. Sin Airflow, lo hace
+>   `scripts/etapa2/carga-inicial.sh`.
+> - Al abrir la compuerta, `superset_cache.invalidar()` borra la caché de Superset con la cuenta `svc_etl`
+>   ([`seguridad.md`](seguridad.md)). Si `SUPERSET_URL` está vacío, no hace nada.
 >
 > **Dónde está:**
 > - El código, en `olap/medicitas_olap/publicacion.py`, `recuperacion.py` y `superset_cache.py`. Las vistas, en

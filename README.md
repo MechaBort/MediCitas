@@ -7,6 +7,9 @@ aislados de los de las demás, y ese aislamiento lo garantiza la propia base de 
 Este README explica cómo levantar y probar el sistema. El diseño y el detalle están en `docs/` (ver
 [Documentación](#documentación)).
 
+**¿Es la primera vez en el proyecto?** La guía [empezar](.claude/skills/empezar/SKILL.md) lleva paso a paso desde el
+repositorio recién clonado hasta seguir una cita por todo el sistema. Con Claude Code, basta con escribir `/empezar`.
+
 ## Etapa 2: plataforma analítica OLAP
 
 Sobre este mismo sistema se construye una capa analítica por lotes: **Airflow 3.4**, **PySpark 3.5.7**, **Hive Metastore 3.1.3**, **Spark Thrift Server** y **Apache Superset 6.1.0**, todo en el mismo `docker compose up --build -d` (sin depender de clics en consolas). La versión entregada de la Etapa 1 corresponde al tag `etapa1` (`4117bf9`).
@@ -35,7 +38,7 @@ Sobre este mismo sistema se construye una capa analítica por lotes: **Airflow 3
 - **Documentación y entregables de la Etapa 2:**
   - Índice completo (§7.2): [docs/etapa2/README.md](docs/etapa2/README.md)
   - Estado y traspaso: [docs/etapa2/ESTADO.md](docs/etapa2/ESTADO.md) · Plan: [PLAN-ETAPA2.md](PLAN-ETAPA2.md)
-  - Guion del video (≤ 10 min): [docs/etapa2/guion-video.md](docs/etapa2/guion-video.md) · Enlace al video: [LINK_VIDEO.md](LINK_VIDEO.md)
+  - Enlace al video (≤ 10 min): [LINK_VIDEO.md](LINK_VIDEO.md)
   - Código OLAP: [olap/README.md](olap/README.md) · Scripts: [scripts/etapa2/README.md](scripts/etapa2/README.md)
 
 ## Documentación
@@ -58,6 +61,7 @@ Sobre este mismo sistema se construye una capa analítica por lotes: **Airflow 3
 | [Uso_de_IA.md](Uso_de_IA.md) | La declaración de uso de inteligencia artificial |
 | [LINK_VIDEO.md](LINK_VIDEO.md) | Los enlaces a los videos de la Etapa 1 y de la Etapa 2 |
 | [CLAUDE.md](CLAUDE.md) | El contexto y las reglas del proyecto para los asistentes de IA (Claude Code) |
+| [.claude/](.claude/README.md) | Las guías paso a paso para trabajar en el proyecto, con o sin IA: levantarlo, entenderlo, probarlo, diagnosticarlo y cambiarlo |
 
 ## Cómo levantar el proyecto
 

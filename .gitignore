@@ -42,12 +42,14 @@ pnpm-debug.log*
 
 *.pdf
 
-# 7. Configuración local de Claude Code (CLAUDE.md sí se versiona: es la guía del repo)
-.claude/
+# 7. Ajustes personales de los asistentes de IA. CLAUDE.md y .claude/ sí se versionan: son la guía del repo
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
 AGENTS.md
 .agents
 
-# 8. Notas personales de estudio para la defensa
+# 8. Notas personales para la defensa y el video
 docs/preguntas-defensa.md
 
 # 9. Etapa 2 (OLAP): salidas locales que no se entregan.

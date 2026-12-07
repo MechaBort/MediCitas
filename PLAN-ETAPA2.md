@@ -22,7 +22,7 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 terminadas e integradas en `main`. Quedan únicamente
-> los pasos manuales del grupo: grabar el video siguiendo `docs/etapa2/guion-video.md` y actualizar `LINK_VIDEO.md`,
+> los pasos manuales del grupo: grabar el video y actualizar `LINK_VIDEO.md`,
 > practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital. Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
@@ -216,7 +216,7 @@ scripts/etapa2/{humo.sh,carga-inicial.sh,ejecutar-dag.sh,control.sh,probar.sh,re
 diagramas/etapa2-arquitectura.drawio
 docs/etapa2/{README.md,arquitectura.md,cambios-oltp.md,extraccion.md,modelo-dimensional.md,diccionario-warehouse.md,
              dag.md,indicadores.md,publicacion-recuperacion.md,seguridad.md,scd2.md,pruebas.md,matriz-trazabilidad.md,
-             rendimiento.md,datos-control.md,operacion.md,guion-video.md,evidencias/…}
+             rendimiento.md,datos-control.md,operacion.md,evidencias/…}
 README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 ```
 
@@ -1157,9 +1157,8 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
 ## Etapa 14: Documentación final, diagrama, video, declaración de IA y entrega
 
 > **Resultado (hecho, PR #16, salvo los pasos manuales del grupo).** Se actualizaron `README.md`, `Uso_de_IA.md`,
-> `docs/etapa2/README.md` y `docs/etapa2/ESTADO.md`. En la revisión de la entrega se escribió
-> `docs/etapa2/guion-video.md` (no había llegado en el PR), se actualizó el diagrama de arquitectura (seguía con
-> las Etapas 5–11 como pendientes), se corrigió la declaración de IA y se corrió `probar.sh --limpio` completo.
+> `docs/etapa2/README.md` y `docs/etapa2/ESTADO.md`. En la revisión de la entrega se
+> actualizó el diagrama de arquitectura (seguía con las Etapas 5–11 como pendientes), se corrigió la declaración de IA y se corrió `probar.sh --limpio` completo.
 
 **Requisitos:** §7 (entregables 1–5), R8, R9.
 
@@ -1185,7 +1184,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - la matriz;
   - el informe de rendimiento.
 - [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [ ] **Paso 5: video de 10 minutos como máximo.** El guion va en `docs/etapa2/guion-video.md` y sigue este orden (el guion está listo; falta grabar):
+- [ ] **Paso 5: video de 10 minutos como máximo.** Sigue este orden (el guion es una nota interna y no se versiona; falta grabar):
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.
