@@ -1,5 +1,5 @@
 // I5: "Ningún dato de una clínica resulta accesible desde otra, por ninguna ruta ni combinación de
-// parámetros." Prueba las tres capas de defensa multi-tenant documentadas en el README:
+// parámetros." Prueba las tres capas de defensa multi-tenant documentadas en docs/diseno-base-datos.md:
 //   1. La clínica sale siempre del token (users.clinic_id) y cualquier intento de enviar clinicId o
 //      clinic_id en el body o en los query params se rechaza con 400.
 //   2. Toda lectura o escritura en la API filtra por req.user.clinicId: un recurso de otra clínica

@@ -8,8 +8,8 @@
 
 ## Cómo leer este documento
 
-- **Nombres.** Están en snake_case, tal como existen en la base. El modelo del README usa camelCase
-  (`clinicId` → `clinic_id`).
+- **Nombres.** Están en snake_case, tal como existen en la base. El modelo de `docs/diseno-base-datos.md` usa
+  camelCase (`clinicId` → `clinic_id`).
 - **Schemas.** Cada tabla vive en el schema del servicio que la escribe: `admin`, `agenda` o `clinical`
   (`docs/diseno-servicios.md`). Separan servicios, no clínicas: el tenant sigue siendo `clinic_id`. Las FKs y
   las funciones se muestran con su schema, así se ve qué relaciones cruzan de un servicio a otro.
@@ -269,6 +269,10 @@
 
 - `specialties_per_professionals_professional_id_specialty_id_key` (UNIQUE): `UNIQUE (professional_id, specialty_id)`
 
+**Triggers**
+
+- `trg_spp_40_touch_professional` (AFTER DELETE, por fila) → `admin.specialties_per_professionals_touch()` — Etapa 2: al borrar una especialidad de un profesional, actualiza professionals.updated_at para que la extracción detecte el cambio.
+
 ### services
 
 **Schema:** `admin`. Catálogo de servicios de la clínica (RF3). La duración del servicio decide el tamaño de la cita (I4). Tenant: clinic_id.
@@ -490,6 +494,8 @@
 | `created_at` | timestamptz | no | `now()` |  | Instante de creación del registro. |
 | `updated_at` | timestamptz | no | `now()` |  | Instante de la última modificación; lo mantiene el trigger trg_set_updated_at. |
 | `updated_by` | integer | no |  | FK → admin.users | Usuario que hizo la última modificación (1 = Sistema en los datos iniciales). |
+| `version` | bigint | no |  |  | Etapa 2: versión de la cita; 1 al crearla y +1 en cada cambio (la asigna trg_appointments_40_olap_version). El ETL aplica solo versiones mayores a la ya cargada. |
+| `change_seq` | bigint | no |  |  | Etapa 2: número global y único del último cambio de la cita (secuencia appointments_change_seq). La extracción incremental pide los cambios con change_seq mayor al último corte. |
 
 **Restricciones**
 
@@ -508,6 +514,7 @@
 
 **Índices adicionales**
 
+- `ix_appointments_change_seq`: `btree (change_seq)` — Etapa 2: unicidad de change_seq; acelera el corte (max) y la lectura por rango de la extracción incremental.
 - `ix_appointments_clinic_start`: `btree (clinic_id, lower(period))` — RF20 (agenda del día de la clínica) y RF21 (conteo por estado en un rango de fechas).
 - `ix_appointments_patient_start`: `btree (patient_id, lower(period))` — RF16: historial de citas de un paciente.
 - `ix_appointments_prof_start`: `btree (professional_id, lower(period))` — RF20: agenda del día de un profesional, en todos los estados.
@@ -517,6 +524,7 @@
 - `trg_appointments_10_set_period` (BEFORE INSERT OR UPDATE, por fila) → `agenda.appointments_set_period()` — I4: al insertar, calcula el fin de la cita con la duración del servicio. Al actualizar, impide mover la cita o cambiarle servicio, profesional, paciente o clínica (MC004).
 - `trg_appointments_20_check_agenda` (BEFORE INSERT, por fila) → `agenda.appointments_check_agenda()` — I3: la cita cae dentro del horario del profesional y fuera de sus bloqueos (MC001). Bloquea FOR NO KEY UPDATE los bloques de horario usados hasta el commit: nadie los recorta durante la reserva, y las reservas del mismo bloque hacen fila en vez de bloquearse en ciclo.
 - `trg_appointments_30_check_status` (BEFORE INSERT OR UPDATE, por fila) → `agenda.appointments_check_status()` — RF13: toda cita nace reservada y los estados finales no admiten cambios (MC002). RF12: atendida o ausente solo después del inicio (MC003).
+- `trg_appointments_40_olap_version` (BEFORE INSERT OR UPDATE, por fila) → `agenda.appointments_olap_version()` — Etapa 2: asigna version y change_seq en cada INSERT y UPDATE, sobrescribiendo lo que envíe el cliente.
 
 ### clinical_notes
 

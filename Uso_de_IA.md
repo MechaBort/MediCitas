@@ -178,8 +178,8 @@ revisando la salida:
   - sin el reintento ante un deadlock, la prueba de reprogramaciones cruzadas recibió un 500 y falló;
   - contando también las citas canceladas, fallaron las pruebas de "cancelar libera el espacio" (I7);
   - sin subir la versión de la agenda en Redis, fallaron las cinco pruebas de invalidación de la caché (I8).
-- **La medición de carga es reproducible:** el script está en `tests/load/availability.js` y los resultados, en el
-  README (de ~716 consultas por segundo con una copia y sin caché a ~2 415 con tres copias y caché).
+- **La medición de carga es reproducible:** el script está en `tests/load/availability.js` y los resultados, en
+  `docs/medicion-carga.md` (de ~716 consultas por segundo con una copia y sin caché a ~2 415 con tres copias y caché).
 - **La bitácora:** la base rechaza `UPDATE`, `DELETE` y `TRUNCATE`, incluso al dueño de las tablas (I6).
 - **Los experimentos de la guía de estudio,** sobre la base, comprobando que no dejan cambios.
 - **Las mediciones:** la caché antes y después, con k6; el costo del candado del §9; y en Kubernetes, el HPA
@@ -197,3 +197,70 @@ revisando la salida:
   sola. Al quitar la restricción `EXCLUDE`, la prueba de carrera falla (las diez reservas ganan), así que sigue
   discriminando después del cambio del candado.
 - **Antes de cada commit,** el integrante revisaba el reporte de la etapa y el diff.
+
+---
+
+# Etapa 2 — Plataforma analítica OLAP de MediCitas
+
+## 1. Herramientas empleadas
+
+- **Claude Code (Anthropic):** utilizado por Sebastián y Emmanuel en las Etapas 0 a 10 para planificación, implementación asistida del contrato OLTP, extracción, modelo dimensional, transformación PySpark, SCD tipo 2, publicación con compuerta, DAG de Airflow e indicadores Spark SQL.
+- **Google Antigravity (asistente agéntico en IDE):** utilizado por Fabricio en las Etapas 11 a 14 para automatización de Apache Superset (assets YAML, roles, RLS y caché), generador sintético y experimento de poda de particiones, suite de aceptación CA1–CA8 y cierre de documentación.
+- **Claude Code, en la revisión de la entrega:** Sebastián lo usó para revisar las Etapas 11 a 14 contra el plan y para
+  las correcciones que salieron de esa revisión (sección 3).
+
+**Commits.** La regla del grupo es que cada integrante revisa el reporte y el diff de su etapa y firma los commits
+desde su cuenta, sin poner a la IA como coautora: ningún commit del repositorio lleva un `Co-Authored-By` de una IA.
+Hubo dos excepciones, que se declaran aquí. En ambas, a pedido explícito de Sebastián, Claude Code ejecutó desde la
+cuenta de Sebastián los commits, el push, la creación de los PR y su integración: en las Etapas 7 a 10, después de que
+él revisara cada etapa, y en la revisión y el cierre de la entrega (PR #17 en adelante).
+
+## 2. En qué partes se utilizó
+
+- **Sebastián Chaves (Etapas 0–4 y 7–10):**
+  - Andamiaje y tag `etapa1`, infraestructura Docker Compose (`olap/compose.olap.yaml`, Hive Metastore 3.1.3, Spark Thrift Server 3.5.7, Airflow 3.4, Superset 6.1), contrato OLTP sin PII (`06-etapa2-olap.sql` con `version`, `change_seq` y `olap.registrar_corte()`), base de control `ctl`, extracción recuperable con manifiesto SHA-256, SCD tipo 2 en `dim_profesional`, publicación por particiones con compuerta `bi.*`, DAG `medicitas_etl`, indicadores Spark SQL y conjunto de control.
+- **Emmanuel Blanco (Etapas 5–6 y base de 7):**
+  - Catálogo Hive (`olap/medicitas_olap/sql/ddl/`), dimensiones con claves deterministas `xxhash64` y miembros inferidos, transformación PySpark con validación, cuarentena con motivo, normalización de zonas horarias locales y orden total `(version, hash_contenido)`.
+- **Fabricio Hernández (Etapas 11–14):**
+  - Automatización completa de Apache Superset (`olap/superset/assets/`, `clinicas.yaml`, `bootstrap_seguridad.py`, `init.sh`, `superset_config.py`), pruebas de aislamiento/RLS/caché/compuerta (`test_superset_aislamiento.py` y `test_superset_dashboard.py`) y `docs/etapa2/seguridad.md`.
+  - Generador sintético con semilla (`olap/generador/generar.py`), experimento controlado de poda de particiones (`olap/bench/experimento.py`, `scripts/etapa2/rendimiento.sh`), pruebas unitarias (`test_generador.py`) e informe `docs/etapa2/rendimiento.md`.
+  - Suite de aceptación CA1–CA8 (`test_recorrido_api.py`, `test_privacidad.py`, `test_red_superset.sh`, `recursos.sh`, `probar.sh`, `docs/etapa2/pruebas.md`) y cierre documental (`README.md` y esta declaración).
+- **Sebastián Chaves (revisión de la entrega, con Claude Code):**
+  - Corrección del aislamiento entre `wh` y `wh_perf` en la base de control, tablas de desglose por profesional y por
+    servicio en el tablero, conciliación de cada gráfico con su configuración guardada y prueba de privacidad que lee
+    los Parquet y los logs.
+  - Matriz de trazabilidad con las verificaciones en shell y las pruebas saltadas a la vista, `probar.sh` que sigue
+    aunque un paso falle, y modo rápido del experimento sin pisar el informe.
+  - Permiso de ejecución de los scripts que llegaron de Windows sin él (`probar.sh` no arrancaba en Linux).
+  - Reinicio del entorno perf antes de cada experimento de rendimiento, y el experimento repetido en una segunda
+    máquina en los dos órdenes (A/B y B/A).
+  - Apoyo para preparar el video, diagrama de arquitectura al día y corrida completa de `probar.sh` desde cero.
+  - Carpeta [`.claude/`](.claude/README.md): guías por tarea (*skills*), un agente revisor y los permisos del asistente.
+    Se escribió al cierre del proyecto, con Claude Code, y recoge el proceso que el equipo ya seguía (`CLAUDE.md` y
+    `docs/etapa2/ESTADO.md`) para que una persona nueva pueda continuarlo. Al probar sus comandos apareció un error de
+    `rastrear.sh`, que se corrigió con su prueba (`test_rastreo.py`).
+
+## 3. Verificaciones realizadas por el grupo
+
+- **Pruebas primero (TDD) y ejecución real sobre Docker Compose:** ninguna prueba se dio por válida sin correrla contra la pila real (OLTP, Hive Metastore, Spark Thrift Server, Airflow y Superset).
+- **Hallazgos reales detectados y corregidos al probar:**
+  - *Invalidación de caché en Superset 6.1:* las pruebas de compuerta cerrada y actualización sin `force` revelaron que `POST /api/v1/cachekey/invalidate` borra en `cache_manager.cache` (`CACHE_CONFIG`) mientras `/api/v1/chart/data` escribe en `cache_manager.data_cache` (`DATA_CACHE_CONFIG`). Se inspeccionó el código fuente dentro del contenedor y se unificaron ambos en la misma DB Redis y prefijo, logrando 10/10 pruebas de Superset en verde.
+  - *Aislamiento de `wh_perf` en `publicacion.py`:* al ejecutar el experimento de rendimiento sobre `wh_perf`, `validar_staging` detectó cruces con ubicaciones vigentes de `wh` porque `ctl.publicacion_particion` es compartida. Se filtró por `entorno.dir_base` (`_vigentes_entorno`).
+  - *El filtro anterior no bastaba (revisión de la entrega):* se aplicaba después del `DISTINCT ON (particion)` de
+    `ctl.ubicaciones_vigentes`, así que una publicación de `wh_perf` posterior tapaba la ubicación vigente de `wh` en
+    las particiones que comparten nombre (`dim_clinica`, por ejemplo), y la recuperación quedaba sin la carpeta que
+    tenía que comprobar. Una prueba nueva (`test_ubicacion_vigente_no_la_tapa_otro_entorno`) lo mostró en rojo; el
+    filtro pasó al SQL, antes del `DISTINCT ON`.
+  - *Una prueba que nunca podía fallar:* en `test_privacidad.py`, el `except Exception: pass` alrededor de la revisión
+    de `bi.v_citas` también se tragaba el `AssertionError`. Ahora solo la consulta va dentro del `try`.
+  - *El experimento de rendimiento medía sobre datos mezclados (revisión de la entrega):* al repetirlo en la segunda
+    máquina, el resultado no coincidía con el del informe aunque la semilla era la misma. `wh_perf` conservaba los
+    profesionales de la corrida rápida de `probar.sh` con otra clínica, y 58 061 citas fueron a cuarentena
+    (`CLINICA_INCONSISTENTE`). El hash de A y B coincidía igual, así que nada avisaba. Ahora `rendimiento.sh` reinicia
+    el entorno perf antes de generar, sin tocar el principal (prueba nueva `test_olvidar_perf_no_toca_el_principal`).
+  - *Memoria en pruebas Spark locales:* se diagnosticó y corrigió la acumulación de `localCheckpoint` y planes en memoria en `conftest.py`.
+  - *Regresión aislada de la Etapa 1:* verificada con `scripts/etapa2/regresion-etapa1.sh` en el proyecto aislado `mc-ca8` (**167/167 pasan, 0 fallan**).
+  - *Conciliación independiente:* los valores esperados del conjunto de control (`olap/datos/control/esperados.yaml`) se derivaron a mano en `docs/etapa2/datos-control.md`, sin usar el código del pipeline. Emmanuel rehízo las cuentas y firmó la tabla del final de ese documento (R5, 2026-12-06). Además se cruzaron con un
+    recálculo hecho con Claude Code desde los SQL y los lotes de control, sin diferencias.
+- **Reproducibilidad en otra máquina:** `probar.sh`, escrito por Fabricio, se corrió desde cero (`--limpio`) en la
+  máquina de Sebastián durante la revisión de la entrega; el resultado está en `docs/etapa2/ESTADO.md`.

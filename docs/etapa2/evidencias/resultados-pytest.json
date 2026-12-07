@@ -1,0 +1,1373 @@
+[
+ {
+  "prueba": "tests/integracion/test_calidad.py::test_cuarentena_con_motivo",
+  "codigos": [
+   "CA5"
+  ],
+  "descripcion": "Cada registro rechazado del lote de anomalías está en la cuarentena con su motivo y su registro crudo, y",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_calidad.py::test_version_atrasada_no_revierte",
+  "codigos": [
+   "CA5",
+   "E2-5"
+  ],
+  "descripcion": "La versión 1 (reservada) de 900101 llegó en el lote de anomalías después de la versión 2 (atendida): se",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_calidad.py::test_dimension_tardia_se_resuelve",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "900150 llegó con un profesional desconocido (miembro inferido); el lote siguiente trajo al profesional. La cita",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_calidad.py::test_rastreo_recorre_la_cita",
+  "codigos": [
+   "E2-7",
+   "CA5"
+  ],
+  "descripcion": "rastrear() sigue a 900101 por todas las capas: OLTP (versión 2), los lotes que la traen (también la copia",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_catalogo.py::test_tablas_consultables_en_sesion_nueva",
+  "codigos": [
+   "E2-7",
+   "CA1"
+  ],
+  "descripcion": "Cada tabla de wh y wh_perf es EXTERNAL Parquet en su carpeta file: y responde a SELECT en una sesión nueva.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_catalogo.py::test_catalogo_coincide_con_ddl_y_tiene_comentarios",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "Las columnas del metastore son las del DDL, todas con COMMENT, y la partición es la declarada.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-ninguno]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-profesional]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-A-servicio]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-ninguno]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-profesional]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-B-servicio]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-ninguno]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-profesional]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_cuatro_indicadores_coinciden_con_control[CTRL-C-servicio]",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Los cuatro indicadores, por clínica, mes y desglose, son iguales a los calculados a mano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_periodo_vacio_sin_datos",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "CTRL-C no tiene citas en febrero de 2025: ningún indicador devuelve filas (y nunca un 0 inventado).",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_denominador_nulo_devuelve_null",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Sin denominador el indicador es NULL (\"sin datos\"), no 0: C2 en marzo solo tiene una reprogramada, y A2 en",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_scd2_control_antes_y_despues",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Las citas de A1 creadas antes del cambio de especialidad (2025-02-15T12:00Z) muestran las especialidades de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_borde_de_mes_cuenta_en_el_mes_local",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "900201 se atiende a las 23:30 del 31 de enero en Bogotá (04:30Z del 1 de febrero): cuenta en enero.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_conciliacion.py::test_repetir_lote_deja_hechos_e_indicadores_iguales",
+  "codigos": [
+   "CA3",
+   "E2-8"
+  ],
+  "descripcion": "Reprocesar el lote de anomalías con el DAG e inyectarlo otra vez (duplicado) no cambia ni los hechos ni los",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_backfill_cada_cita_tiene_version_y_change_seq_unico",
+  "codigos": [
+   "E2-1"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_version_incrementa_y_change_seq_crece",
+  "codigos": [
+   "E2-1"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cliente_no_puede_falsificar_version",
+  "codigos": [
+   "E2-1"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_reprogramacion_genera_dos_cambios",
+  "codigos": [
+   "E2-1",
+   "E2-8"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_corte_espera_escritor_en_curso",
+  "codigos": [
+   "E2-2",
+   "CA4"
+  ],
+  "descripcion": "Un escritor con la transacción abierta hace esperar al corte; al confirmar, su cambio queda dentro del corte.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_corte_agota_lock_timeout_sin_efectos",
+  "codigos": [
+   "E2-2",
+   "CA4"
+  ],
+  "descripcion": "Si un escritor tarda más de 5 s, el corte falla limpio (se reintenta después) y no deja bloqueos.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cambio_tras_corte_supera_el_corte",
+  "codigos": [
+   "E2-2",
+   "CA4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_actualizacion_de_cita_antigua_es_capturada",
+  "codigos": [
+   "E2-2",
+   "CA4"
+  ],
+  "descripcion": "El orden lo da change_seq, no el id: modificar la cita reservada más antigua igual queda después del corte.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_corte_exige_read_committed",
+  "codigos": [
+   "E2-2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[agenda.appointments]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[admin.users]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[admin.professionals]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[clinical.patients]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[clinical.patient_contacts]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_no_lee_tablas[clinical.clinical_notes]",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_cuenta_extraccion_lee_el_contrato",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_servicios_no_pueden_ejecutar_corte",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_vistas_exponen_exactamente_el_contrato",
+  "codigos": [
+   "E2-1",
+   "E2-10"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_borrado_de_especialidad_mueve_cambio_en",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_contrato_oltp.py::test_migracion_idempotente",
+  "codigos": [
+   "E2-11"
+  ],
+  "descripcion": "Aplicar 06 otra vez (como hace db-migrate en cada arranque) no falla ni altera versiones ni números.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_checkpoint_inicial_es_cero",
+  "codigos": [
+   "E2-2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_checkpoint_no_avanza_si_lote_no_listo",
+  "codigos": [
+   "E2-2",
+   "E2-3"
+  ],
+  "descripcion": "Un lote escrito pero no validado (sigue EXTRAYENDO) no mueve el punto de control.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_marcar_listo_avanza_checkpoint",
+  "codigos": [
+   "E2-2",
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_falla_entre_lote_y_checkpoint_no_deja_estado_a_medias",
+  "codigos": [
+   "E2-2",
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "Si el proceso cae justo después de marcar el lote y antes de mover el checkpoint, no queda ninguno de los dos.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_lotes_siguientes_parten_del_checkpoint",
+  "codigos": [
+   "E2-2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_ventana_no_contigua_se_rechaza",
+  "codigos": [
+   "E2-2"
+  ],
+  "descripcion": "Dos lotes creados sobre el mismo checkpoint: el segundo ya no empieza donde quedó el primero.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_lote_sin_cerrar_no_puede_marcarse_listo",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_lote_descartado_no_queda_pendiente",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_segunda_carga_inicial_se_rechaza",
+  "codigos": [
+   "E2-4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_lote_inyectado_no_mueve_checkpoint",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_exclusion_etl_impide_solape",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_bloqueo_se_libera_si_el_proceso_muere",
+  "codigos": [
+   "E2-6",
+   "CA4"
+  ],
+  "descripcion": "Si la corrida que tiene el bloqueo muere (su sesión se corta), la siguiente puede tomarlo: no queda huérfano.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_registrar_metrica",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_metrica_exitosa_con_conteos_inconsistentes_se_rechaza",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_ejecucion_se_cierra_segun_el_ultimo_intento",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "La ejecución se cierra EXITOSA si el último intento de cada tarea salió bien (un reintento exitoso tapa la",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_migraciones_idempotentes",
+  "codigos": [
+   "E2-11"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_ubicacion_vigente_no_la_tapa_otro_entorno",
+  "codigos": [
+   "E2-8",
+   "CA4"
+  ],
+  "descripcion": "ctl es uno solo para wh y wh_perf: una publicación de perf más reciente en la misma partición (las dimensiones",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_control.py::test_olvidar_perf_no_toca_el_principal",
+  "codigos": [
+   "E2-12",
+   "CA8"
+  ],
+  "descripcion": "Reiniciar perf antes de generar (rendimiento.sh) borra de ctl solo sus lotes y sus publicaciones: los lotes y la",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_dag.py::test_corrida_manual_incremental_exitosa",
+  "codigos": [
+   "E2-6",
+   "CA2"
+  ],
+  "descripcion": "Una corrida manual extrae la cita nueva, la publica y la deja visible en bi.v_citas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_dag.py::test_metricas_registradas",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "Cada tarea deja su métrica en ctl y la ejecución queda cerrada; meta_ejecucion las publica.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_dag.py::test_reprocesar_periodo_sin_editar_codigo",
+  "codigos": [
+   "E2-6",
+   "E2-4"
+  ],
+  "descripcion": "Reprocesar un mes desde el crudo, solo con parámetros, deja la partición idéntica en una versión nueva.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_dag.py::test_tarea_fallida_no_aparenta_exito",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "Una falla en aplicar_particiones agota los reintentos y deja la corrida failed con bi bloqueada. La",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_dag.py::test_no_hay_corridas_solapadas",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "Dos corridas disparadas juntas no corren a la vez (max_active_runs=1): la segunda espera en cola.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_carga_inicial_lee_todo_hasta_el_corte",
+  "codigos": [
+   "E2-4",
+   "E2-2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_incremental_trae_altas_y_cambios",
+  "codigos": [
+   "E2-2",
+   "CA2"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_cambio_tras_corte_llega_en_siguiente_lote",
+  "codigos": [
+   "E2-2",
+   "CA4"
+  ],
+  "descripcion": "Una cita que cambia entre el corte y la lectura de Spark no entra en este lote: entra completa en el siguiente.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_falla_antes_de_manifiesto_no_avanza",
+  "codigos": [
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_falla_durante_escritura_ignora_temporal",
+  "codigos": [
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_lote_alterado_se_descarta_y_no_avanza",
+  "codigos": [
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_crudo_tiene_exactamente_el_contrato",
+  "codigos": [
+   "E2-10",
+   "E2-1"
+  ],
+  "descripcion": "Cada registro crudo trae las columnas del contrato, ni una más (ni datos personales), también las nulas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_microsegundos_preservados",
+  "codigos": [
+   "E2-5",
+   "E2-1"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_extraccion.py::test_extraccion_solapada_rechazada",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_privacidad.py::test_esquemas_sin_columnas_pii",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "Ni el contrato crudo, ni las tablas wh.* ni la vista bi.v_citas contienen columnas de PII o notas clínicas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_privacidad.py::test_sin_datos_de_pacientes_en_crudo_warehouse_ni_logs",
+  "codigos": [
+   "E2-10"
+  ],
+  "descripcion": "Identificaciones, contactos y notas clínicas reales de pacientes del OLTP no aparecen en los lotes crudos, ni en",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_publicacion_normal_actualiza_y_abre",
+  "codigos": [
+   "E2-8"
+  ],
+  "descripcion": "Publicar mueve cada partición a su versión, verifica, registra meta_carga y deja las vistas abiertas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_vista_bloqueada_falla_en_toda_forma_de_consulta",
+  "codigos": [
+   "E2-8"
+  ],
+  "descripcion": "Con la compuerta cerrada falla toda consulta a bi (también con el hecho vacío) y DESCRIBE no cambia.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_falla_tras_primera_particion_bloquea_consultas",
+  "codigos": [
+   "E2-8",
+   "CA4"
+  ],
+  "descripcion": "Una caída a mitad de la publicación deja bi bloqueada; recuperar completa el cambio sin perder citas ajenas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_reversion_si_staging_danado",
+  "codigos": [
+   "E2-8",
+   "CA4"
+  ],
+  "descripcion": "Si tras la caída falta parte del staging, recuperar vuelve todo a la publicación anterior y abre.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_validacion_rechaza_staging_que_pierde_citas",
+  "codigos": [
+   "E2-8"
+  ],
+  "descripcion": "Si una partición nueva perdió una cita que ya estaba publicada, validar_staging la rechaza sin efectos.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_falla_en_transformacion_sin_efectos_visibles",
+  "codigos": [
+   "CA4"
+  ],
+  "descripcion": "Si la transformación falla, los lectores siguen viendo lo publicado, sin bloqueo, y el lote sigue pendiente.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_lote_vacio_publica_solo_meta",
+  "codigos": [
+   "E2-6",
+   "E2-8"
+  ],
+  "descripcion": "Una publicación sin meses afectados no mueve el hecho: solo agrega su fila en meta_carga.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_limpieza_no_borra_ubicaciones_vigentes",
+  "codigos": [
+   "E2-8"
+  ],
+  "descripcion": "limpiar_versiones borra las versiones viejas que el metastore ya no usa y nunca una vigente.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_publicacion.py::test_bloqueo_persiste_tras_reinicio",
+  "codigos": [
+   "E2-8",
+   "CA1",
+   "CA4"
+  ],
+  "descripcion": "Fase 'cerrar': una caída deja bi bloqueada. Tras reiniciar metastore y Thrift, fase 'verificar': sigue",
+  "resultado": "skipped"
+ },
+ {
+  "prueba": "tests/integracion/test_recorrido_api.py::test_crear_y_cancelar_desde_api_llega_al_warehouse",
+  "codigos": [
+   "CA2",
+   "E2-1",
+   "E2-2"
+  ],
+  "descripcion": "Crear y cancelar una cita desde la API actualiza el OLTP y queda en el warehouse como cancelada (versión 2).",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_recorrido_api.py::test_desenlace_desde_api",
+  "codigos": [
+   "CA2"
+  ],
+  "descripcion": "Registrar un desenlace (atendida) desde la API se refleja en bi.v_citas tras ejecutar el DAG.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_recorrido_api.py::test_reprogramacion_desde_api_concilia_identidades",
+  "codigos": [
+   "CA2",
+   "E2-8"
+  ],
+  "descripcion": "Reprogramar desde la API conserva la cita original como reprogramada y vincula la nueva con cita_origen_id.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_scd2_e2e.py::test_scd2_de_punta_a_punta",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Cita A → v1; nueva especialidad; cita B → v2; cancelar A no la mueve; repetir el cambio no crea v3.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_clinica_ve_solo_sus_filas",
+  "codigos": [
+   "CA7",
+   "E2-10"
+  ],
+  "descripcion": "Cada cuenta de clínica solo recibe filas de su propia clínica en v_citas y v_ultima_carga.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_parametros_manipulados_no_filtran_otra_clinica",
+  "codigos": [
+   "CA7"
+  ],
+  "descripcion": "Manipular filtros ad hoc, extras.where, subconsultas sobre wh.fact_cita o form_data no revela otra clínica.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_cache_no_cruza_clinicas",
+  "codigos": [
+   "CA7"
+  ],
+  "descripcion": "Si la clínica A calienta la caché, la clínica B con el mismo form_data recibe solo datos de B.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_sin_sql_lab_ni_edicion_ni_muestras",
+  "codigos": [
+   "CA7",
+   "E2-10"
+  ],
+  "descripcion": "Las cuentas de clínica reciben 403 en SQL Lab, edición de datasets, RLS, conexiones, muestras y v_calidad.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_otro_dashboard_denegado",
+  "codigos": [
+   "CA7"
+  ],
+  "descripcion": "Una cuenta de clínica no puede acceder al tablero operacion-etl (reservado al rol Admin).",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_aislamiento.py::test_usuario_sin_rol_de_clinica_no_ve_nada",
+  "codigos": [
+   "CA7"
+  ],
+  "descripcion": "Un usuario con Clinica_Lector pero sin rol de clínica recibe 0 filas por la regla RLS Base (1 = 0).",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_dashboard.py::test_invalidacion_cache_con_svc_etl",
+  "codigos": [
+   "E2-8",
+   "E2-9"
+  ],
+  "descripcion": "superset_cache.invalidar() autentica con svc_etl e invalida los datasets de bi en el Superset real.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_dashboard.py::test_cuatro_graficos_coinciden_con_control",
+  "codigos": [
+   "CA6",
+   "E2-9"
+  ],
+  "descripcion": "Cada uno de los cuatro gráficos de indicadores-citas, consultado con SU configuración guardada (eje, agrupación y",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_dashboard.py::test_desgloses_por_profesional_y_servicio_coinciden_con_control",
+  "codigos": [
+   "CA6",
+   "E2-9"
+  ],
+  "descripcion": "Las tablas de desglose del tablero (por profesional y por servicio), con su configuración guardada y la cuenta de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_dashboard.py::test_compuerta_cerrada_superset_error_no_cacheado",
+  "codigos": [
+   "E2-8",
+   "E2-9"
+  ],
+  "descripcion": "Con la compuerta bi cerrada, Superset falla en count(*), RLS y DISTINCT sin cachear el error; al abrir vuelve fresco.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_superset_dashboard.py::test_dashboard_refleja_lote_sin_cache_obsoleta",
+  "codigos": [
+   "CA6",
+   "E2-9"
+  ],
+  "descripcion": "Tras cancelar una cita en el OLTP y ejecutar el DAG, Superset refleja el cambio sin force y avanza última carga.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_transformacion.py::test_carga_inicial_prepara_staging",
+  "codigos": [
+   "E2-4"
+  ],
+  "descripcion": "La carga inicial deja en staging una fila por cita del lote, registra cada partición y cuadra los conteos.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_transformacion.py::test_falla_en_transformacion_sin_efectos",
+  "codigos": [
+   "CA4"
+  ],
+  "descripcion": "Si la transformación falla a mitad de staging, no queda nada escrito, el lote sigue pendiente y se reintenta.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/integracion/test_transformacion.py::test_lote_inyectado_con_malformado_va_a_cuarentena",
+  "codigos": [
+   "E2-5"
+  ],
+  "descripcion": "Un lote inyectado queda LISTO sin mover el checkpoint, y su línea mal formada termina en cuarentena.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dag_estructura.py::test_dag_estructura",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "Programación, concurrencia, reintentos, dependencias, pool, reglas de disparo y parámetros del DAG.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_sk_deterministas_entre_reconstrucciones",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "La misma instantánea, en otro orden y con otro particionamiento, produce las mismas SK.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_colision_de_sk_se_detecta",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "validar_unicidad_sk falla si una misma SK corresponde a dos claves de negocio distintas.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_inferido_se_reemplaza_sin_cambiar_sk",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "Un miembro inferido tiene la SK que tendrá la fila real; al llegar el dato se sobrescribe en su lugar.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_scd1_conserva_filas_ausentes",
+  "codigos": [
+   "E2-7"
+  ],
+  "descripcion": "Tipo 1: los atributos se sobrescriben con la fuente y una fila que ya no viene en la instantánea no se borra.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_dim_fecha_cubre_rango_de_datos",
+  "codigos": [],
+  "descripcion": "El rango sale de los datos (años completos, uno antes y uno después) y la clave es yyyymmdd.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_dim_estado_cinco_filas",
+  "codigos": [],
+  "descripcion": "dim_estado tiene los 5 estados con los mismos ids que agenda.appointment_statuses del OLTP.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_ddl_declara_las_tablas_del_modelo",
+  "codigos": [],
+  "descripcion": "El DDL del paquete declara la estrella completa, con la partición de cada tabla.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_dimensiones.py::test_salidas_coinciden_con_ddl",
+  "codigos": [],
+  "descripcion": "Cada DataFrame que construye este módulo tiene exactamente las columnas y tipos del DDL de su tabla.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_duplicados_exactos_colapsan",
+  "codigos": [
+   "E2-5",
+   "CA3"
+  ],
+  "descripcion": "La misma versión con el mismo contenido, repetida en un lote o en dos, deja una sola fila.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_conflicto_version_determinista",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Misma cita y versión con contenido distinto: gana el hash mayor en cualquier orden; el perdedor va a cuarentena.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_version_antigua_no_revierte",
+  "codigos": [
+   "E2-5",
+   "E2-8",
+   "CA5"
+  ],
+  "descripcion": "Una versión menor que la aplicada (un lote viejo reinyectado) no cambia el hecho ni reescribe particiones.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_version_igual_es_sin_cambio_no_obsoleta",
+  "codigos": [],
+  "descripcion": "La misma versión con el mismo contenido que ya está aplicada cuenta como sin cambio, no como obsoleta.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_reconstruccion_conserva_citas_ajenas",
+  "codigos": [
+   "E2-8",
+   "CA4"
+  ],
+  "descripcion": "Reconstruir una partición conserva las citas que el lote no trae y no toca las otras particiones.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_cambio_de_particion_considera_ambas",
+  "codigos": [
+   "E2-8"
+  ],
+  "descripcion": "Si una cita cambia de mes, se reconstruyen el mes nuevo y el anterior: no queda duplicada ni perdida.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_reaplicar_mismo_lote_es_identico",
+  "codigos": [
+   "E2-8",
+   "CA3"
+  ],
+  "descripcion": "Aplicar dos veces el mismo lote deja el hecho idéntico: la segunda vez todo es sin cambio.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_inicial_vs_inicial_mas_incremental",
+  "codigos": [
+   "E2-4"
+  ],
+  "descripcion": "Una carga inicial hasta T2 da el mismo hecho que una inicial hasta T1 más el incremental (T1, T2].",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_fusion.py::test_invariante_de_conteos_por_corrida",
+  "codigos": [
+   "E2-6"
+  ],
+  "descripcion": "Cada registro leído termina en un solo destino y los conteos de la corrida suman lo leído.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_generador.py::test_generador_determinista",
+  "codigos": [
+   "E2-12",
+   "CA8"
+  ],
+  "descripcion": "Misma semilla produce exactamente los mismos archivos crudos; otra semilla produce un hash distinto, sin PII.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_generador.py::test_variantes_equivalentes",
+  "codigos": [
+   "E2-12",
+   "CA8"
+  ],
+  "descripcion": "Variante A (sin poda) y Variante B (con poda por mes_atencion) dan el mismo hash y B poda particiones en el plan.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_hechos.py::test_fecha_local_distinta_de_utc",
+  "codigos": [
+   "E2-5"
+  ],
+  "descripcion": "Una cita a las 23:30 del 31 de enero en Bogotá ya es 1 de febrero en UTC, pero cuenta en enero (mes local).",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_hechos.py::test_reprogramacion_vincula_identidades",
+  "codigos": [
+   "E2-8",
+   "CA2"
+  ],
+  "descripcion": "La cita reprogramada y la nueva son dos filas: la nueva apunta a la original con cita_origen_id.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_hechos.py::test_hecho_coincide_con_ddl",
+  "codigos": [],
+  "descripcion": "El hecho, las dimensiones y la cuarentena salen con las columnas y tipos exactos del DDL; banderas y medida.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[estados]",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[ausentismo]",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[cancelacion]",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_indicador_usa_parametros_y_la_vista_bi[anticipacion]",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "Cada consulta lee bi.v_citas (la base del entorno), filtra clínica y periodo por mes_atencion BETWEEN (poda de",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_formulas_con_denominador_nulo",
+  "codigos": [
+   "E2-9",
+   "CA6"
+  ],
+  "descripcion": "Las tasas dividen por NULLIF(…, 0): sin denominador dan NULL (\"sin datos\"), nunca 0. La anticipación excluye",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_indicadores.py::test_parametros_invalidos_se_rechazan_antes_de_consultar",
+  "codigos": [
+   "E2-9"
+  ],
+  "descripcion": "Un indicador, un desglose o un mes inválidos fallan antes de abrir una sesión de Thrift.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_lote_correcto_es_valido",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_sin_manifiesto_no_es_un_lote",
+  "codigos": [
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_manifiesto_atomico_no_deja_parcial",
+  "codigos": [
+   "E2-3",
+   "CA4"
+  ],
+  "descripcion": "Si la escritura del manifiesto se corta, no queda un _MANIFIESTO.json a medias que parezca válido.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_detecta_archivo_alterado",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_detecta_archivo_faltante_y_sobrante",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_manifiesto.py::test_estado_incompleto_no_es_valido",
+  "codigos": [
+   "E2-3"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_matriz.py::test_prueba_saltada_no_marca_falla",
+  "codigos": [
+   "E2-11"
+  ],
+  "descripcion": "Una prueba que se salta (por ejemplo, la que corre aparte en reinicio-ca1.sh) no pone ❌ al requisito.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_matriz.py::test_una_falla_marca_el_requisito",
+  "codigos": [
+   "E2-11"
+  ],
+  "descripcion": "Basta una prueba fallida para que el requisito quede en ❌.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_matriz.py::test_requisito_solo_con_saltadas_no_queda_verde",
+  "codigos": [
+   "E2-11"
+  ],
+  "descripcion": "Si todas las pruebas de un requisito se saltaron, no hay evidencia: nunca ✅.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_matriz.py::test_scripts_entran_con_su_evidencia",
+  "codigos": [
+   "E2-11",
+   "CA8"
+  ],
+  "descripcion": "Las verificaciones en shell (regresión de la Etapa 1, reinicio, red) cuentan para su requisito y enlazan su",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_cambio_crea_version_sin_solape",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Un cambio de especialidades cierra la versión actual y abre otra desde cambio_en, sin solape ni hueco.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_repetir_cambio_no_crea_version",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Volver a recibir los mismos atributos (el mismo lote otra vez, o uno nuevo sin cambios) no crea versiones.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_cambio_ajeno_no_crea_version",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Si cambia otro dato del usuario, cambio_en se mueve pero los atributos tipo 2 no: no hay versión nueva.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_reconstruccion_desde_todo_el_crudo_igual_a_vigente",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Aplicar los lotes de uno en uno o todos en una sola corrida deja las mismas versiones, SK y vigencias.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_vigencias_rotas_se_detectan",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "validar_vigencias rechaza solapes, huecos y profesionales sin exactamente una versión actual.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_hecho_anterior_y_posterior_al_cambio",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "La cita creada antes del cambio queda en la versión 1 y la creada después, en la versión 2.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_actualizar_estado_no_mueve_asociacion",
+  "codigos": [
+   "SCD2",
+   "E2-8"
+  ],
+  "descripcion": "Cancelar después del cambio la cita creada antes no la mueve de versión: el instante es la creación.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_scd2.py::test_reasociacion_tardia",
+  "codigos": [
+   "SCD2"
+  ],
+  "descripcion": "Una cita publicada creada después de un cambio que se observa en un lote posterior pasa a la versión nueva.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_sin_pandas.py::test_sin_pandas",
+  "codigos": [
+   "E2-5"
+  ],
+  "descripcion": "transformacion/ no importa pandas ni usa toPandas, UDF, RDD o recorridos por fila.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_utilidades.py::test_fallas_requieren_permiso_explicito",
+  "codigos": [
+   "CA4"
+  ],
+  "descripcion": "MEDICITAS_FALLA sola no hace nada: también hace falta MEDICITAS_PERMITIR_FALLAS=1.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_utilidades.py::test_invariante_de_conteos",
+  "codigos": [
+   "E2-5",
+   "E2-6"
+  ],
+  "descripcion": "",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_utilidades.py::test_sesion_spark_en_utc",
+  "codigos": [
+   "E2-5"
+  ],
+  "descripcion": "La zona horaria de las sesiones sale de olap/conf/spark/spark-defaults.conf: UTC, nunca la del contenedor.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[REGISTRO_MALFORMADO-0]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[REGISTRO_MALFORMADO-1]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[CAMPO_OBLIGATORIO:estado-2]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[CAMPO_OBLIGATORIO:atencion_inicio-3]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[ESTADO_INVALIDO-4]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[FECHA_INVALIDA-5]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[PERIODO_INVALIDO-6]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[VERSION_INVALIDA-7]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[VERSION_INVALIDA-8]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_rechaza_con_motivo[CLINICA_INCONSISTENTE-9]",
+  "codigos": [
+   "E2-5",
+   "CA5"
+  ],
+  "descripcion": "Un registro inválido va a cuarentena con su motivo, su clase y su lote; las citas válidas del lote siguen.",
+  "resultado": "passed"
+ },
+ {
+  "prueba": "tests/unit/test_validacion.py::test_referencia_desconocida_crea_inferido_sin_perder_cita",
+  "codigos": [
+   "E2-5",
+   "E2-7"
+  ],
+  "descripcion": "Un profesional y un servicio desconocidos crean miembros inferidos con su SK definitiva; la cita no se pierde.",
+  "resultado": "passed"
+ }
+]

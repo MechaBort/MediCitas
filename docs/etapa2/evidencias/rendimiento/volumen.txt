@@ -1,0 +1,4 @@
+=== Espacio en disco de wh_perf.db ===
+35M	/data/medicitas/warehouse/wh_perf.db
+=== Particiones en fact_cita ===
+36

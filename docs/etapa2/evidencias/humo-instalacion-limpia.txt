@@ -1,0 +1,32 @@
+==> Servicios sanos
+    OK olap-db está sano
+    OK hive-metastore está sano
+    OK spark-thrift está sano
+    OK airflow-apiserver está sano
+    OK airflow-scheduler está sano
+    OK superset está sano
+==> Estado inicial limpio
+humo: tabla y archivos eliminados
+==> Versión v000001: job Spark escribe 3 filas y la partición se registra en el metastore
+humo: 3 filas escritas en /data/medicitas/warehouse/wh.db/humo/mes=2025-01/v000001
+humo: partición mes=2025-01 apunta a file:/data/medicitas/warehouse/wh.db/humo/mes=2025-01/v000001
+    OK conteo desde sesión nueva de Thrift (esperado=3, obtenido=3)
+==> Versión v000002: 5 filas y cambio de ubicación de la partición (SET LOCATION)
+humo: 5 filas escritas en /data/medicitas/warehouse/wh.db/humo/mes=2025-01/v000002
+humo: partición mes=2025-01 apunta a file:/data/medicitas/warehouse/wh.db/humo/mes=2025-01/v000002
+    OK la consulta ve la nueva versión (esperado=5, obtenido=5)
+==> Reinicio de Spark Thrift Server y Hive Metastore
+ Container medicitas-hive-metastore-1 Restarting 
+ Container medicitas-spark-thrift-1 Restarting 
+ Container medicitas-hive-metastore-1 Started 
+ Container medicitas-spark-thrift-1 Started 
+    OK hive-metastore está sano
+    OK spark-thrift está sano
+    OK tabla registrada y consultable tras reiniciar (esperado=5, obtenido=5)
+    OK bases del catálogo (esperado=bi,default,wh,wh_perf, obtenido=bi,default,wh,wh_perf)
+==> Superset y Airflow responden
+    OK Superset /health (esperado=OK, obtenido=OK)
+    OK Airflow api-server versión 3.4.0
+==> Limpieza
+humo: tabla y archivos eliminados
+==> Prueba de humo completa

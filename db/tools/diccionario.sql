@@ -59,8 +59,8 @@ SELECT $md$# Diccionario de datos de MediCitas
 
 ## Cómo leer este documento
 
-- **Nombres.** Están en snake_case, tal como existen en la base. El modelo del README usa camelCase
-  (`clinicId` → `clinic_id`).
+- **Nombres.** Están en snake_case, tal como existen en la base. El modelo de `docs/diseno-base-datos.md` usa
+  camelCase (`clinicId` → `clinic_id`).
 - **Schemas.** Cada tabla vive en el schema del servicio que la escribe: `admin`, `agenda` o `clinical`
   (`docs/diseno-servicios.md`). Separan servicios, no clínicas: el tenant sigue siendo `clinic_id`. Las FKs y
   las funciones se muestran con su schema, así se ve qué relaciones cruzan de un servicio a otro.

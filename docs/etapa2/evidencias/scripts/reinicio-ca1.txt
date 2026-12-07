@@ -1,0 +1,77 @@
+    OK hive-metastore está sano
+    OK spark-thrift está sano
+
+==> Fase 1: una publicación se cae a mitad y deja bi bloqueada
+ Container mc-final-db-1 Running 
+ Container mc-final-db-1 Waiting 
+ Container mc-final-db-1 Healthy 
+ Container mc-final-db-migrate-1 Starting 
+ Container mc-final-db-migrate-1 Started 
+ Container mc-final-db-migrate-1 Waiting 
+ Container mc-final-db-migrate-1 Exited 
+ Container mc-final-olap-tests-run-20c964620b28 Creating 
+ Container mc-final-olap-tests-run-20c964620b28 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0
+rootdir: /opt/medicitas/olap
+configfile: pytest.ini
+plugins: anyio-4.16.0, platformdirs-4.14.3
+collected 1 item
+
+tests/integracion/test_publicacion.py .                                  [100%]
+
+============================== 1 passed in 33.90s ==============================
+
+==> Reinicio de hive-metastore, spark-thrift y superset
+ Container mc-final-spark-thrift-1 Restarting 
+ Container mc-final-superset-1 Restarting 
+ Container mc-final-hive-metastore-1 Restarting 
+ Container mc-final-hive-metastore-1 Started 
+ Container mc-final-superset-1 Started 
+ Container mc-final-spark-thrift-1 Started 
+    OK hive-metastore está sano
+    OK spark-thrift está sano
+    OK superset está sano
+
+==> Fase 2: bi sigue bloqueada después del reinicio; recuperar completa la publicación
+ Container mc-final-db-1 Running 
+ Container mc-final-db-1 Waiting 
+ Container mc-final-db-1 Healthy 
+ Container mc-final-db-migrate-1 Starting 
+ Container mc-final-db-migrate-1 Started 
+ Container mc-final-db-migrate-1 Waiting 
+ Container mc-final-db-migrate-1 Exited 
+ Container mc-final-olap-tests-run-5b91b984af86 Creating 
+ Container mc-final-olap-tests-run-5b91b984af86 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0
+rootdir: /opt/medicitas/olap
+configfile: pytest.ini
+plugins: anyio-4.16.0, platformdirs-4.14.3
+collected 1 item
+
+tests/integracion/test_publicacion.py .                                  [100%]
+
+============================== 1 passed in 21.71s ==============================
+
+==> Fase 3: Superset conserva su configuración y el tablero tras reiniciar (CA1)
+ Container mc-final-db-1 Running 
+ Container mc-final-db-1 Waiting 
+ Container mc-final-db-1 Healthy 
+ Container mc-final-db-migrate-1 Starting 
+ Container mc-final-db-migrate-1 Started 
+ Container mc-final-db-migrate-1 Waiting 
+ Container mc-final-db-migrate-1 Exited 
+ Container mc-final-olap-tests-run-b78c27f9f1f1 Creating 
+ Container mc-final-olap-tests-run-b78c27f9f1f1 Created 
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0
+rootdir: /opt/medicitas/olap
+configfile: pytest.ini
+plugins: anyio-4.16.0, platformdirs-4.14.3
+collected 1 item
+
+tests/integracion/test_superset_aislamiento.py .                         [100%]
+
+============================== 1 passed in 11.26s ==============================
+    OK el bloqueo, el catálogo y Superset sobrevivieron al reinicio

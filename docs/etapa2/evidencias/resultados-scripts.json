@@ -1,0 +1,6 @@
+[
+  {"prueba": "scripts/etapa2/test_red_superset.sh", "codigos": ["E2-10", "CA7"], "resultado": "passed", "descripcion": "Superset solo resuelve spark-thrift: no alcanza db, hive-metastore ni olap-db", "evidencia": "evidencias/scripts/red-superset.txt"},
+  {"prueba": "scripts/etapa2/reinicio-ca1.sh", "codigos": ["CA1", "CA4", "E2-8"], "resultado": "passed", "descripcion": "Tras reiniciar metastore, Thrift y Superset: bi sigue bloqueada, recuperar completa y Superset conserva tablero y RLS", "evidencia": "evidencias/scripts/reinicio-ca1.txt"},
+  {"prueba": "scripts/etapa2/regresion-etapa1.sh", "codigos": ["CA8"], "resultado": "passed", "descripcion": "Suite completa de la Etapa 1 (reservas, concurrencia, autenticación y aislamiento) en un proyecto aislado", "evidencia": "evidencias/scripts/regresion-etapa1.txt"},
+  {"prueba": "scripts/etapa2/rendimiento.sh", "codigos": ["E2-12", "CA8"], "resultado": "passed", "descripcion": "El experimento A/B se reproduce: mismo resultado (hash) con y sin poda", "evidencia": "evidencias/scripts/rendimiento-rapido.txt"}
+]

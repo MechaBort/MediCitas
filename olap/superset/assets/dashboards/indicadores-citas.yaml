@@ -1,0 +1,276 @@
+dashboard_title: Indicadores de citas (MediCitas)
+description: Panel analítico con los cuatro indicadores de negocio (E2-9), su desglose por profesional y por servicio, y el corte de última actualización. Aislado por clínica mediante RLS.
+css: ''
+slug: indicadores-citas
+certified_by: MediCitas OLAP
+certification_details: Tablero oficial de la Etapa 2; conciliado con el conjunto de control (CA6) y aislado por RLS (CA7).
+published: true
+uuid: 44444444-4444-4444-8444-444444444401
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    children:
+    - GRID_ID
+    id: ROOT_ID
+    type: ROOT
+  GRID_ID:
+    children:
+    - ROW-ULTIMA
+    - ROW-FILA-1
+    - ROW-FILA-2
+    - ROW-DESGLOSE-PROFESIONAL
+    - ROW-DESGLOSE-SERVICIO
+    id: GRID_ID
+    parents:
+    - ROOT_ID
+    type: GRID
+  HEADER_ID:
+    id: HEADER_ID
+    meta:
+      text: Indicadores de citas (MediCitas)
+    type: HEADER
+  ROW-ULTIMA:
+    children:
+    - CHART-ULTIMA
+    id: ROW-ULTIMA
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-ULTIMA:
+    children: []
+    id: CHART-ULTIMA
+    meta:
+      chartId: 5
+      height: 24
+      sliceName: Última actualización (corte)
+      uuid: 33333333-3333-4333-8333-333333333305
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-ULTIMA
+    type: CHART
+  ROW-FILA-1:
+    children:
+    - CHART-ESTADOS
+    - CHART-AUSENTISMO
+    id: ROW-FILA-1
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-ESTADOS:
+    children: []
+    id: CHART-ESTADOS
+    meta:
+      chartId: 1
+      height: 50
+      sliceName: Citas por estado y periodo
+      uuid: 33333333-3333-4333-8333-333333333301
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FILA-1
+    type: CHART
+  CHART-AUSENTISMO:
+    children: []
+    id: CHART-AUSENTISMO
+    meta:
+      chartId: 2
+      height: 50
+      sliceName: Tasa de ausentismo
+      uuid: 33333333-3333-4333-8333-333333333302
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FILA-1
+    type: CHART
+  ROW-FILA-2:
+    children:
+    - CHART-CANCELACION
+    - CHART-ANTICIPACION
+    id: ROW-FILA-2
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-CANCELACION:
+    children: []
+    id: CHART-CANCELACION
+    meta:
+      chartId: 3
+      height: 50
+      sliceName: Tasa de cancelación
+      uuid: 33333333-3333-4333-8333-333333333303
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FILA-2
+    type: CHART
+  CHART-ANTICIPACION:
+    children: []
+    id: CHART-ANTICIPACION
+    meta:
+      chartId: 4
+      height: 50
+      sliceName: Anticipación promedio de reservas
+      uuid: 33333333-3333-4333-8333-333333333304
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-FILA-2
+    type: CHART
+  ROW-DESGLOSE-PROFESIONAL:
+    children:
+    - CHART-DESGLOSE-PROFESIONAL
+    id: ROW-DESGLOSE-PROFESIONAL
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-DESGLOSE-PROFESIONAL:
+    children: []
+    id: CHART-DESGLOSE-PROFESIONAL
+    meta:
+      chartId: 8
+      height: 60
+      sliceName: Indicadores por profesional
+      uuid: 33333333-3333-4333-8333-333333333308
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-DESGLOSE-PROFESIONAL
+    type: CHART
+  ROW-DESGLOSE-SERVICIO:
+    children:
+    - CHART-DESGLOSE-SERVICIO
+    id: ROW-DESGLOSE-SERVICIO
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  CHART-DESGLOSE-SERVICIO:
+    children: []
+    id: CHART-DESGLOSE-SERVICIO
+    meta:
+      chartId: 9
+      height: 60
+      sliceName: Indicadores por servicio
+      uuid: 33333333-3333-4333-8333-333333333309
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-DESGLOSE-SERVICIO
+    type: CHART
+metadata:
+  color_scheme: ''
+  refresh_frequency: 0
+  cross_filters_enabled: true
+  native_filter_configuration:
+  - id: NATIVE_FILTER-CLINICA
+    name: Clínica
+    filterType: filter_select
+    targets:
+    - column:
+        name: clinica_codigo
+      datasetUuid: 22222222-2222-4222-8222-222222222201
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      enableEmptyFilter: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    type: NATIVE_FILTER
+    description: Filtro de conveniencia para Admin; las cuentas de clínica siempre están restringidas por RLS.
+  - id: NATIVE_FILTER-PERIODO
+    name: Periodo de atención
+    filterType: filter_time
+    targets:
+    - datasetUuid: 22222222-2222-4222-8222-222222222201
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues: {}
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 5
+    type: NATIVE_FILTER
+    description: Rango sobre la fecha local de atención programada (fecha_atencion).
+  - id: NATIVE_FILTER-PROFESIONAL
+    name: Profesional
+    filterType: filter_select
+    targets:
+    - column:
+        name: profesional_nombre
+      datasetUuid: 22222222-2222-4222-8222-222222222201
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      enableEmptyFilter: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 5
+    type: NATIVE_FILTER
+    description: Filtra por profesional (nombre actual). El desglose está en la tabla Indicadores por profesional.
+  - id: NATIVE_FILTER-SERVICIO
+    name: Servicio
+    filterType: filter_select
+    targets:
+    - column:
+        name: servicio_nombre
+      datasetUuid: 22222222-2222-4222-8222-222222222201
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      enableEmptyFilter: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 5
+    type: NATIVE_FILTER
+    description: Filtra por servicio médico. El desglose está en la tabla Indicadores por servicio.
+version: 1.0.0

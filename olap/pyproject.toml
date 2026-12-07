@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medicitas-olap"
+version = "0.1.0"
+description = "Jobs y utilidades de la capa analítica (Etapa 2) de MediCitas"
+requires-python = ">=3.11"
+# Las dependencias (pyspark, pyhive, psycopg) las fija la imagen olap/imagenes/airflow/Dockerfile,
+# para que coincidan con la versión de Spark del Thrift Server.
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["medicitas_olap*"]
+
+# Las migraciones SQL de la base de control y el DDL del warehouse viajan dentro del paquete.
+[tool.setuptools.package-data]
+medicitas_olap = ["migraciones/*.sql", "sql/ddl/*.sql", "sql/bi/*.sql", "sql/indicadores/*.sql"]

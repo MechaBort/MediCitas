@@ -71,7 +71,7 @@ reservada.
   causa: con inserciones simultáneas, la revisión del `EXCLUDE` hace que cada una espere a las otras en curso, y las
   diez se bloqueaban en ciclo. Se corrigió haciendo que las reservas del mismo bloque de horario hagan fila
   (`FOR NO KEY UPDATE` en el trigger de I3) y espaciando los reintentos de `withTransaction`. Después pasó 15 de 15
-  veces, en unos 50 ms (detalle en el README, "Concurrencia y nivel de aislamiento").
+  veces, en unos 50 ms (detalle en [diseno-base-datos.md, "Concurrencia y nivel de aislamiento"](diseno-base-datos.md#concurrencia-y-nivel-de-aislamiento)).
 
 **La reprogramación (RF10),** en `appointment-reschedule.test.js`:
 - **una sola transacción:** la cita original pasa a "reprogramada" y la nueva se crea juntas. Si el nuevo espacio está
@@ -374,7 +374,7 @@ _164 pruebas declaradas en 20 archivos. Requisitos sin prueba: ninguno._
 ### Caché de RF7, antes y después (Compose)
 
 `tests/load/availability.js` con k6: 50 usuarios simultáneos durante 30 s sobre RF7, a través del gateway. Resultados
-del 2026-11-11, sin errores (detalle en el README, "Medición de carga de RF7"):
+del 2026-11-11, sin errores (detalle en [medicion-carga.md](medicion-carga.md)):
 
 | Copias de `agenda` | Caché | Consultas por segundo | p95 | CPU de PostgreSQL |
 |---|---|---|---|---|

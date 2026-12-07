@@ -1,4 +1,12 @@
 name: medicitas
+
+# Etapa 2: capa analítica (Airflow, Spark, Hive Metastore, Thrift Server y Superset) en su propio archivo.
+# project_directory hace que sus rutas sean relativas a la raíz, igual que las de este archivo.
+include:
+  - path: olap/compose.olap.yaml
+    project_directory: .
+    env_file: .env
+
 services:
   db:
     image: postgres:18-alpine

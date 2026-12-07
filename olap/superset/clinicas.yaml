@@ -1,0 +1,44 @@
+# Clínicas habilitadas en Apache Superset (Etapa 11, E2-10).
+# Cada entrada genera:
+#   - un rol Clinica_<codigo>
+#   - una regla RLS Regular: clinica_codigo = '<codigo>' sobre todos los datasets de bi
+#   - una cuenta local de prueba restringida con los roles [Clinica_Lector, Clinica_<codigo>]
+# Las contraseñas se toman exclusivamente del entorno (SUPERSET_CLINICA_PASSWORD), nunca de este archivo.
+
+clinicas:
+  - codigo: CR-SJ-001
+    nombre: Clínica Central San José
+    usuario: analista.sanjose
+    nombre_pila: Analista
+    apellido: San José
+
+  - codigo: CR-CA-001
+    nombre: Centro Médico Cartago
+    usuario: analista.cartago
+    nombre_pila: Analista
+    apellido: Cartago
+
+  - codigo: CO-BO-001
+    nombre: Clínica Norte Bogotá
+    usuario: analista.bogota
+    nombre_pila: Analista
+    apellido: Bogotá
+
+  # Clínicas sintéticas del conjunto de control (Etapa 10, CA6/CA7).
+  - codigo: CTRL-A
+    nombre: Clínica Control A
+    usuario: analista.ctrl_a
+    nombre_pila: Analista
+    apellido: Control A
+
+  - codigo: CTRL-B
+    nombre: Clínica Control B
+    usuario: analista.ctrl_b
+    nombre_pila: Analista
+    apellido: Control B
+
+  - codigo: CTRL-C
+    nombre: Clínica Control C
+    usuario: analista.ctrl_c
+    nombre_pila: Analista
+    apellido: Control C
