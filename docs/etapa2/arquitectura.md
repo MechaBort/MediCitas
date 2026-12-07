@@ -3,7 +3,8 @@
 > Estado: todo construido, de la infraestructura (Etapa 1) a los tableros (Etapa 11) y la suite de aceptación
 > (Etapa 13). Los diagramas están en draw.io: la fuente editable es
 > [`diagramas/etapa2-arquitectura.drawio`](../../diagramas/etapa2-arquitectura.drawio) y las imágenes se regeneran con
-> `diagramas/exportar.sh`.
+> `diagramas/exportar.sh`. Las mismas dos vistas están también en Excalidraw:
+> [`diagramas/etapa2-arquitectura.excalidraw`](../../diagramas/etapa2-arquitectura.excalidraw).
 
 ## Arquitectura lógica
 
