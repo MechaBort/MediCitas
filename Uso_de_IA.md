@@ -211,9 +211,9 @@ revisando la salida:
 
 **Commits.** La regla del grupo es que cada integrante revisa el reporte y el diff de su etapa y firma los commits
 desde su cuenta, sin poner a la IA como coautora: ningún commit del repositorio lleva un `Co-Authored-By` de una IA.
-Hubo una excepción, que se declara aquí: en las Etapas 7 a 10, a pedido explícito de Sebastián y después de que él
-revisara cada etapa, Claude Code ejecutó desde la cuenta de Sebastián los commits, el push, la creación de los PR y su
-integración.
+Hubo dos excepciones, que se declaran aquí. En ambas, a pedido explícito de Sebastián, Claude Code ejecutó desde la
+cuenta de Sebastián los commits, el push, la creación de los PR y su integración: en las Etapas 7 a 10, después de que
+él revisara cada etapa, y en la revisión y el cierre de la entrega (PR #17 en adelante).
 
 ## 2. En qué partes se utilizó
 
@@ -234,7 +234,7 @@ integración.
   - Permiso de ejecución de los scripts que llegaron de Windows sin él (`probar.sh` no arrancaba en Linux).
   - Reinicio del entorno perf antes de cada experimento de rendimiento, y el experimento repetido en una segunda
     máquina en los dos órdenes (A/B y B/A).
-  - Guion del video, diagrama de arquitectura al día y corrida completa de `probar.sh` desde cero.
+  - Apoyo para preparar el video, diagrama de arquitectura al día y corrida completa de `probar.sh` desde cero.
   - Carpeta [`.claude/`](.claude/README.md): guías por tarea (*skills*), un agente revisor y los permisos del asistente.
     Se escribió al cierre del proyecto, con Claude Code, y recoge el proceso que el equipo ya seguía (`CLAUDE.md` y
     `docs/etapa2/ESTADO.md`) para que una persona nueva pueda continuarlo. Al probar sus comandos apareció un error de

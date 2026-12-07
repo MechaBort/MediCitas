@@ -112,7 +112,7 @@ rojo:
 **Verificación al cerrar la Etapa 14:**
 - **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2) y `docs/etapa2/README.md`.
 - Los pasos 1 (integrar las ramas, PR #16) y 2 (corrida completa) se hicieron en la revisión; los demás siguen
-  arriba, en *Pendientes del equipo*. El guion del video está en [`guion-video.md`](guion-video.md).
+  arriba, en *Pendientes del equipo*.
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
