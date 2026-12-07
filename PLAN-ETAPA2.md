@@ -22,7 +22,7 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 terminadas e integradas en `main`. Quedan únicamente
-> los pasos manuales del grupo: practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital. Antes de continuar, leer
+> los pasos manuales del grupo: practicar la defensa y subir la entrega a TecDigital. Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
