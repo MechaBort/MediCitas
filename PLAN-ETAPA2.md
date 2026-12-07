@@ -1184,7 +1184,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - la matriz;
   - el informe de rendimiento.
 - [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [ ] **Paso 5: video de 10 minutos como máximo.** Sigue este orden (el guion es una nota interna y no se versiona; falta grabar):
+- [ ] **Paso 5: video de 10 minutos como máximo.** Sigue este orden (el guion está en `docs/etapa2/guion-video.md`; falta grabar):
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.
