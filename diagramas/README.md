@@ -17,7 +17,8 @@ en [`docs/diagramas.md`](../docs/diagramas.md) (Etapa 1) y en
 
 ## Convención
 
-- **Lógico:** qué hay y cómo se relaciona. No lleva puertos, contenedores, réplicas ni tipos.
+- **Lógico:** qué hay y cómo se relaciona. Cada caja lleva solo su nombre: sin tecnologías, rutas, SQL, puertos,
+  contenedores, réplicas ni tipos.
 - **Físico:** dónde y cómo corre o se guarda. Lleva contenedores, redes, puertos, volúmenes y réplicas, o las tablas
   reales con sus tipos, llaves, restricciones e índices.
 - Cada página tiene título, fecha y leyenda, y usa un color por capa. Las flechas son ortogonales y van numeradas
