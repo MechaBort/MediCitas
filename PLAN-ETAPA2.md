@@ -22,8 +22,7 @@
 - pytest y Docker Compose.
 
 > **Estado actual (actualizar al cerrar cada etapa):** Etapas 0 a 14 terminadas e integradas en `main`. Quedan únicamente
-> los pasos manuales del grupo: grabar el video y actualizar `LINK_VIDEO.md`,
-> practicar la defensa, y crear el tag `etapa2` y el paquete para TecDigital. Antes de continuar, leer
+> los pasos manuales del grupo: practicar la defensa y subir la entrega a TecDigital. Antes de continuar, leer
 > [`docs/etapa2/ESTADO.md`](docs/etapa2/ESTADO.md).
 
 **Especificación:** `PY-Etapa2-OLAP-1.pdf`, en la raíz del repo. Está ignorado por git, así que se lee localmente. Cubre los códigos E2-1…E2-12, CA1…CA8, el módulo SCD2 (§5) y la rúbrica R1–R9.
@@ -1184,7 +1183,7 @@ README.md, Uso_de_IA.md, LINK_VIDEO.md, docs/diagramas.md   MODIFICAR
   - la matriz;
   - el informe de rendimiento.
 - [x] **Paso 4:** en `Uso_de_IA.md`, añadir la sección "Etapa 2" con la estructura de la Etapa 1: herramientas, partes por integrante, decisiones del grupo y verificaciones manuales (recálculo de los esperados y revisión del protocolo de publicación).
-- [ ] **Paso 5: video de 10 minutos como máximo.** Sigue este orden (el guion está en `docs/etapa2/guion-video.md`; falta grabar):
+- [x] **Paso 5: video de 10 minutos como máximo.** Sigue este orden (el enlace está en `LINK_VIDEO.md`):
   1. Crear y cancelar una cita en la API.
   2. Disparar el DAG y mostrar tareas y métricas.
   3. Ver el indicador cambiar en Superset, con filtros.

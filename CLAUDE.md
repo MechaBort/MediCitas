@@ -123,12 +123,16 @@ diagramas/exportar.sh                              # regenera todas las PNG desd
 
 Salen de la corrección de la Etapa 1, donde se perdieron puntos en documentación y en diagramas.
 
-- **Diagramas solo en draw.io.** No se usa Mermaid ni ASCII para diagramas. La fuente editable es el `.drawio` de
+- **Diagramas solo en draw.io.** No se usa Mermaid ni ASCII para diagramas. La única copia en otro formato es
+  `diagramas/etapa2-arquitectura.excalidraw`, porque el enunciado nombra ese archivo. La fuente editable es el `.drawio` de
   `diagramas/`, y la imagen que se muestra en los documentos es su PNG en `diagramas/png/`.
 - **Cada diagrama se separa en lógico y físico.**
-  - *Lógico:* qué componentes o entidades hay y cómo se relacionan. Sin puertos, contenedores, réplicas ni tipos.
+  - *Lógico:* qué componentes o entidades hay y cómo se relacionan. Cada caja lleva solo su nombre: sin tecnologías,
+    rutas, SQL, puertos, contenedores, réplicas ni tipos.
   - *Físico:* dónde y cómo corre o se guarda: contenedores, redes, puertos, volúmenes y réplicas, o tablas reales
     con tipos, llaves, restricciones e índices.
+- **Completos y con poco texto:** la arquitectura muestra todas las piezas (también el gateway), y las explicaciones van
+  en el documento, no dentro de las cajas.
 - **Estilo:** título y fecha en cada página, leyenda, un color por capa, flechas ortogonales numeradas cuando hay un
   recorrido, y sin cruces innecesarios.
 - **Después de editar un `.drawio`,** volver a exportar con `diagramas/exportar.sh` y revisar la PNG. Se versionan las

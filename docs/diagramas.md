@@ -16,9 +16,12 @@ Los diagramas de la capa analítica (Etapa 2) están en [`etapa2/arquitectura.md
 ## 1. Arquitectura lógica
 
 Qué componentes hay y cómo se comunican. Los números siguen el recorrido de una petición: el cliente pide un token
-a Keycloak (1), llama al gateway con ese token (2), y el gateway la envía al servicio según el prefijo de la ruta
-(3). El servicio valida el token con las llaves públicas de Keycloak (4) y consulta la base con la identidad del
-usuario (5). `agenda` usa además la caché de disponibilidad (6), y `admin` crea los usuarios en Keycloak (7).
+al proveedor de identidad (1), llama al gateway con ese token (2), y el gateway la envía al servicio según el prefijo
+de la ruta (3). El servicio valida el token con las llaves públicas del proveedor (4) y consulta la base con la
+identidad del usuario (5). `agenda` usa además la caché de disponibilidad (6), y `admin` crea los usuarios en el
+proveedor de identidad (7).
+
+Con qué se implementa cada pieza (Nginx, Keycloak, Node, PostgreSQL y Redis) se ve en las vistas físicas.
 
 ![Arquitectura lógica de la Etapa 1](../diagramas/png/etapa1-arquitectura-logica.png)
 
@@ -29,8 +32,9 @@ El `sub` de cada token es el `keycloak_sub` de una fila de `users`. Los ids de l
 
 ### 2.1 Docker Compose
 
-Los contenedores de la red `default`, los puertos publicados (solo en `127.0.0.1`), el usuario de base con que se
-conecta cada servicio, el volumen de la base y los archivos que se montan al iniciar.
+Los contenedores de la red `default` con su imagen y su puerto, los puertos publicados (solo en `127.0.0.1`) y el
+volumen de la base. Cada servicio se conecta a la base con su propio usuario: `mc_admin_svc`, `mc_agenda_svc` y
+`mc_clinical_svc`.
 
 ![Arquitectura física en Docker Compose](../diagramas/png/etapa1-arquitectura-fisica-docker-compose.png)
 
@@ -41,7 +45,7 @@ El namespace `medicitas`:
 - los Deployments con sus réplicas, más el HPA de `agenda`;
 - el clúster de CloudNativePG, con su réplica síncrona;
 - los dos Poolers de PgBouncer;
-- los Jobs, los Secrets y los ConfigMaps.
+- los Jobs.
 
 El detalle del despliegue está en [kubernetes.md](kubernetes.md).
 
@@ -53,7 +57,12 @@ Las 28 entidades, con sus atributos principales y sin tipos, y las relaciones en
 El color indica el servicio dueño de cada tabla. Para que se pueda leer, no se dibujan:
 
 - la relación `updatedBy → Users`, que tienen casi todas las tablas;
-- el `clinicId` de las tablas que pertenecen a una clínica (está explicado en la leyenda).
+- el `clinicId` de las tablas que pertenecen a una clínica: se dibuja solo con `Users`, `Services`, `Patients` y
+  `ClinicsAddresses`. En las demás acompaña a cada FK (FK compuesta), para que nada apunte a otra clínica (I5);
+- `cancelledBy` de las citas y `userId` de la bitácora, que apuntan a `Users`.
+
+Una cita se reserva sobre un par (profesional, servicio) que el profesional atiende: por eso cuelga de
+`ServicesPerProfessionals`.
 
 ![Modelo lógico](../diagramas/png/etapa1-datos-modelo-logico.png)
 
@@ -62,6 +71,9 @@ El color indica el servicio dueño de cada tabla. Para que se pueda leer, no se 
 Las tablas reales de PostgreSQL por schema: columnas, tipos, nulabilidad, llaves (PK, FK, UK), restricciones CHECK y
 EXCLUDE, índices y triggers. Las FKs a tablas de otra página se indican con el nombre de la tabla destino
 (`→ schema.tabla`). Las columnas y los tipos salen de `db/sql/01-schema.sql` y `db/sql/06-etapa2-olap.sql`.
+
+Toda columna es `NOT NULL` salvo que diga `NULL`, y `def.` es el valor por omisión. No se dibujan las FKs de
+`updated_by` ni el trigger `trg_set_updated_at`, que tienen casi todas las tablas.
 
 El schema `admin` ocupa dos páginas para que se pueda leer.
 

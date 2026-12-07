@@ -3,15 +3,37 @@
 > Estado: todo construido, de la infraestructura (Etapa 1) a los tableros (Etapa 11) y la suite de aceptación
 > (Etapa 13). Los diagramas están en draw.io: la fuente editable es
 > [`diagramas/etapa2-arquitectura.drawio`](../../diagramas/etapa2-arquitectura.drawio) y las imágenes se regeneran con
-> `diagramas/exportar.sh`.
+> `diagramas/exportar.sh`. Las mismas dos vistas están también en Excalidraw:
+> [`diagramas/etapa2-arquitectura.excalidraw`](../../diagramas/etapa2-arquitectura.excalidraw).
 
 ## Arquitectura lógica
 
-Qué hace cada pieza y por dónde pasan los datos, sin contenedores ni puertos. El color dice la capa (datos, paso del
-ETL, catálogo y motor SQL, orquestación y tableros). Las líneas continuas son el flujo de datos, numerado en el orden
-del recorrido, y las punteadas finas son de control: Airflow orquesta y los pasos escriben su estado en `ctl`.
+Qué piezas hay y por dónde pasan los datos, desde la petición de un usuario hasta el tablero. No muestra tecnologías,
+contenedores ni puertos. El color dice la capa. Las líneas continuas son el flujo de datos, numerado en el orden del
+recorrido, y las punteadas son de control.
 
 ![Arquitectura lógica de la Etapa 2](../../diagramas/png/etapa2-arquitectura-logica.png)
+
+| Pasos | Qué ocurre |
+|---|---|
+| 1 a 3 | El usuario llama al gateway, que envía la petición a un servicio, y el servicio guarda la cita en la base |
+| 4 y 5 | La extracción lee los cambios de la base y escribe un lote en la zona cruda |
+| 6 y 7 | Se valida el lote y, si está completo, pasa a la transformación |
+| 8 y 9 | La publicación pasa el resultado al warehouse y registra sus particiones en el catálogo |
+| 10 a 13 | El motor SQL lee el warehouse y ejecuta las vistas de análisis; los tableros muestran el resultado |
+
+Con qué se implementa cada pieza de la capa analítica:
+
+| Pieza lógica | Implementación |
+|---|---|
+| Orquestador | Airflow |
+| Extracción, validación, transformación y publicación | Tareas del DAG: PySpark y Python |
+| Zona cruda | JSON Lines comprimido, en el volumen `olap-data` |
+| Warehouse | Tablas Parquet, en el volumen `olap-data` |
+| Base de control | PostgreSQL (schema `ctl`) |
+| Catálogo | Hive Metastore |
+| Motor SQL y vistas de análisis | Spark Thrift Server y las vistas `bi.*` |
+| Tableros y su caché | Superset y Redis |
 
 El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md), [`extraccion.md`](extraccion.md),
 [`transformacion.md`](transformacion.md), [`scd2.md`](scd2.md),
@@ -20,8 +42,8 @@ El detalle de cada paso está en [`cambios-oltp.md`](cambios-oltp.md), [`extracc
 
 ## Arquitectura física (Docker Compose)
 
-Contenedores, redes, puertos, volúmenes y límites de memoria. Cada franja es una red de Docker; los contenedores que
-la cruzan están en varias redes.
+Contenedores con su imagen, redes, puertos, volúmenes y límites de memoria. Cada franja es una red de Docker; los
+contenedores que la cruzan están en varias redes.
 
 ![Arquitectura física de la Etapa 2 en Docker Compose](../../diagramas/png/etapa2-arquitectura-fisica-docker-compose.png)
 

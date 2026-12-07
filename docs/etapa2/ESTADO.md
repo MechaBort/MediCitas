@@ -52,7 +52,7 @@ tu herramienta lo usa, créalo localmente con una línea: *"Lee primero `CLAUDE.
 | 11 | Superset | Fabricio | Hecha | #16 |
 | 12 | Rendimiento | Emmanuel (continuada por Fabricio) | Hecha | #16 |
 | 13 | Suite de aceptación | Fabricio | Hecha | #16 |
-| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha, salvo el video y el tag | #16 |
+| 14 | Documentación, video y entrega | Todos (cierre documental por Fabricio) | Hecha (tag `etapa2`) | #16 |
 | — | Correcciones de la revisión de la entrega | Sebastián | Integradas en `main` (rama `etapa2/14-correcciones`) | |
 
 **Verificación de las correcciones de la revisión (2026-12-06, rama `etapa2/14-correcciones`):**
@@ -106,14 +106,13 @@ rojo:
   [`rendimiento.md`](rendimiento.md); evidencias en `evidencias/rendimiento/maquina2-AB/` y `maquina2-BA/`.
 
 **Pendientes del equipo antes de entregar en TecDigital:**
-1. Grabar el video (10 minutos como máximo) y poner el enlace en `LINK_VIDEO.md`.
-2. Practicar la defensa (plan, Etapa 14, paso 6).
-3. Crear el tag `etapa2` y subir el paquete (`git archive`, sin `node_modules`, `.venv`, `.env` ni volúmenes).
+1. Practicar la defensa (plan, Etapa 14, paso 6).
+2. Subir la entrega a TecDigital. La versión entregada es el tag `etapa2`.
 
 **Verificación al cerrar la Etapa 14:**
 - **Documentación §7.2 completa:** actualizados `README.md` (sección Etapa 2 con recursos, URLs, cuentas y comandos), `Uso_de_IA.md` (sección Etapa 2) y `docs/etapa2/README.md`.
 - Los pasos 1 (integrar las ramas, PR #16) y 2 (corrida completa) se hicieron en la revisión; los demás siguen
-  arriba, en *Pendientes del equipo*. El guion del video está en [`guion-video.md`](guion-video.md).
+  arriba, en *Pendientes del equipo*.
 
 **Verificación al cerrar la Etapa 13:**
 - **CA2 real (API HTTP + Keycloak → DAG → Warehouse):** `tests/integracion/test_recorrido_api.py` 3/3 en verde (`test_crear_y_cancelar_desde_api_llega_al_warehouse`, `test_desenlace_desde_api`, `test_reprogramacion_desde_api_concilia_identidades`).
@@ -455,8 +454,7 @@ Cómo es un lote crudo real, por ejemplo `/data/medicitas/raw/lote000001/`:
 ## Próximo paso: la entrega
 
 El plan está completo en código y documentación. Falta lo que solo puede hacer el equipo (*Pendientes del equipo*, al
-principio de este archivo): el video, la práctica de la defensa, el tag `etapa2` y la subida a TecDigital. Antes del tag, volver a correr `scripts/etapa2/probar.sh` si
-algo cambia en el código.
+principio de este archivo): la práctica de la defensa y la subida a TecDigital. La versión entregada es el tag `etapa2`.
 
 ## Prompt sugerido para empezar con una IA
 

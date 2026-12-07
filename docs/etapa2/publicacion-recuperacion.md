@@ -48,6 +48,8 @@ La solución tiene tres piezas:
 
 ![Carpetas, metastore y vistas](../../diagramas/png/etapa2-publicacion-fisico-carpetas-y-metastore.png)
 
+El diagrama usa de ejemplo la publicación 17 sobre el mes 2025-01, y numera lo que pasa en el disco y en el metastore.
+
 `os.rename` es atómico porque el staging y el warehouse están en el mismo volumen: la carpeta aparece entera en su
 destino o sigue entera en el origen. Las dimensiones no tienen particiones: se mueven igual y cambian la ubicación de
 la tabla.

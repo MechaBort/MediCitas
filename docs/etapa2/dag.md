@@ -131,6 +131,10 @@ en producción no rompe nada.
 
 ![DAG: contenedores (físico)](../../diagramas/png/etapa2-dag-fisico-contenedores.png)
 
+Una corrida se dispara por la API (1) y anota su estado en `olap-db` (2). Las tareas leen el OLTP (3), escriben los
+archivos (4) y publican por Thrift (5), que consulta el metastore (6). Al publicar se invalida la caché de Superset
+(7), y cada tarea informa su estado a la API (8).
+
 Los jobs Spark se lanzan con `BashOperator` (`append_env=True`), que ejecuta
 `python -m medicitas_olap <comando> --run-id {{ run_id }}`. PySpark arranca Spark en modo local dentro del
 scheduler, igual que en los scripts.
